@@ -33,6 +33,9 @@ Jira, GitLab, and framework-specific workflows do not enter `agents/`. They may
 ship under `optional/` as opt-in bundles. A bundle keeps the generic payload
 portable. The consumer copies a bundle only when it uses that platform or stack.
 
+A generic database design workflow may ship under `optional/`. Framework
+scaffolding and project-specific runtime checks stay consumer-owned.
+
 An optional bundle may name a platform or a stack. It must not name a consumer's
 repository, host, organization, product, or project key.
 

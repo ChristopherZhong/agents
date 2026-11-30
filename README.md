@@ -76,18 +76,24 @@ naming, frontmatter, and references, but it is exempt from the payload
 genericity rule. A bundle may name a platform or a stack because the consumer
 opts in explicitly.
 
-Available bundles (Group A):
+Available bundles:
 
 | Bundle | Contents |
 |---|---|
 | Jira | `jira-specialist`, create, enrich, review, and triage skills, auth check, conventions reference, and prompts |
 | GitLab | `gitlab-specialist`, create, update, and review skills, auth check, conventions reference, templates, and prompts |
+| Database | `schema-architect`, `plan-schema-change`, database conventions reference, plan template, and prompt |
 
 Deferred bundles:
 
 - Dependency-update merge-request triage (`snyk-renovate`), classified Group C.
-- NestJS and Prisma stack skills and agents.
 - Generic orchestration and a flow runner.
+
+Not shipped:
+
+- Framework scaffolding (`nestjs-module`, `prisma-repository`) and runtime
+  checks (`verify-app-startup`, `verify-e2e-tests`). They depend on project
+  commands and framework versions, so they stay consumer-owned.
 
 To opt in:
 

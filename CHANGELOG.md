@@ -37,7 +37,11 @@ This project does not use semantic versions. Consumers pin a commit; see
 - GitLab optional bundle: `gitlab-specialist`, `verify-gitlab-auth`,
   `create-merge-request`, `update-merge-request`, `review-merge-request`, a
   conventions reference, merge-request and review templates, and prompts.
+- Database optional bundle: `schema-architect`, `plan-schema-change`, a
+  database conventions reference, a schema change plan template, and a prompt.
 - ADR 0015 records the optional bundle boundary.
+- ADR 0016 records the database bundle and keeps framework scaffolding
+  consumer-owned.
 - Group A is the Jira and GitLab bundles. Group C keeps `snyk-renovate`
   dependency-update triage out for now.
 

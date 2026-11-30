@@ -29,9 +29,10 @@ payload layout with `skills/`, `prompts/`, `agents/`, and `references/`.
 - Project values such as a site, project key, host, or default branch come from
   `.agents/context/` or the user. They are not hard-coded in a bundle.
 
-The first bundles are Jira and GitLab (Group A). Dependency-update triage
-(`snyk-renovate`) is classified Group C and kept out. Stack bundles and
-orchestration remain deferred.
+The first bundles are Jira and GitLab (Group A). A later bundle adds the
+database design workflow (ADR 0016). Dependency-update triage (`snyk-renovate`)
+is classified Group C and kept out. Framework scaffolding and orchestration
+remain out.
 
 ## Consequences
 
