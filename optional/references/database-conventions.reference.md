@@ -3,8 +3,8 @@
 Reusable database design and migration conventions for the optional database
 bundle. Load this file before you plan a schema change.
 
-This file does not name a repository, a database, or a host. The repository
-supplies those values.
+This file does not name a repository, a database instance, or a host. The
+repository supplies those values.
 
 ## Project values
 
@@ -116,11 +116,13 @@ When the project generates or hand-writes types from the schema:
 
 Use the commands the project documents. Do not invent one.
 
-- Run the migration on a disposable database.
-- Run the project lint, test, and build gates.
-- Run the startup or e2e check when the project requires it for a schema change.
-- Check the query plan for a new or changed index.
-- Record what ran and what did not run.
+List these checks in the plan. Do not run them during planning.
+
+- The migration check on a disposable database.
+- The project lint, test, and build gates.
+- The startup or e2e check when the project requires it for a schema change.
+- The query plan for a new or changed index.
+- The commands that ran and the commands that did not run.
 
 ## Related standards
 

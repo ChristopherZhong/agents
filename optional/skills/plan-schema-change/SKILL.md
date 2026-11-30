@@ -59,14 +59,14 @@ the work to `schema-architect`.
    - idempotency and retry
 1. Plan rollback or a forward fix. State which one you recommend and why.
 1. Plan index changes. Justify each index with a query or a constraint.
-1. Plan type, DTO, ORM, and validation updates.
+1. Plan type, DTO, and ORM updates.
 1. Plan validation:
    - migration on a disposable database
    - project lint, test, and build gates
    - startup or e2e checks when the project requires them
    - query plan before and after an index change
-1. Write the plan to `.agents/docs/schema-change-plan-<timestamp>.md` unless the
-   user names another path. Use
+1. Write the plan to `.agents/docs/schema-change-plan-YYYYMMDD-HHMMSS.md`
+   unless the user names another path. Use
    `.agents/skills/plan-schema-change/schema-change-plan-template.md`.
 1. List the risks, assumptions, and open questions.
 1. Stop. Ask for approval before implementation.

@@ -23,3 +23,4 @@ Output format:
 1. The rollback or forward-fix recommendation
 1. The risks and open questions
 1. The recommendation to approve, revise, or reject
+1. A statement that the change was not applied

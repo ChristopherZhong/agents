@@ -1,6 +1,6 @@
 # Schema Change Plan: <title>
 
-Use this template for a plan. Do not apply the change from this file.
+Use this template to write a plan. Do not apply the change from this file.
 
 ## Context
 
@@ -28,6 +28,8 @@ Use this template for a plan. Do not apply the change from this file.
 
 1. ...
 1. ...
+
+- Deploy order across application and database:
 
 ## Rollback or forward fix
 
@@ -70,6 +72,11 @@ Use this template for a plan. Do not apply the change from this file.
 ## Open questions
 
 - ...
+
+## Recommendation
+
+- Approve, revise, or reject:
+- Reason:
 
 ## Approval
 

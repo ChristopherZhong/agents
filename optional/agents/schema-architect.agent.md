@@ -56,4 +56,5 @@ Report:
 - The proposed change and migration shape.
 - The rollback or forward-fix recommendation.
 - The risks, assumptions, and open questions.
+- A recommendation to approve, revise, or reject.
 - A clear statement that the change was not applied.
