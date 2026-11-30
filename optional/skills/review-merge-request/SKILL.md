@@ -19,7 +19,7 @@ This skill owns code-review judgment. GitLab API work belongs to
 
 | Context | Judgment | GitLab fetch and post |
 |---|---|---|
-| Coordinator, parent, or main agent | Yes | No. Delegate to `gitlab-specialist`. |
+| Coordinator, parent, or main agent | Yes | No. Delegate to `gitlab-specialist` when it is available. |
 | `gitlab-specialist` | No | Yes. Return data, post the supplied body, and resolve the listed IDs. |
 | User manually | Yes | Yes |
 | Any other sub-agent | Yes, when asked | No |
@@ -32,12 +32,14 @@ or a checklist review.
 
 The reviewer must never stage, commit, push, or merge code.
 
-Allowed local git: fetch, checkout to switch branch, status, diff, and log.
+Allowed local git: fetch, checkout to switch branches, status, diff, and log.
 
 Do not run database migrations. Review a migration file by reading it.
 
-Do not call `glab`, `glab api`, `glab ci`, GitLab MCP merge-request tools, or
-`verify-gitlab-auth`. Those steps run inside `gitlab-specialist`.
+When `gitlab-specialist` is available, do not call `glab`, `glab api`,
+`glab ci`, GitLab MCP merge-request tools, or `verify-gitlab-auth`. Those steps
+run inside the specialist. When you run this skill manually without a
+specialist, perform the GitLab steps yourself.
 
 ## When to use
 
@@ -50,21 +52,21 @@ Do not call `glab`, `glab api`, `glab ci`, GitLab MCP merge-request tools, or
 - Read the project path and integration branch from the repository project
   profile or the user.
 - Extract the IID from the user request. When the user gives only a source
-  branch, delegate a branch lookup to `gitlab-specialist`.
+  branch, delegate a branch lookup to `gitlab-specialist` when it is available,
+  or look up the branch yourself.
 - When a checkout is needed and the working tree is dirty, warn the user and ask
   before switching.
 
 ## Workflow
 
 1. Parse the merge-request IID and the branch when given.
-1. Fetch context through the GitLab specialist, or use the local git path when
-   GitLab I/O is unavailable.
+1. Fetch context through `gitlab-specialist` when it is available, or use the
+   local git path when GitLab I/O is unavailable.
 1. Judge the diff with the review process below. Write the review yourself.
 1. Show the review to the user.
-1. Delegate the post step to `gitlab-specialist`. Skip posting on the local path
-   when GitLab I/O is unavailable.
-
-Delegate every GitLab call to `gitlab-specialist`.
+1. Delegate the post step to `gitlab-specialist` when it is available.
+   Otherwise post the review yourself. Skip posting on the local path when
+   GitLab I/O is unavailable.
 
 ### Fetch through the specialist
 
@@ -85,17 +87,20 @@ the remote.
    tree is dirty.
 1. Diff against the integration branch.
 
-The user can return with a checkout of the previous branch. Do not run a
-destructive git command without permission.
+Tell the user which branch to check out afterward. Do not run a destructive git
+command without permission.
 
 ## Review process
 
 ### 1. Gather context
 
 Read the title, description, and diff from the fetch step, the local diff, the
-GitLab UI, or a user paste. When a dependency or schema change is present,
-refresh dependencies with the project's documented installer. Do not run
-migrations. Ground every claim in a file you can see.
+GitLab UI, or a user paste. Ground every claim in a file you can see.
+
+When a dependency or schema change is present, read the manifest and lockfile
+diff. Run the project's documented installer only when you must execute the
+code, and warn the user that it may change the working tree. Do not run
+migrations.
 
 ### 2. Core logic and coherence
 
@@ -110,10 +115,11 @@ migrations. Ground every claim in a file you can see.
 
 ### 3. Inline comments
 
-Prepare line-specific feedback. Do not post it yourself.
+Prepare line-specific feedback. When `gitlab-specialist` is available, do not
+post the comments yourself.
 
-Collect a list for `gitlab-specialist`: a repository-relative file path, a
-1-based line number, and the comment body.
+Collect a list for the poster: a repository-relative file path, a 1-based line
+number, and the comment body.
 
 Include a comment when you find broken code, incorrect logic, a pattern
 violation, a security concern on a changed line, or a missing test at the line
@@ -144,8 +150,9 @@ pass that ID instead. Include prior agent reviews and other reviewer comments
 when you judged them addressed. Do not resolve a system note, an already
 resolved thread, or an author-confirmation item.
 
-Do not resolve a discussion yourself. Pass the ID list to `gitlab-specialist`.
-Mention what you resolved, or that none qualified, in the main note.
+When a specialist is available, do not resolve a discussion yourself. Pass the
+ID list to `gitlab-specialist`. Mention what you resolved, or that none
+qualified, in the main note.
 
 ### 5. Tests
 
@@ -192,58 +199,17 @@ State the light and one short reason.
 
 ### 8. Output format
 
-Produce a review report in this structure. The traffic light section is
-required.
-
-```markdown
-# Merge Request Review: [merge request number or title]
-
-## Traffic light (merge risk)
-
-**[RED | AMBER | GREEN]** - [One sentence: why this level and what to do.]
-
----
-
-## Summary
-
-[One or two sentences on what the merge request does and the overall assessment.]
-
-## Checklist
-
-| Item | Status | Notes |
-| --- | --- | --- |
-| Summary | Pass, fail, or N/A | |
-| Unit tests | | |
-| External testing | | |
-| Database | | |
-| Environment variables | | |
-| Security | | |
-| Pre-merge conventions and scope | | |
-| CI | | |
-
-## Core logic and coherence
-
-[Brief bullets: what was checked, and any concern or regression.]
-
-## Tests
-
-[How tests were addressed, and any gap or suggestion.]
-
-## Recommendations
-
-- **Must fix**: [Anything that must be addressed before merge.]
-- **Suggest**: [Optional improvements.]
-- **Author to confirm**: [Checks the author must confirm.]
-- **Resolved discussions**: [Discussion IDs and a one-line reason, or none.]
-```
+Produce a review report with
+`.agents/skills/review-merge-request/review-template.md`. The traffic light
+section is required.
 
 The traffic light reflects risk to existing flows, not only checklist pass or
 fail.
 
-### 9. Post through the specialist
+### 9. Post the review
 
-Delegate the post step to `gitlab-specialist`. Do not run `glab mr note`
-yourself.
+When `gitlab-specialist` is available, delegate the post step to it and do not
+run `glab mr note` yourself. Otherwise post the review yourself.
 
 Give the specialist:
 

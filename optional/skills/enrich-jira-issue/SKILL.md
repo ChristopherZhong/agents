@@ -28,10 +28,9 @@ Do not duplicate a template here. Follow the selected core skill.
 
 When the document type is unclear, ask the user before drafting.
 
-When the user asks to review an existing PRD or EDD for gaps, stop and return to
-the parent. The parent runs `.agents/skills/review-jira-issue/SKILL.md` and
-delegates Jira fetch and apply back to this agent. Do not start an interview
-here.
+When the user asks to review an existing PRD or EDD for gaps, this skill does
+not run the review. Use `.agents/skills/review-jira-issue/SKILL.md` instead. Do
+not start an interview here.
 
 ## Prerequisites
 

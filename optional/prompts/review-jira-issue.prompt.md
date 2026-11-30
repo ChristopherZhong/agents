@@ -9,7 +9,8 @@ Workflow reference:
 Requirements:
 
 - Read `.agents/references/jira-conventions.reference.md` first.
-- Delegate every Jira fetch and apply to `jira-specialist`.
+- Delegate every Jira fetch and apply to `jira-specialist` when it is available.
+  Otherwise perform the Jira steps yourself.
 - Confirm the issue before the review starts.
 - Ask the user which document type to review when the labels or body are
   ambiguous.

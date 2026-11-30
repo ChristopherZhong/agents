@@ -58,6 +58,15 @@ repository uses Jira.
      a PRD or EDD, or readiness was not assessed.
    - Do not add the label for repository-only triage with no Jira write.
 
+## Output
+
+Report:
+
+- The effort range and the assumptions.
+- The readiness verdict and one reason.
+- The labels that changed, when the user asked for a Jira update.
+- Any blocker or unverified fact.
+
 ## Quality bar
 
 - Cite verified paths and numbers from the repository. Flag uncertainty.

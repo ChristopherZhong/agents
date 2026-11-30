@@ -13,7 +13,7 @@ Requirements:
 - Verify the branch state and the included commits.
 - Check for an existing open merge request for the source branch.
 - Do not push a protected branch.
-- Use the merge-request template.
+- Use `.agents/skills/create-merge-request/merge-request-template.md`.
 - Keep the test plan honest.
 
 Output format:

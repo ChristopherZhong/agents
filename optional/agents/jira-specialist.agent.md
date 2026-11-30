@@ -7,6 +7,10 @@ inputs:
   - the requested fields, labels, comments, or description text
   - .agents/references/jira-conventions.reference.md
   - .agents/skills/verify-jira-auth/SKILL.md
+  - .agents/skills/create-jira-issue/SKILL.md
+  - .agents/skills/enrich-jira-issue/SKILL.md
+  - .agents/skills/triage-jira-issue/SKILL.md
+  - .agents/skills/review-jira-issue/SKILL.md
 outputs:
   - created, fetched, or updated Jira state
   - issue links and a change summary
@@ -41,7 +45,8 @@ run git operations.
 - Merge labels. Never drop an unrelated label.
 - Fetch an issue for a parent reviewer. Do not write review findings.
 - Apply only the edits that the parent supplied. Do not rewrite them.
-- Do not run Jira I/O for a GitLab task. Hand off to `gitlab-specialist`.
+- Do not run GitLab I/O. Hand off a GitLab task to a GitLab specialist when one
+  is installed.
 - Read the repository session and context notes when they exist.
 - Do not create trial issues to discover fields or components.
 

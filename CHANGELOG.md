@@ -36,7 +36,7 @@ This project does not use semantic versions. Consumers pin a commit; see
   `triage-jira-issue`, a conventions reference, and prompts.
 - GitLab optional bundle: `gitlab-specialist`, `verify-gitlab-auth`,
   `create-merge-request`, `update-merge-request`, `review-merge-request`, a
-  conventions reference, a merge-request template, and prompts.
+  conventions reference, merge-request and review templates, and prompts.
 - ADR 0015 records the optional bundle boundary.
 - Group A is the Jira and GitLab bundles. Group C keeps `snyk-renovate`
   dependency-update triage out for now.

@@ -34,7 +34,7 @@ the work to `gitlab-specialist`.
 1. Derive an issue key from the branch only when the branch clearly contains
    one. Otherwise keep the existing value, ask the user, or write `N/A`.
 1. When an issue key is available, obtain the issue context from the user or
-   from a parent that uses `jira-specialist`. Do not call Jira from this skill.
+   from a parent that owns Jira I/O. Do not call Jira from this skill.
 1. Compare the current body with the latest commits, the diff, and the issue.
    Update only when the summary, issue, closing line, or test plan is stale,
    incomplete, or misleading.

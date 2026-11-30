@@ -81,7 +81,7 @@ Available bundles (Group A):
 | Bundle | Contents |
 |---|---|
 | Jira | `jira-specialist`, create, enrich, review, and triage skills, auth check, conventions reference, and prompts |
-| GitLab | `gitlab-specialist`, create, update, and review skills, auth check, conventions reference, and prompts |
+| GitLab | `gitlab-specialist`, create, update, and review skills, auth check, conventions reference, templates, and prompts |
 
 Deferred bundles:
 

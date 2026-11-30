@@ -1,0 +1,43 @@
+# Merge Request Review Template
+
+```markdown
+# Merge Request Review: [merge request number or title]
+
+## Traffic light (merge risk)
+
+**[RED | AMBER | GREEN]** - [One sentence: why this level and what to do.]
+
+---
+
+## Summary
+
+[One or two sentences on what the merge request does and the overall assessment.]
+
+## Checklist
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Summary | Pass, fail, or N/A | |
+| Unit tests | | |
+| External testing | | |
+| Database | | |
+| Environment variables | | |
+| Security | | |
+| Pre-merge conventions and scope | | |
+| CI | | |
+
+## Core logic and coherence
+
+[Brief bullets: what was checked, and any concern or regression.]
+
+## Tests
+
+[How tests were addressed, and any gap or suggestion.]
+
+## Recommendations
+
+- **Must fix**: [Anything that must be addressed before merge.]
+- **Suggest**: [Optional improvements.]
+- **Author to confirm**: [Checks the author must confirm.]
+- **Resolved discussions**: [Discussion IDs and a one-line reason, or none.]
+```

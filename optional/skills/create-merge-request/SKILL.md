@@ -35,7 +35,7 @@ the coordinator to run merge-request writes inline.
 1. Derive an issue key from the branch only when the branch clearly contains
    one. Otherwise ask the user or write `N/A`.
 1. When an issue key is available, obtain the issue context from the user or
-   from a parent that uses `jira-specialist`. Do not call Jira from this skill.
+   from a parent that owns Jira I/O. Do not call Jira from this skill.
 1. When the branch is not pushed, check its name. Stop when it is a protected
    branch. Otherwise push the source branch only when the user asked to create
    or push the merge request.
@@ -55,6 +55,11 @@ repository or the user provides a more specific template.
 
 Include `closes <issue>` only when the merge request fully resolves the
 associated issue. Omit the line for partial, preparatory, or follow-up work.
+
+## Output
+
+Report the merge-request URL, the target branch, the issue reference, and the
+checks that ran. Say plainly when no automated tests ran.
 
 ## Quality bar
 

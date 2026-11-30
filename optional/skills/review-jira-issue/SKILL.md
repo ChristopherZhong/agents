@@ -18,7 +18,7 @@ This skill owns specification-review judgment. Jira API work belongs to
 
 | Context | Judgment | Jira fetch and apply |
 |---|---|---|
-| Coordinator, parent, or main agent | Yes | No. Delegate to `jira-specialist`. |
+| Coordinator, parent, or main agent | Yes | No. Delegate to `jira-specialist` when it is available. |
 | `jira-specialist` | No | Yes. Return data or apply the supplied edit. |
 | User manually | Yes | Yes |
 | Any other sub-agent | Yes, when asked | No |
@@ -34,14 +34,16 @@ write a gap backlog.
 - Do not dump a full audit unless the user asks for one. Resolve one item at a
   time.
 - Do not enrich or expand a thin issue. That is `enrich-jira-issue`.
-- Do not call Jira directly. Do not run `verify-jira-auth`. Those steps run
-  inside `jira-specialist`.
+- When `jira-specialist` is available, do not call Jira directly and do not run
+  `verify-jira-auth`. Those steps run inside the specialist. When you run this
+  skill manually without a specialist, perform the Jira steps yourself.
 
 ## Prerequisites
 
 - A user-supplied issue key, or a key inferred from the branch.
 - A pasted PRD or EDD body is acceptable. Use it and skip the fetch.
-- Delegate every Jira call to `jira-specialist`.
+- Delegate every Jira call to `jira-specialist` when it is available. Otherwise
+  perform the Jira steps yourself.
 
 ## Workflow
 
@@ -50,8 +52,9 @@ write a gap backlog.
    - When the user pasted a full document, use that text and skip to step 3.
    - Otherwise infer a key only when the branch name clearly contains one.
      Otherwise ask the user and wait.
-1. Delegate a fetch to `jira-specialist`. Ask for data only: summary,
-   description, labels, issue type, status, and parent when relevant.
+1. Fetch the issue. Delegate to `jira-specialist` when it is available. Ask
+   for data only: summary, description, labels, issue type, status, and parent
+   when relevant.
 1. Confirm the issue with the user. Show the key, summary, type, status, and any
    PRD or EDD label. Ask whether this is the right issue. Stop when it is not.
 1. Detect the document type.
@@ -76,7 +79,8 @@ write a gap backlog.
 1. Close out.
    - Summarize the resolved decisions.
    - Offer to apply the agreed changes to Jira.
-   - Delegate the apply step to `jira-specialist`. Supply the exact description,
+   - Delegate the apply step to `jira-specialist` when it is available.
+     Otherwise apply the changes yourself. Supply the exact description,
      summary, comment, and label changes. Merge the labels. Never drop an
      unrelated label.
 
@@ -85,7 +89,7 @@ write a gap backlog.
 - The core skill owns the template semantics.
 - `conduct-interview` owns the interview mechanics.
 - This skill owns the document-type gate and the repository grounding.
-- `jira-specialist` owns the fetch and the apply.
+- `jira-specialist` owns the fetch and the apply when it is used.
 - Use verified paths and versions only.
 
 ## Related

@@ -7,6 +7,9 @@ inputs:
   - the requested notes, review body, discussion IDs, or merge action
   - .agents/references/gitlab-conventions.reference.md
   - .agents/skills/verify-gitlab-auth/SKILL.md
+  - .agents/skills/create-merge-request/SKILL.md
+  - .agents/skills/update-merge-request/SKILL.md
+  - .agents/skills/review-merge-request/SKILL.md
 outputs:
   - created, fetched, or updated GitLab state
   - merge-request links and a change summary
@@ -40,14 +43,16 @@ judge a merge-request diff, or run Jira I/O.
 - Resolve only the discussion IDs that the parent listed.
 - Do not commit or push on a protected branch. Never force-push.
 - Do not rewrite feature code to make a merge request pass.
-- Do not run Jira I/O for a GitLab task. Hand off to `jira-specialist`.
+- Do not run Jira I/O. Hand off a Jira task to a Jira specialist when one is
+  installed.
 - Read the repository session and context notes when they exist.
 
 ## Review I/O
 
 Read-only with respect to repository state:
 
-- Do not stage, commit, push, or merge.
+- Do not stage, commit, push, or merge the source branch locally. A requested
+  GitLab merge goes through the routed skill.
 - Prefer a remote view and a remote diff over a checkout.
 - Stop and ask when a checkout is required and the working tree is dirty.
 

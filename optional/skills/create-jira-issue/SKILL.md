@@ -73,6 +73,11 @@ structure through `.agents/skills/create-prd/SKILL.md` or
 
 Do not invent an alternate template.
 
+## Output
+
+Report the issue key, the browse link, the fields and labels that were set, and
+any value that the user must confirm.
+
 ## Quality bar
 
 - Prefer a discovered field ID over a hard-coded value.
