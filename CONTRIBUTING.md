@@ -95,3 +95,6 @@ Conventional Commits. See `.agents/rules/git-workflow.rule.md`.
 Do not merge a payload change without running the validator and the self-sync.
 Both are cheap and both catch the two failure modes that matter: repository
 specific text and a stale generated copy.
+
+GitHub Actions also runs the strict validator on pushes to `main` and pull
+requests targeting `main`.

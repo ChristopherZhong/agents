@@ -24,12 +24,11 @@ Working rules:
 - Avoid vendor-specific compatibility layers unless they are explicitly requested.
 - Reuse existing prompts and workflows before inventing new ones.
 - When an agent, skill, and prompt describe the same workflow, keep the skill as the procedural source of truth, keep the prompt as the concise user-facing invocation, and keep the agent thin.
-- When reviewing existing AI assets, actively look for related workflows that should be linked using that same pattern.
+- Hand off existing-asset quality reviews to `.agents/agents/ai-asset-reviewer.agent.md`.
 - Add new assets only when they map to real repository tasks.
 - Keep instructions concise, specific, and easy for multiple tools to consume.
 
 Focus areas:
-
 - Agent and skill discoverability
 - Prompt reuse
 - Avoiding duplicated instructions across tools or wrappers

@@ -13,7 +13,8 @@ Sync reads and writes files. It never executes anything it fetched.
 ## Consequences
 
 - A compromised upstream cannot execute code in a consumer.
-- Helper scripts such as `validate.py` run only when a human invokes them.
+- Sync never invokes helper scripts. CI may run repository scripts only when an
+  explicit workflow configures them.
 - No post-sync hooks.
 
 ## Alternatives rejected
