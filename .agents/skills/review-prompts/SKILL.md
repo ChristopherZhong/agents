@@ -7,6 +7,11 @@ description: Analyze reusable prompts in `.agents/prompts` for contradictions, i
 
 Use this skill to audit the repository's reusable prompts for quality, consistency, and coverage. This skill supports both general audits and pre-commit checkpoints.
 
+For the complete AI asset review, use
+`.agents/skills/review-ai-assets/SKILL.md`. It combines these prompt checks with
+the six dedicated semantic checks for contradictions, ambiguity, persona,
+cognitive load, coverage, and composition.
+
 User-facing prompt reference:
 
 - `.agents/prompts/review-prompts.prompt.md`
