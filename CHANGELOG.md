@@ -44,6 +44,10 @@ This project does not use semantic versions. Consumers pin a commit; see
   consumer-owned.
 - Group A is the Jira and GitLab bundles. Group C keeps `snyk-renovate`
   dependency-update triage out for now.
+- AI asset reviews: six focused semantic checks, a combined review workflow,
+  and a dedicated reviewer agent and prompt.
+- GitHub Actions validates AI assets on pushes to `main` and pull requests
+  targeting `main`.
 
 ### Changed
 
