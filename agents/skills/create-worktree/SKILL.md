@@ -1,11 +1,11 @@
 ---
 name: create-worktree
-description: Creates or reuses a git worktree for a branch, checks for conflicts, and moves work into it. Use when the user asks for a worktree or repository policy requires one.
+description: Creates or reuses a git worktree for a task, resolves its configured location, and keeps the primary checkout unchanged.
 ---
 
 # Create Worktree
 
-Create or reuse a worktree without touching the current checkout. This skill
+Create or reuse a worktree without changing the primary checkout. This skill
 does not remove worktrees, delete branches, start services, commit, or push.
 
 User-facing prompt reference:
@@ -14,60 +14,105 @@ User-facing prompt reference:
 
 ## Inputs
 
-- **Branch** (required). Use the branch name that the task or repository policy
-  asks for.
-- **Base ref** for a new branch. Default to the repository integration branch.
-- **Reuse allowed**. Use true for a resumable workflow branch and false for a
+- **Issue association**: ask the user to select either **Issue-associated** or
+  **No associated issue**.
+- **Issue ID**: required when Issue-associated is selected. Use the provider's
+  native form when it matches the repository. Keep self-identifying keys such
+  as `PROJ-123`. Prefix an external numeric ID with the full provider name.
+  Ask which provider applies when a numeric ID is ambiguous.
+- **Description**: a short, lowercase, kebab-case description of the task.
+- **Branch type**: use a full word, such as `feature`, `fix`, or `chore`. Do not
+  abbreviate conventional commit types.
+- **Base ref**: default to the repository's default branch.
+- **Reuse allowed**: use true for a resumable workflow branch and false for a
   new task branch.
 
-## Resolve paths
+Never invent an issue ID. If the user selects **No associated issue**, omit the
+issue ID and use the description after the branch type.
 
-Run:
+Branch formats:
 
-```bash
-git worktree list --porcelain
+```text
+<type>/<issue-ID>--<description>
+<type>/<description>
 ```
 
-- Primary checkout: the first `worktree` entry.
-- Worktree path:
-  `<parent-of-primary>/<primary-basename>.worktrees/<branch with "/" replaced by "-">`.
+Examples:
 
-Example: for primary checkout `/work/app` and branch `fix/login`, use
-`/work/app.worktrees/fix-login`.
+```text
+feature/PROJ-123--configure-worktree-policy
+feature/configure-worktree-policy
+```
 
-When the base ref is not provided, resolve the integration branch with
-`git symbolic-ref --quiet --short refs/remotes/origin/HEAD` and remove the
-`origin/` prefix. If the command fails, ask for the base ref.
+## Resolve configuration and paths
+
+Read these files if they exist:
+
+- User-wide config: `~/.agents/config.yaml`
+- Repository config: `<primary-checkout>/.agents/config.yaml`
+
+Do not create or modify either config file as part of worktree creation.
+
+The user-wide config can define a default root and per-repository overrides:
+
+```yaml
+worktrees:
+  root: ~/worktrees
+  owner/repo: ~/repo.worktrees
+```
+
+The repository config can define a shared repository-specific root:
+
+```yaml
+worktrees:
+  root: ../repo.worktrees
+```
+
+Treat `root` and each `owner/repo` key as direct children of `worktrees`.
+Expand `~` to the user's home directory. Resolve relative paths in the user-wide
+config from the home directory. Resolve relative paths in the repository config
+from the primary checkout root.
+
+Resolve the worktree location in this order:
+
+1. A matching `owner/repo` entry in the user-wide config. Append the branch
+   path to its configured root.
+1. `worktrees.root` in the repository config. Append the branch path.
+1. `worktrees.root` in the user-wide config. Append `<repo-name>/<branch>`.
+1. The default `<home>/worktrees/<repo-name>/<branch>`.
+1. The sibling fallback
+   `<parent-of-primary>/<primary-basename>.worktrees/<branch>` only when the
+   home directory is unavailable.
+
+Find `owner/repo` from the repository's `origin` remote. Use the primary
+checkout's directory name for `<repo-name>`. Preserve branch slashes as path
+separators. If a configured path is invalid or cannot be resolved, report the
+problem and ask; do not silently choose another location.
 
 ## Workflow
 
-1. Resolve the primary checkout and the worktree path.
-1. Check for conflicts. Stop and ask the user when:
-   - The worktree path exists but is not a registered worktree.
+1. Run `git worktree list --porcelain`. Treat its first worktree entry as the
+   primary checkout.
+1. Resolve the default branch with
+   `git symbolic-ref --quiet --short refs/remotes/origin/HEAD` and remove the
+   `origin/` prefix. If this fails, ask for the base ref.
+1. Confirm the primary checkout is on the default branch. If it is not, stop
+   and ask. Never switch its branch.
+1. Check for conflicts. Stop and ask when:
+   - The destination exists but is not a registered worktree.
    - The branch is checked out in another worktree. Report that path.
    - The branch exists and reuse is not allowed.
 1. Create or reuse the worktree:
-   - Path already registered for this branch and reuse allowed: reuse it. Do not
-     run another create command.
+   - Registered destination for this branch and reuse allowed: reuse it.
    - Local branch exists: `git worktree add <path> <branch>`.
-   - Branch exists only on the remote: `git fetch origin <branch>`, then
-     `git branch --track <branch> origin/<branch>`, then
-     `git worktree add <path> <branch>`.
-   - Branch does not exist: `git fetch origin <base>`, then
-     `git branch --track <branch> origin/<base>`, then
-     `git worktree add <path> <branch>`.
-1. Prepare the worktree:
-   - Run only the setup steps that the repository documents.
-   - Link or create environment files only when the repository documents it.
-     Never copy secrets.
-   - Install dependencies only when they are missing and the repository
-     documents the install command.
-1. Move work into the worktree:
-   - Use the worktree as the working directory for later commands.
-   - Edit files only by absolute paths under the worktree.
-   - Do not edit the primary checkout.
-1. Report the branch, the path, whether it was created or reused, and the base
-   ref.
+   - Branch exists only on the remote: fetch it, create a local tracking
+     branch, then add the worktree.
+   - New branch: fetch the base ref, then create the worktree from
+     `origin/<base-ref>`.
+1. Prepare the worktree only with setup steps documented by the repository.
+   Link or create environment files only when documented. Never copy secrets.
+1. Use the worktree for all subsequent work. Do not edit the primary checkout.
+1. Report the branch, path, whether it was created or reused, and the base ref.
 
 ## Cleanup
 

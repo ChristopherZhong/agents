@@ -62,7 +62,11 @@ This project does not use semantic versions. Consumers pin a commit; see
 - `conduct-interview` now supports specification review, repository grounding,
   agreed-text recast, and durable decisions.
 - `git-workflow.rule.md` now routes worktree work to the `create-worktree`
-  skill.
+  skill. It keeps task work in worktrees and the primary checkout on the
+  default branch.
+- `create-worktree` resolves configurable worktree locations, uses a global
+  default when no setting exists, and supports issue-associated or
+  description-only branch names.
 - AGENTS and README now document the context, plan, and session layers.
 - Prompt references now use the `.prompt.md` suffix everywhere.
 - Agent and skill names now match their directories.
