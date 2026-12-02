@@ -8,6 +8,9 @@ description: Reviews a skill for naming, scope, workflow, safety, and token load
 Review a skill as a future agent would use it. Prefer concrete defects over style
 preferences.
 
+For cross-skill or cross-prompt semantic checks, use
+`.agents/skills/review-ai-assets/SKILL.md`.
+
 User-facing prompt reference:
 
 - `.agents/prompts/review-skill.prompt.md`
