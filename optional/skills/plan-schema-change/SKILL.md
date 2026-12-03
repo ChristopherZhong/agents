@@ -25,8 +25,8 @@ the work to `schema-architect`.
 
 ## When not to use
 
-- The user asks to apply the change or run the migration. Stop and ask for
-  explicit implementation approval.
+- The user asks to apply the change or run the migration. Stop. This skill never
+  applies the change; implementation needs separate approval.
 - The user asks for a query or a one-off data fix with no schema change.
 - The repository has no schema file and no database. Ask before you continue.
 

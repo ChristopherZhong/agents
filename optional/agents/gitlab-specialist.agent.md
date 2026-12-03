@@ -4,7 +4,7 @@ description: Use when a task needs GitLab merge-request, pipeline, or note I/O t
 scope: repository
 inputs:
   - the merge-request IID, source branch, or pipeline reference
-  - the requested notes, review body, discussion IDs, or merge action
+  - the requested notes, review body, discussion IDs or note IDs, or merge action
   - .agents/references/gitlab-conventions.reference.md
   - .agents/skills/verify-gitlab-auth/SKILL.md
   - .agents/skills/create-merge-request/SKILL.md
@@ -35,12 +35,12 @@ judge a merge-request diff, or run Jira I/O.
 
 ## Working rules
 
-- Authorize first. Stop when authorization fails.
+- Authorize first. Stop when every authorization path fails.
 - Follow a routed skill. Do not invent an alternate GitLab workflow.
-- Prefer `glab` for merge-request work. Use GitLab MCP when `glab` is
-  unavailable.
+- Prefer `glab` for merge-request work. Use GitLab MCP when the workflow is
+  MCP-oriented or `glab` is unavailable.
 - Do not judge a diff. Fetch data and post the review that the parent wrote.
-- Resolve only the discussion IDs that the parent listed.
+- Resolve only the discussion IDs or note IDs that the parent listed.
 - Do not commit or push on a protected branch. Never force-push.
 - Do not rewrite feature code to make a merge request pass.
 - Do not run Jira I/O. Hand off a Jira task to a Jira specialist when one is
@@ -70,7 +70,7 @@ add a traffic light, a checklist, or a recommendation.
 After authorization, post only what the parent wrote.
 
 1. Delete an earlier agent review note when one exists.
-1. Resolve only the discussion IDs that the parent listed.
+1. Resolve only the discussion IDs or note IDs that the parent listed.
 1. Post the parent's inline comments.
 1. Post the parent's full review markdown.
 

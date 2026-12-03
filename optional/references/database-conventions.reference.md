@@ -30,7 +30,7 @@ This workflow plans. It does not apply a change.
 
 - Do not run DDL, migrations, backfills, or data deletes.
 - Do not connect to production.
-- Do not start services without explicit permission.
+- Do not start a service without explicit permission.
 - Do not guess a command or a schema path.
 - Do not put a secret, credential, or connection string in a plan.
 
@@ -88,8 +88,10 @@ Justify every index with a query or a constraint.
 
 These notes apply when the project uses Prisma and PostgreSQL.
 
+Use these notes to plan. Do not run a migration or DDL during planning.
+
 - The Prisma schema is usually `prisma/schema.prisma`.
-- `npx prisma migrate dev` creates a development migration.
+- `npx prisma migrate dev` creates and applies a development migration.
 - `npx prisma migrate deploy` applies migrations in a shared environment.
 - `npx prisma generate` regenerates the client after a schema change.
 - Review the generated SQL. Do not accept a migration you did not read.
@@ -122,7 +124,7 @@ List these checks in the plan. Do not run them during planning.
 - The project lint, test, and build gates.
 - The startup or e2e check when the project requires it for a schema change.
 - The query plan for a new or changed index.
-- The commands that ran and the commands that did not run.
+- The commands to run and the commands that stay out of scope.
 
 ## Related standards
 

@@ -1,6 +1,6 @@
 ---
 name: review-jira-issue
-description: Reviews a Jira PRD or EDD for gaps, ambiguities, and inconsistencies through the core interview workflow, while a Jira specialist fetches data and applies agreed edits.
+description: Reviews a Jira PRD or EDD for gaps, ambiguities, and inconsistencies through the core interview workflow; the reviewer performs Jira I/O directly or through a specialist.
 ---
 
 # Review Jira issue
@@ -18,7 +18,7 @@ This skill owns specification-review judgment. Jira API work belongs to
 
 | Context | Judgment | Jira fetch and apply |
 |---|---|---|
-| Coordinator, parent, or main agent | Yes | No. Delegate to `jira-specialist` when it is available. |
+| Coordinator, parent, or main agent | Yes | Only when `jira-specialist` is unavailable. Otherwise delegate. |
 | `jira-specialist` | No | Yes. Return data or apply the supplied edit. |
 | User manually | Yes | Yes |
 | Any other sub-agent | Yes, when asked | No |
@@ -40,10 +40,11 @@ write a gap backlog.
 
 ## Prerequisites
 
-- A user-supplied issue key, or a key inferred from the branch.
-- A pasted PRD or EDD body is acceptable. Use it and skip the fetch.
-- Delegate every Jira call to `jira-specialist` when it is available. Otherwise
-  perform the Jira steps yourself.
+- A user-supplied issue key, a key inferred from the branch, or a pasted PRD or
+  EDD body.
+- Delegate every Jira call to `jira-specialist` when it is available.
+- When no specialist is available, run
+  `.agents/skills/verify-jira-auth/SKILL.md` before any direct Jira call.
 
 ## Workflow
 
@@ -55,8 +56,11 @@ write a gap backlog.
 1. Fetch the issue. Delegate to `jira-specialist` when it is available. Ask
    for data only: summary, description, labels, issue type, status, and parent
    when relevant.
-1. Confirm the issue with the user. Show the key, summary, type, status, and any
-   PRD or EDD label. Ask whether this is the right issue. Stop when it is not.
+1. Confirm the subject with the user.
+   - When the issue was fetched, show the key, summary, type, status, and any
+     PRD or EDD label.
+   - When the user pasted the body, confirm the pasted document.
+   Ask whether this is the right subject. Stop when it is not.
 1. Detect the document type.
    - A `PRD` label means PRD.
    - An `EDD` label means EDD.

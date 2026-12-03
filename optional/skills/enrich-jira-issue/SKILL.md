@@ -51,7 +51,8 @@ not start an interview here.
 1. Draft the description in markdown with the selected core skill.
 1. Merge the labels. Add `PRD` or `EDD`. Keep unrelated labels.
 1. Edit the issue with MCP. Set the description, the improved summary, the
-   merged labels, and the issue type that the core skill requires.
+   merged labels, and the issue type from
+   `.agents/references/jira-conventions.reference.md`.
 1. Fetch the issue again. Reject escaped plaintext. Rewrite a broken body as
    ADF when the converter drops a task list or a table header.
 1. Reply with the browse link and a short change summary.

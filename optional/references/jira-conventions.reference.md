@@ -100,8 +100,8 @@ was not assessed.
 ## Issue keys in branches
 
 A branch may embed an issue key. Treat the key as optional. Infer it only when
-the branch name clearly contains one, such as `feature/ABC-123`. Otherwise ask
-the user. Do not invent a key.
+the branch name clearly contains one, such as `feature/<PROJECT>-123`.
+Otherwise ask the user. Do not invent a key.
 
 ## Related standards
 

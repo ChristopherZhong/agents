@@ -9,7 +9,10 @@ Workflow reference:
 Requirements:
 
 - Read `.agents/references/gitlab-conventions.reference.md` first.
-- Run `.agents/skills/verify-gitlab-auth/SKILL.md` before any GitLab call.
+- Delegate the work to `gitlab-specialist` when it is available. Otherwise ask
+  the user to run the skill manually.
+- Run `.agents/skills/verify-gitlab-auth/SKILL.md` before any GitLab call you
+  perform yourself.
 - Verify the branch state and the included commits.
 - Check for an existing open merge request for the source branch.
 - Do not push a protected branch.
