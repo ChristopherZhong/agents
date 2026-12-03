@@ -41,7 +41,8 @@ run git operations.
 
 - Authorize first. Stop when authorization fails.
 - Follow a routed skill. Do not invent an alternate Jira workflow.
-- Prefer MCP for a formatted description or a markdown comment.
+- Use MCP for a formatted description or a markdown comment. Do not fall back
+  to a CLI for a formatted body.
 - Merge labels. Never drop an unrelated label.
 - Fetch an issue for a parent reviewer. Do not write review findings.
 - Apply only the edits that the parent supplied. Do not rewrite them.

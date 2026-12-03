@@ -8,14 +8,15 @@ Workflow reference:
 
 Requirements:
 
-- Try GitLab MCP first when the workflow uses MCP tools.
+- Start with the path the workflow uses: GitLab MCP for MCP tools, `glab` for
+  merge-request work.
 - Use `glab auth status` for the CLI path.
-- Probe a configured token only when the stored session fails.
+- Probe an environment token only after `glab auth status` fails.
 - Report the exact failure and the fix.
 - Do not retry the same call in a loop.
 
 Output format:
 
-1. The path that succeeded or failed
+1. The path that succeeded, or the paths that failed
 1. The host and user when the check passes
 1. The user action that is required when the check fails

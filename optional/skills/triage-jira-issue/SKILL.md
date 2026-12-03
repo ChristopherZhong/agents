@@ -63,7 +63,7 @@ repository uses Jira.
 Report:
 
 - The effort range and the assumptions.
-- The readiness verdict and one reason.
+- The readiness result: ready, not ready, or not assessed, with one reason.
 - The labels that changed, when the user asked for a Jira update.
 - Any blocker or unverified fact.
 

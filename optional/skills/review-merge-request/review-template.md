@@ -17,7 +17,7 @@
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Summary | Pass, fail, or N/A | |
+| Summary | Pass, fail, N/A, or unclear | |
 | Unit tests | | |
 | External testing | | |
 | Database | | |
@@ -39,5 +39,5 @@
 - **Must fix**: [Anything that must be addressed before merge.]
 - **Suggest**: [Optional improvements.]
 - **Author to confirm**: [Checks the author must confirm.]
-- **Resolved discussions**: [Discussion IDs and a one-line reason, or none.]
+- **Resolved discussions**: [Discussion IDs (or note IDs) and a one-line reason, or none.]
 ```

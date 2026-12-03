@@ -20,5 +20,5 @@ Requirements:
 Output format:
 
 1. The effort range and assumptions
-1. The readiness verdict and reason
+1. The readiness result (ready, not ready, or not assessed) and reason
 1. The proposed Jira update

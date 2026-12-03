@@ -1,6 +1,6 @@
 ---
 name: review-merge-request
-description: Performs an initial GitLab merge-request review with a checklist, a traffic-light merge risk, and a review body posted through a GitLab specialist.
+description: Performs an initial GitLab merge-request review with a checklist, a traffic-light merge risk, and a review body posted directly or through a GitLab specialist.
 ---
 
 # Review merge request
@@ -19,7 +19,7 @@ This skill owns code-review judgment. GitLab API work belongs to
 
 | Context | Judgment | GitLab fetch and post |
 |---|---|---|
-| Coordinator, parent, or main agent | Yes | No. Delegate to `gitlab-specialist` when it is available. |
+| Coordinator, parent, or main agent | Yes | Only when `gitlab-specialist` is unavailable. Otherwise delegate. |
 | `gitlab-specialist` | No | Yes. Return data, post the supplied body, and resolve the listed IDs. |
 | User manually | Yes | Yes |
 | Any other sub-agent | Yes, when asked | No |
@@ -28,9 +28,9 @@ When `gitlab-specialist` is asked to review a merge request without a finished
 review body, it fetches and returns data only. It does not write a traffic light
 or a checklist review.
 
-## Read-only review
+## Read-only with respect to repository state
 
-The reviewer must never stage, commit, push, or merge code.
+The reviewer must never stage, commit, push, or merge code locally.
 
 Allowed local git: fetch, checkout to switch branches, status, diff, and log.
 
@@ -39,7 +39,7 @@ Do not run database migrations. Review a migration file by reading it.
 When `gitlab-specialist` is available, do not call `glab`, `glab api`,
 `glab ci`, GitLab MCP merge-request tools, or `verify-gitlab-auth`. Those steps
 run inside the specialist. When you run this skill manually without a
-specialist, perform the GitLab steps yourself.
+specialist, perform the GitLab steps yourself after authorization.
 
 ## When to use
 
@@ -49,8 +49,13 @@ specialist, perform the GitLab steps yourself.
 ## Prerequisites
 
 - Work from the repository root.
-- Read the project path and integration branch from the repository project
-  profile or the user.
+- Read `.agents/references/gitlab-conventions.reference.md` for the project
+  values and review I/O.
+- Read the project path and default branch from the repository project profile
+  or the user. Use the merge-request target branch as the diff base; use the
+  default branch when the target is unknown.
+- When you perform GitLab I/O yourself, run
+  `.agents/skills/verify-gitlab-auth/SKILL.md` first.
 - Extract the IID from the user request. When the user gives only a source
   branch, delegate a branch lookup to `gitlab-specialist` when it is available,
   or look up the branch yourself.
@@ -60,13 +65,14 @@ specialist, perform the GitLab steps yourself.
 ## Workflow
 
 1. Parse the merge-request IID and the branch when given.
-1. Fetch context through `gitlab-specialist` when it is available, or use the
-   local git path when GitLab I/O is unavailable.
+1. Fetch context through `gitlab-specialist` when it is available. Otherwise
+   perform the GitLab fetch yourself, or use the local git path when GitLab I/O
+   is unavailable.
 1. Judge the diff with the review process below. Write the review yourself.
 1. Show the review to the user.
-1. Delegate the post step to `gitlab-specialist` when it is available.
-   Otherwise post the review yourself. Skip posting on the local path when
-   GitLab I/O is unavailable.
+1. When the fetch succeeded and `gitlab-specialist` is available, delegate the
+   post step to it. Otherwise post the review yourself only when GitLab I/O is
+   available. Skip posting on the local path when GitLab I/O is unavailable.
 
 ### Fetch through the specialist
 
@@ -85,7 +91,7 @@ the remote.
 1. Get the branch from the user, the GitLab UI, or a remote fetch.
 1. Fetch the branch and check it out when appropriate. Warn when the working
    tree is dirty.
-1. Diff against the integration branch.
+1. Diff against the target branch.
 
 Tell the user which branch to check out afterward. Do not run a destructive git
 command without permission.
@@ -146,9 +152,9 @@ A missing line is not a fix. Code can move, rename, or inline and still be
 wrong. List those threads under author confirmation.
 
 Collect the discussion IDs to resolve. When the fetch returned only a note ID,
-pass that ID instead. Include prior agent reviews and other reviewer comments
-when you judged them addressed. Do not resolve a system note, an already
-resolved thread, or an author-confirmation item.
+pass that ID as the discussion locator. Include prior agent reviews and other
+reviewer comments when you judged them addressed. Do not resolve a system note,
+an already resolved thread, or an author-confirmation item.
 
 When a specialist is available, do not resolve a discussion yourself. Pass the
 ID list to `gitlab-specialist`. Mention what you resolved, or that none
@@ -208,8 +214,9 @@ fail.
 
 ### 9. Post the review
 
-When `gitlab-specialist` is available, delegate the post step to it and do not
-run `glab mr note` yourself. Otherwise post the review yourself.
+When the fetch succeeded and `gitlab-specialist` is available, delegate the post
+step to it and do not run `glab mr note` yourself. Otherwise post the review
+yourself only when GitLab I/O is available.
 
 Give the specialist:
 
@@ -218,12 +225,13 @@ Give the specialist:
 1. The inline comment list.
 1. The discussion IDs or note IDs to resolve.
 1. The instruction to delete an earlier agent review note first, resolve only
-   the listed discussions, post the inline comments, then post the main note.
+   the listed discussions or notes, post the inline comments, then post the main
+   note.
 
 Skip the post step on the local path when GitLab I/O is unavailable. Still give
 the user the full review.
 
-The I/O commands and cleanup details live in
+The I/O rules and note cleanup details live in
 `.agents/references/gitlab-conventions.reference.md`.
 
 ## Scope

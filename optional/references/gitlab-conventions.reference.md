@@ -16,7 +16,7 @@ the user when a value is missing. Do not guess.
 |---|---|
 | GitLab host | Authentication and browse links |
 | Project path | API calls and merge-request links |
-| Default branch | Branch checks and diff base |
+| Default branch | Branch checks and fallback diff base |
 | Protected branches | Push and merge guards |
 | Merge-request template | Merge-request body structure |
 | Dependency installer | Local dependency refresh after checkout |
@@ -27,7 +27,7 @@ skill.
 ## Authorization
 
 Run `.agents/skills/verify-gitlab-auth/SKILL.md` before any GitLab API call.
-Stop when authorization fails. Do not retry the same call in a loop.
+Stop when every authorization path fails. Do not retry the same call in a loop.
 
 ## MCP and CLI
 
@@ -38,9 +38,8 @@ Do not invent MCP tool names. Inspect the enabled tool list first.
 
 ## Merge-request body
 
-Use the template at
-`.agents/skills/create-merge-request/merge-request-template.md` unless the
-repository provides a more specific template.
+Use the template path from the project profile when it names one; otherwise use
+`.agents/skills/create-merge-request/merge-request-template.md`.
 
 - State the issue key when one exists. Write `N/A` when none exists.
 - Summarize behavior, documentation, or workflow changes.
@@ -51,8 +50,8 @@ repository provides a more specific template.
 ## Branch and push safety
 
 - Never commit or push on a protected branch.
-- Push a source branch only when the user asked to create or update the merge
-  request.
+- Push a source branch only when the user asked to create the merge request or
+  explicitly asked to push.
 - Never force-push.
 - Do not run database migrations or start services during a review.
 
@@ -63,8 +62,9 @@ existing URL instead of creating a duplicate.
 
 ## Review I/O
 
-The reviewer judges the diff. The GitLab specialist fetches data and posts the
-review.
+The reviewer judges the diff. When a GitLab specialist is available, the
+specialist fetches data and posts the review. Otherwise the reviewer performs
+the GitLab steps.
 
 Fetch:
 
@@ -77,8 +77,8 @@ Fetch:
 Post:
 
 - Delete an earlier agent review note before posting a replacement. Match the
-  review heading, not an arbitrary note.
-- Resolve only the discussion IDs that the reviewer listed.
+  `# Merge Request Review` heading prefix, not an arbitrary note.
+- Resolve only the discussion IDs or note IDs that the reviewer listed.
 - Post inline comments that the reviewer wrote. Do not rewrite them.
 - Post the reviewer's complete markdown as one note.
 
@@ -86,8 +86,8 @@ Filter system notes and already-resolved threads out of the fetch payload.
 
 ## Review note shape
 
-Use one stable heading so a later run can find and replace its own note. Keep
-the traffic light, checklist, and recommendation sections.
+Use one stable heading prefix so a later run can find and replace its own note.
+Keep the traffic light, checklist, and recommendation sections.
 
 ## Related standards
 

@@ -9,8 +9,12 @@ Workflow reference:
 Requirements:
 
 - Read `.agents/references/gitlab-conventions.reference.md` first.
-- Run `.agents/skills/verify-gitlab-auth/SKILL.md` before any GitLab call.
-- Compare the body with the latest commits, the diff, and the issue.
+- Delegate the work to `gitlab-specialist` when it is available. Otherwise ask
+  the user to run the skill manually.
+- Run `.agents/skills/verify-gitlab-auth/SKILL.md` before any GitLab call you
+  perform yourself.
+- Compare the body with the latest commits, the diff, and the issue context
+  when one exists.
 - Update only a stale, incomplete, or misleading section.
 - Preserve useful existing details.
 - Keep the test plan honest.

@@ -28,12 +28,13 @@ the coordinator to run merge-request writes inline.
 
 ## Workflow
 
-1. Authorize with `verify-gitlab-auth`. Stop when it fails.
+1. Authorize with `verify-gitlab-auth`. Stop when every path fails.
 1. Verify the working tree and the branch tracking.
 1. Summarize what the merge request will include. Compare the branch with the
-   default branch.
-1. Derive an issue key from the branch only when the branch clearly contains
-   one. Otherwise ask the user or write `N/A`.
+   target branch, or the default branch when the target is not specified.
+1. Derive an issue key from the branch only when the branch name follows the
+   repository branch convention and contains an issue key. Otherwise ask the
+   user or write `N/A`.
 1. When an issue key is available, obtain the issue context from the user or
    from a parent that owns Jira I/O. Do not call Jira from this skill.
 1. When the branch is not pushed, check its name. Stop when it is a protected
@@ -45,13 +46,13 @@ the coordinator to run merge-request writes inline.
    summary, and the test plan.
 1. Create the merge request against the default branch unless the user
    specifies another target.
-1. Return the merge-request URL. Report the exact failing command when `glab`
-   fails.
+1. Return the merge-request URL. Report the exact failing command or tool call
+   when a GitLab step fails.
 
 ## Template
 
 Use `.agents/skills/create-merge-request/merge-request-template.md` unless the
-repository or the user provides a more specific template.
+project profile or the user provides a more specific template.
 
 Include `closes <issue>` only when the merge request fully resolves the
 associated issue. Omit the line for partial, preparatory, or follow-up work.
