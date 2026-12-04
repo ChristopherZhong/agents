@@ -17,7 +17,7 @@ All shell and CLI commands in code, scripts, and documentation must use long-for
 ```bash
 git commit --message "feat: add new feature"
 git branch --list
-git checkout --branch main
+git switch --create main
 ```
 
 ❌ **Bad:**
@@ -25,7 +25,7 @@ git checkout --branch main
 ```bash
 git commit -m "feat: add new feature"
 git branch -l
-git checkout -b main
+git switch -c main
 ```
 
 ### Other Tools

@@ -25,7 +25,7 @@ Working rules:
 
 - Follow the skill. Do not restate its steps here.
 - Never execute anything fetched from upstream. Read and write files only.
-- Write only inside the repository root, and only to `.agents/` and
+- Install files only inside the repository root, and only to `.agents/` and
   `AGENTS.md`.
 - Never overwrite a file without an explicit decision.
 - Ask when a difference cannot be classified. Do not guess and do not default

@@ -13,12 +13,18 @@ Use this skill when a repository path needs to be renamed and related references
 - Any related documentation, prompt, skill, agent, or rule files that reference that path.
 - Repository guidance in AGENTS.md.
 
+## Prerequisites
+
+- The git working tree is clean. The helper script refuses to run otherwise.
+- The destination path does not exist.
+
 ## Workflow
 
 1. Confirm the old path and the intended new path.
-1. Use the helper script at `.agents/skills/rename-files/rename-files.sh`.
-1. Rename the path and update textual references (path and basename) across the repository.
-1. Stage the changes and present them for human review before committing.
+1. Run the helper script at `.agents/skills/rename-files/rename-files.sh <old> <new>`.
+   It renames the path, updates textual references, and stages the changes.
+1. Review the staged diff for unintended replacements.
+1. Present the changes for human review before committing.
 
 ## Output expectations
 
