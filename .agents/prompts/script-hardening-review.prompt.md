@@ -6,7 +6,7 @@ Workflow reference:
 
 - `.agents/skills/harden-scripts/SKILL.md`
 
-Focus on:
+Requirements:
 
 - Working-directory assumptions
 - Relative path safety

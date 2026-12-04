@@ -89,11 +89,15 @@ Use this structure when the user asks for a written review:
 - **Medium:** [Issue and why it matters.] (`path`)
 - **Low:** [Issue and why it matters.] (`path`)
 
+## Fixes Applied
+
+- [Fix applied, or state that none were applied.]
+
 ## Open Questions
 
 - [Question that blocks confidence, if any.]
 
-## Summary
+## Readiness Summary
 
 [One short paragraph on whether the skill is ready, needs edits, or needs redesign.]
 ```

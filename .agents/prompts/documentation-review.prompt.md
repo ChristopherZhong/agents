@@ -6,7 +6,7 @@ Workflow reference:
 
 - `.agents/skills/sync-docs/SKILL.md`
 
-Goals:
+Requirements:
 
 - Compare `README.md`, `AGENTS.md`, and any onboarding docs against the actual files and directories in the repository.
 - Flag any commands, file paths, manifests, or scripts mentioned in documentation that do not exist.

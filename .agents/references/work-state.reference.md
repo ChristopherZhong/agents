@@ -44,7 +44,7 @@ Use three layers. Keep each layer for one purpose.
 
 1. Start in a session note while the task is active.
 1. Promote a verified, durable fact to `.agents/context/`.
-1. Promote a decision that meets the three ADR conditions to `docs/adr/` through
+1. Promote a decision that meets the three ADR conditions by following
    `.agents/skills/create-adr/SKILL.md`.
 1. Keep a plan in `.agents/docs/` when the work needs review or history.
 1. Remove or ignore the session note when the task ends.

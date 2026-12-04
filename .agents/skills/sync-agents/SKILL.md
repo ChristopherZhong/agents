@@ -11,7 +11,7 @@ without discarding any deliberate local decision.
 ## Safety contract
 
 - Never execute anything fetched from upstream. Read and write files only.
-- Never write outside the repository root. Reject absolute paths and `..`.
+- Never install a file outside the repository root. Reject absolute payload paths and `..`.
 - Never overwrite a file without an explicit decision.
 - Write via a temporary file and rename. Never leave a partial file.
 - If any step is ambiguous, stop before writing and ask.
