@@ -55,7 +55,7 @@ for ((index = 0; index < ${#args[@]}; index += 2)); do
   old_basename=$(basename -- "$old")
   new_basename=$(basename -- "$new")
   echo "Updating textual references to '$old' and '$old_basename'..."
-  git grep -Il -e "$old" -e "$old_basename" -- . ':(exclude).git' || true | while IFS= read -r file; do
+  { git grep -Il -e "$old" -e "$old_basename" -- . ':(exclude).git' || true; } | while IFS= read -r file; do
     [ -z "$file" ] && continue
     python3 .agents/skills/rename-files/replace-references.py "$file" "$old" "$new" "$old_basename" "$new_basename"
   done

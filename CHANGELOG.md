@@ -71,6 +71,10 @@ This project does not use semantic versions. Consumers pin a commit; see
 - Prompt references now use the `.prompt.md` suffix everywhere.
 - Agent and skill names now match their directories.
 - Shell command examples no longer contain repository-specific commands.
+- Core asset conventions are tightened: prompts use one structure with no
+  frontmatter, agent frontmatter uses `scope`, `inputs`, and `outputs`, the
+  naming rule adds the `-author` actor, and `rename-files`, `review-skill`,
+  `sync-docs`, and `validate-ai-assets` are clarified.
 
 ### Deprecated
 
