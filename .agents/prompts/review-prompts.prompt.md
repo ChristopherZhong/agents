@@ -6,9 +6,9 @@ Workflow reference:
 
 - `.agents/skills/review-prompts/SKILL.md`
 
-Analysis focus:
+Requirements:
 
-- **Technical correctness:** Verify skill linkage, file references, and frontmatter consistency.
+- **Technical correctness:** Verify skill linkage, file references, and prompt structure (H1, workflow reference, requirements, output format, no frontmatter).
 - **Consistency & tone:** Check for conflicting guidance, verb consistency, and style alignment.
 - **Coverage gaps:** Identify workflows that lack prompts or opportunities to consolidate variants.
 

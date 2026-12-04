@@ -30,8 +30,8 @@ Do not create them.
 1. Check the real repository state before changing documentation.
 1. Separate implemented assets from roadmap ideas.
 1. Update the nearest relevant documentation instead of scattering the same note across many files.
-1. If a better approach exists but was not requested, record it in `SUGGESTIONS.md`.
-1. If intent is unclear or repository evidence is missing, add the unresolved question to `QUESTIONS.md`.
+1. If a better approach exists but was not requested, record it in `SUGGESTIONS.md` when that file exists; otherwise report it.
+1. If intent is unclear or repository evidence is missing, add the unresolved question to `QUESTIONS.md` when that file exists; otherwise report it.
 1. Keep command examples in long-form option style when practical.
 
 ## Output expectations

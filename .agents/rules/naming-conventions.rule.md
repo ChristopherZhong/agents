@@ -28,7 +28,7 @@ Skills use the `<verb>-<noun>` pattern:
 **Noun guidelines:**
 
 - Use singular nouns where possible: `agent`, `prompt`, `skill`, `contributor`
-- Use compound nouns when necessary: `pull-request`, `github-issue`
+- Use compound nouns when necessary: `pull-request`, `issue-tracker`
 - Keep it descriptive of the artifact or role
 
 **Directory structure:**
@@ -53,11 +53,12 @@ Agents use the `<workflow>-<actor>` pattern:
 
 **Actor guidelines:**
 
-- Use role descriptors: `-reviewer`, `-auditor`, `-maintainer`, `-designer`, `-creator`
+- Use role descriptors: `-reviewer`, `-auditor`, `-maintainer`, `-designer`, `-creator`, `-author`
 - `-reviewer` for validation and quality assessment workflows
 - `-maintainer` for ongoing management or maintenance workflows
 - `-auditor` for inspection or compliance workflows
 - `-designer` or `-creator` for design workflows
+- `-author` for authoring workflows
 
 **Directory structure:**
 
@@ -67,7 +68,7 @@ Agents use the `<workflow>-<actor>` pattern:
 
 ## Prompts
 
-Prompts follow the same pattern as their linked skill or agent:
+Prompts use a descriptive name and link to their skill or agent:
 
 **Examples:**
 
@@ -80,7 +81,6 @@ Prompts follow the same pattern as their linked skill or agent:
 ```
 .agents/prompts/<descriptive-name>.prompt.md
 
----
 # Prompt Title
 
 Workflow reference:
