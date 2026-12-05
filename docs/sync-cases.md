@@ -17,7 +17,7 @@ repositories.
 | Upstream, commit A | Eight payload files: `AGENTS.md`, six rules, one skill |
 | Upstream, commit B | Adds two rules, deletes one, modifies three, renames one skill |
 | Consumer | Synced from A, with deliberate local divergence |
-| `config.yaml` | `commit: A`, `exclude: [rules/excluded.rule.md]` |
+| `config.yaml` | `commit: A`, `tree: T`, `exclude: [rules/excluded.rule.md]` |
 
 The consumer diverges in five ways: an edit to a file upstream also edits, a
 conflicting edit to a different file, a local file at a path upstream adds, a
@@ -36,10 +36,23 @@ deleted file upstream still has, and an excluded path upstream modifies.
 | 12 | Both changed, overlap | ask | conflict, local file untouched |
 | — | Rename upstream | move and merge | `R073` detected, moved, merged clean |
 | — | Excluded path | silent | untouched and never reported |
+| — | Recorded commit missing, tree present | use tree | base resolved from tree; payload unchanged |
 
-13 of 13 assertions passed.
+14 of 14 assertions passed.
 
 ## What the fixtures caught
+
+### A rebase merge broke the recorded commit
+
+A rebase merge rewrites the payload commit but not its tree. The consumer
+records both in `.agents/config.yaml`. If the sync trusted the commit alone, the
+base would be missing after a rebase merge.
+
+Fixed: the sync uses the commit only when it names the recorded tree, and falls
+back to the tree otherwise. To verify, a payload commit was replayed onto a new
+base, then cloned with only the replayed history. The recorded commit was
+missing; the recorded tree was present. Base resolution selected the tree, and
+the payload compared as unchanged.
 
 ### Conflict markers were written to the consumer's file
 

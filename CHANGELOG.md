@@ -53,6 +53,9 @@ This project does not use semantic versions. Consumers pin a commit; see
 
 - The validator scans `optional/` for layout, naming, frontmatter, lists,
   references, and secrets, but skips genericity and self-sync.
+- `sync-agents` records both the payload commit and the payload tree. It uses
+  the commit when it names the recorded tree and falls back to the tree after a
+  rebase merge rewrites the commit.
 - `sync-agents` states that `optional/` is not installed automatically.
 - `CONTRIBUTING.md`, `README.md`, and the naming rule document the optional
   boundary.
@@ -98,3 +101,5 @@ This project does not use semantic versions. Consumers pin a commit; see
   `agent-behavior` no longer calls the self-synced tree canonical in the
   harness; and `create-worktree` uses the valid `-b` flag.
 - The self-sync pointer now records a payload commit reachable from `main`.
+- The self-sync base remains usable after a rebase merge because
+  `.agents/config.yaml` now keeps a payload tree hash.
