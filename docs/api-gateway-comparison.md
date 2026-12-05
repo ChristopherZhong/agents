@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-25
 
-**Updated:** 2026-11-30
+**Updated:** 2026-12-05
 
 **Scope:** Compare the `.agents/` tree in the `api-gateway` repository with this
 repository's payload and installed copy. Identify features that could move into
@@ -106,7 +106,7 @@ Fit labels:
 | Stack skills | `nestjs-module`, `prisma-repository`, startup and e2e checks | Consumer-only | Depends on project commands and framework versions. Stays consumer-owned. |
 | Database architect | `prisma-database-architect` | Optional bundle | The plan-only role generalizes. Ships as `schema-architect` with project values from context. |
 | Validation evidence rule | `reference/validation-standards.md` | Adapt | The principle is generic. The commands are consumer-specific. |
-| PLAN and EXECUTE modes | Explicit mode contract in `AGENTS.md` | Open | This repository asks before acting but defines no mode boundary. Generic orchestration is under consideration. |
+| PLAN and EXECUTE modes | Explicit mode contract in `AGENTS.md` | Adapt | Routing guidance ships as `rules/orchestration.rule.md`. No runtime or mode contract is added. |
 | Hard prohibitions | Data, services, git, Jira, GitLab, worktrees | Adapt | Generic safety rules exist. Service and platform rules are consumer-specific. |
 | Templates as support files | `prd-template.md`, `edd-template.md`, `adr-format.md` | Direct | The one-level support-file pattern already fits the payload. |
 | Frontmatter `tools` field | Agent tool allowlists | Consumer-only | This repository is tool-agnostic. Do not add a vendor field, even under `optional/`. |
@@ -130,8 +130,8 @@ These gaps were present before Waves 1-6.
    covers commits only. Resolved by `create-worktree`.
 1. No completion standard requires command evidence. `agent-behavior.rule.md`
    asks for verification, but does not define evidence.
-1. No orchestration pattern connects multiple agent roles to one task. Under
-   consideration.
+1. No orchestration pattern connects multiple agent roles to one task. Resolved
+   by `rules/orchestration.rule.md` as routing guidance only.
 
 ## What this repository has that api-gateway lacks
 
@@ -228,8 +228,9 @@ the naming and duplication problems.
    deletes a branch, or copies secrets.
 1. Compatibility adapters. Excluded by decision. ADR 0006 and the non-goal
    apply. Tool neutrality is binding.
-1. Orchestration and modes. Under consideration. A generic orchestrator is not
-   implemented. The payload keeps its ask-before-act behavior.
+1. Orchestration and modes. Adopted as routing guidance in
+   `rules/orchestration.rule.md`. No orchestrator, mode contract, or flow
+   runner is implemented. The payload keeps its ask-before-act behavior.
 
 ### Wave 5 — optional bundles
 
@@ -243,7 +244,8 @@ the naming and duplication problems.
    `create-merge-request`, `update-merge-request`, `review-merge-request`, a
    conventions reference, a merge-request template, and prompts. Remove the
    api-gateway project path, default branch, and stack assumptions.
-1. Defer dependency-update triage, framework scaffolding, and orchestration.
+1. Defer dependency-update triage and framework scaffolding. Orchestration was
+   deferred here and later added as routing guidance.
 
 Rationale: a consumer that uses Jira or GitLab gets the workflow without
 forcing a platform on every other consumer.
@@ -294,7 +296,8 @@ add optional bundles. All implemented payload assets are self-synced to
   boundary. Dependency-update triage is Group C.
 - Wave 6: Database design bundle under `optional/`. ADR 0016 records the
   boundary. Framework scaffolding and runtime checks stay consumer-owned.
-- Excluded: compatibility adapters. Under consideration: generic orchestration.
+- Excluded: compatibility adapters. Generic orchestration ships as routing
+  guidance in `rules/orchestration.rule.md`.
 
 The validator now expects a `references/` directory in both payload and
 installed mode. It also exempts the on-demand context, docs, and sessions
@@ -306,8 +309,9 @@ self-sync.
 
 - Compatibility adapters stay out. Tool neutrality is binding. ADR 0006 and
   `docs/non-goals.md` apply.
-- Generic orchestration is under consideration. No orchestrator, mode contract,
-  or flow runner is implemented.
+- Generic orchestration ships as routing guidance in
+  `rules/orchestration.rule.md`. No orchestrator, mode contract, or flow runner
+  is implemented.
 - Keep `references/` for on-demand standards and `rules/` for short, always-read
   conventions. A long standard goes to `references/`. A binding convention gets
   a short rule that points to the reference file.
@@ -323,5 +327,4 @@ self-sync.
 
 ## Open decisions
 
-1. Generic orchestration: should the payload define a generic orchestration
-   pattern, and if so, which role boundaries belong in it?
+None.

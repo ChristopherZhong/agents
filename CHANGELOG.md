@@ -46,6 +46,8 @@ This project does not use semantic versions. Consumers pin a commit; see
   dependency-update triage out for now.
 - AI asset reviews: six focused semantic checks, a combined review workflow,
   and a dedicated reviewer agent and prompt.
+- `orchestration` rule as routing guidance for requests that span more than one
+  skill or agent. It adds no runtime, mode contract, or flow runner.
 - GitHub Actions validates AI assets on pushes to `main` and pull requests
   targeting `main`.
 
