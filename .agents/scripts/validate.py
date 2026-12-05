@@ -415,12 +415,17 @@ def check_config(root: Path, payload_mode: bool):
     if not agents.get("upstream"):
         findings.append((path, "error", "missing agents.upstream"))
 
-    commit = agents.get("commit")
-    if not commit:
-        findings.append((path, "error", "missing agents.commit"))
-    elif not COMMIT.match(str(commit)):
+    commit = agents.get("commit") or None
+    tree = agents.get("tree") or None
+    if not commit and not tree:
+        findings.append((path, "error", "missing agents.commit or agents.tree"))
+    if commit is not None and not COMMIT.match(str(commit)):
         findings.append(
             (path, "error", "agents.commit must be 40 lowercase hex characters")
+        )
+    if tree is not None and not COMMIT.match(str(tree)):
+        findings.append(
+            (path, "error", "agents.tree must be 40 lowercase hex characters")
         )
 
     exclude = agents.get("exclude")

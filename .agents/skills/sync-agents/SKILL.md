@@ -36,17 +36,26 @@ Read `.agents/config.yaml`:
 agents:
   upstream: <url>
   commit: <full 40-character sha>
+  tree: <full 40-character payload tree sha>
   exclude: [<payload-relative path>, ...]
 ```
 
-If the file is missing, or `commit` cannot be read, this is a **first run**.
-A first run has no base: treat **B** as false for every path, so every payload
-file is either new or a collision. Skip Step 5 entirely on a first run.
+`commit` names the last synced payload commit. `tree` names the payload tree at
+that commit. Keep both. The commit is readable; the tree survives a rebase
+merge.
+
+If the file is missing, or both `commit` and `tree` cannot be read, this is a
+**first run**. A first run has no base: treat **B** as false for every path, so
+every payload file is either new or a collision. Skip Step 5 entirely on a first
+run.
+
+If a value is present but is not a full 40-character lowercase hex string, stop
+and ask. Do not guess.
 
 ## Step 2 — Fetch upstream
 
 Clone into a temporary directory outside this repository. Do not pass
-`--depth`; the recorded commit must be reachable.
+`--depth`; the recorded tree must be reachable.
 
 ```
 git clone --quiet <upstream> <tmpdir>
@@ -56,20 +65,25 @@ Resolve the target:
 
 ```
 git -C <tmpdir> rev-parse HEAD
+git -C <tmpdir> rev-parse HEAD:agents
 ```
 
-On a first run there is no base, so skip the base check. Otherwise confirm the
-recorded commit exists:
+On a first run there is no base, so skip the base check. Otherwise resolve the
+base tree in this order:
 
-```
-git -C <tmpdir> rev-parse --verify --quiet <commit>^{commit}
-```
+1. Prefer `commit` when it names the recorded tree:
+   - `git -C <tmpdir> cat-file -e <commit>^{commit}` succeeds.
+   - `git -C <tmpdir> rev-parse <commit>:agents` equals `tree`, or `tree` is
+     absent.
+1. Otherwise use `tree` when `git -C <tmpdir> cat-file -e <tree>` succeeds and
+   `git -C <tmpdir> cat-file -t <tree>` reports `tree`.
+1. Otherwise there is no usable base. Treat the sync as a first run and use the
+   collision path. Do not guess.
 
-If the base is missing, fetch it explicitly:
-
-```
-git -C <tmpdir> fetch --quiet origin <commit>
-```
+Call the resolved base `<base_tree>` and the target `<new_tree>`. When the commit
+is used, set `<base_tree>` to `git -C <tmpdir> rev-parse <commit>:agents`. When
+the tree is used, set `<base_tree>` to `<tree>`. All later steps compare payload
+trees, not commits.
 
 ## Step 3 — Map the payload
 
@@ -89,14 +103,18 @@ it changes or disappears upstream.
 
 For each remaining target path, establish:
 
-- **B** — present in the payload at `commit`
-- **H** — present in the payload at HEAD
+- **B** — present in `<base_tree>`
+- **H** — present in `<new_tree>`
 - **L** — present on disk
 
-The candidate paths are the union of three sets: every path in the payload at
-`commit`, every path in the payload at HEAD, and every path already present on
-disk at its mapped location. Enumerating only the payload would miss files the
-consumer owns, and a file the consumer owns must never be touched.
+The candidate paths are the union of three sets: every path in `<base_tree>`,
+every path in `<new_tree>`, and every path already present on disk at its mapped
+location. Use `git -C <tmpdir> ls-tree --recursive --name-only <base_tree>` and
+the same command with `<new_tree>`. Enumerating only the payload would miss
+files the consumer owns, and a file the consumer owns must never be touched.
+
+Compare the local file with `git -C <tmpdir> show <base_tree>:<path>` and with
+`git -C <tmpdir> show <new_tree>:<path>`.
 
 | B | H | L | Local vs base | Payload | Action |
 |---|---|---|---|---|---|
@@ -117,7 +135,7 @@ consumer owns, and a file the consumer owns must never be touched.
 Ask git; do not guess:
 
 ```
-git -C <tmpdir> diff --name-status --find-renames <commit> HEAD -- agents/
+git -C <tmpdir> diff --name-status --find-renames <base_tree> <new_tree>
 ```
 
 - `A` — added upstream
@@ -126,7 +144,7 @@ git -C <tmpdir> diff --name-status --find-renames <commit> HEAD -- agents/
 - `R<score> <old> <new>` — renamed upstream
 
 For a rename, move the local file from the old target to the new target, then
-merge with base = payload at `<old>` and theirs = payload at `<new>`. Report it
+merge with base = `<base_tree>:<old>` and theirs = `<new_tree>:<new>`. Report it
 as **one** decision. Remove the old parent directory with `rmdir` only when it
 is empty. Never remove it recursively.
 
@@ -161,6 +179,8 @@ Merge into a scratch copy. `git merge-file` rewrites its first argument, so
 merging in place would leave conflict markers in the consumer's file.
 
 ```
+git -C <tmpdir> show <base_tree>:<path> > <base>
+git -C <tmpdir> show <new_tree>:<path> > <theirs>
 cp <local> <scratch>
 git merge-file --diff3 <scratch> <base> <theirs>
 ```
@@ -180,23 +200,27 @@ Preserve the executable bit reported by git.
 
 Write `.agents/config.yaml` with any newly excluded paths, sorted.
 
-Advance `commit` only when the payload changed. Compare the recorded commit to
-the new one:
+Advance the base only when the payload tree changed:
 
 ```
-git -C <tmpdir> diff --quiet <old> <new> -- agents/
+git -C <tmpdir> diff --quiet <base_tree> <new_tree>
 ```
 
-Exit status 0 means the payload is identical, so keep the recorded commit
-unchanged. Otherwise record the new commit as the full 40-character SHA, exactly
-as reported by `git -C <tmpdir> rev-parse HEAD`. An abbreviated SHA fails
-validation.
+Exit status 0 means the payload tree is identical, so keep `commit` and `tree`
+unchanged. Otherwise record:
 
-A sync commit changes only `.agents/`, so it advances HEAD without changing the
-payload. Recording it unconditionally would make every sync invalidate the
-commit it just recorded and produce an endless series of config-only commits.
+- `commit`: the full 40-character SHA from `git -C <tmpdir> rev-parse HEAD`.
+- `tree`: the full 40-character tree SHA from
+  `git -C <tmpdir> rev-parse HEAD:agents`.
 
-On a first run there is no recorded commit. Record the new one.
+An abbreviated SHA fails validation.
+
+Compare trees, not commits. A sync commit changes only `.agents/`, so it
+advances HEAD without changing the payload. A rebase merge rewrites the commit
+but not the tree. Comparing trees avoids an endless series of config-only
+commits and keeps the base usable after a rebase.
+
+On a first run there is no recorded base. Record both values.
 
 ## Step 10 — Validate
 
@@ -211,5 +235,5 @@ staged paths. Wait for explicit approval before committing.
 ## Output
 
 Report per path: created, updated, merged, renamed, excluded, kept, or awaiting
-a decision. State the previous and new commit, or state that the recorded commit
-is unchanged because the payload did not change.
+a decision. State the previous and new payload tree, and the recorded commit when
+it changed. State that both are unchanged when the payload tree did not change.
