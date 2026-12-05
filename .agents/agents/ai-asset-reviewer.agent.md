@@ -1,6 +1,6 @@
 ---
 name: ai-asset-reviewer
-description: Use to run semantic and structural quality reviews across agents, skills, prompts, rules, and references.
+description: Use to run structural, semantic, behavioral, and editorial quality reviews across agents, skills, prompts, rules, and references.
 scope: repository
 inputs:
   - target AI assets

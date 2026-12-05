@@ -10,7 +10,7 @@ Requirements:
 
 - Check the agent, prompt, skill, and rule directories under `.agents/`.
 - Confirm that file names and locations match the repository conventions.
-- Run the validator script and resolve any failures before reporting completion.
+- Run `.agents/scripts/validate.py --strict` and resolve any failures before reporting completion.
 
 Output format:
 

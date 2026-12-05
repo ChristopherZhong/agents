@@ -12,7 +12,7 @@ Requirements:
   context, and the result of a real trade-off.
 - Match the existing ADR naming and format.
 - List the alternatives and why they were rejected.
-- Ask before writing when the format or scope is unclear.
+- Get approval before writing the record.
 
 Output format:
 

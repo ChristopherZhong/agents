@@ -7,6 +7,10 @@ description: Validates the repository's agent, prompt, skill, and rule asset lay
 
 Use this skill when you need to verify that the repository's AI asset layout follows the documented conventions.
 
+User-facing prompt reference:
+
+- `.agents/prompts/validate-ai-assets.prompt.md`
+
 ## Scope
 
 This skill checks asset layout and naming conventions. It does not review asset
@@ -19,14 +23,14 @@ content or semantics.
 - `.agents/skills`
 - `.agents/rules`
 - `AGENTS.md`
+- `optional/`, when present
 
 ## Workflow
 
 1. Review the repository asset directories and confirm the expected naming conventions.
-1. Run the validator script at `.agents/scripts/validate.py`.
-1. In the upstream harness, confirm the validator also checked `optional/` for
-   naming, frontmatter, and references. Optional bundles are exempt from
-   genericity.
+1. Run the validator script at `.agents/scripts/validate.py --strict`.
+1. If `optional/` exists, confirm the validator scans it for naming,
+   frontmatter, and references. Optional bundles are exempt from genericity.
 1. If validation fails, fix the reported issues before reporting completion.
 1. Re-run the validator and confirm it passes.
 

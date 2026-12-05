@@ -65,7 +65,9 @@ instead. This skill is a written audit.
 - Keep EARS keywords and `SHALL` in behavioral requirements.
 - Prefer the active voice and present tense.
 - Prefer one idea per sentence.
-- Cite the relevant ASD-STE100 Part 1 rule when you report a defect.
+- Cite the relevant section of `.agents/references/asd-ste100.reference.md`
+  when you report a defect. Cite a Part 1 rule number only when the reference
+  supplies one.
 - Do not apply STE to code, identifiers, paths, or commit messages.
 - Treat a long EARS sentence as a Low finding. Do not remove `SHALL` to shorten
   it.

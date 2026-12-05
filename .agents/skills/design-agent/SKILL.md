@@ -39,7 +39,7 @@ Use that prompt when you want a short reusable invocation for this workflow. Tre
    - What outputs it should produce
    - How it differs from related agents or workflows
 
-1. **Create the canonical definition:** Write the agent in Markdown with YAML frontmatter, tool-agnostic and stored in `.agents/agents/`.
+1. **Create the canonical definition:** Present the proposed agent and get approval. Then write it in Markdown with YAML frontmatter, tool-agnostic and stored in `.agents/agents/`.
 
 1. **Link related assets:** Reference linked skills, prompts, and agents from the canonical definition so the workflow is discoverable.
 
@@ -60,12 +60,9 @@ Use that prompt when you want a short reusable invocation for this workflow. Tre
 
 ## Naming Conventions
 
-- Agent file: `<workflow>-<actor>.agent.md` (e.g., `worktree-creator.agent.md`, `docs-auditor.agent.md`)
-- Descriptor in filename:
-  - Use `-reviewer` for auditing/validation workflows
-  - Use `-maintainer` for maintenance or management workflows
-  - Use `-designer` or `-creator` for design workflows
-- Keep names concise and action-oriented
+Follow `.agents/rules/naming-conventions.rule.md` for the
+`<workflow>-<actor>.agent.md` pattern and the allowed role descriptors. Keep
+names concise and action-oriented.
 
 ## Rename Workflow
 

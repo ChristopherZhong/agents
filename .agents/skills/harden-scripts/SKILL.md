@@ -1,6 +1,6 @@
 ---
 name: harden-scripts
-description: Use when reviewing or editing the repository shell scripts so bootstrap, install, upgrade, and teardown flows stay clear, safe, and idempotent.
+description: Use when reviewing or editing the repository shell scripts so they stay clear, safe, and idempotent.
 ---
 
 # Shell Script Hardening
@@ -17,7 +17,7 @@ Treat this skill as the procedural source of truth and keep the prompt concise.
 
 ## Inputs to inspect
 
-- `scripts/`
+- The repository's shell scripts, for example `scripts/` when present.
 - `README.md`
 - The documentation for each script
 - See `AGENTS.md` for repository-wide guidance
@@ -33,7 +33,7 @@ Treat this skill as the procedural source of truth and keep the prompt concise.
 1. Prefer explicit, readable command forms in documentation and examples.
 1. Preserve simple operator flows; do not add abstraction without a reason.
 1. If script behavior changes, update the matching documentation in the same
-   task.
+   task. Get approval before changing script behavior.
 
 ## Output expectations
 

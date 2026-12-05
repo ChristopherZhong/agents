@@ -1,4 +1,4 @@
-# Engineering Design Document
+# <Short engineering title>
 
 Use a short engineering title. Do not add a document-type prefix.
 

@@ -16,7 +16,6 @@ Team preferences and non-negotiable rules for contributors and automation:
 - Do not automatically commit changes. Always stage and wait for user review before committing.
 - When making automated edits, stage the changes and verify the resulting file
   contents before reporting completion.
-- All commit messages must follow the Conventional Commits specification.
 
 ## Worktrees
 
