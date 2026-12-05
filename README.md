@@ -121,8 +121,9 @@ a core asset.
 
 ## How sync behaves
 
-- Pinned to a commit, not a version. The consumer records the commit it last
-  synced from in `.agents/config.yaml`.
+- Pinned to a payload commit and tree, not a version. The consumer records both
+  in `.agents/config.yaml`. The tree keeps the base usable when a rebase merge
+  rewrites the commit.
 - Three-way merged. Local edits survive; upstream changes apply around them.
 - Never destructive. Ambiguous cases are presented as decisions, not guesses.
 

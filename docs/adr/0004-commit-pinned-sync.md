@@ -22,3 +22,10 @@ to upstream HEAD.
 ## Alternatives rejected
 
 Semantic versions with tags. A two-commit stamp-then-tag dance.
+
+## Addendum — 2026-12-05
+
+The config also records the payload tree hash in `agents.tree`. The sync uses
+`agents.commit` when it names the recorded tree, and falls back to `agents.tree`
+otherwise. A rebase merge rewrites the commit but not the tree, so the recorded
+base stays usable after a rebase merge.
