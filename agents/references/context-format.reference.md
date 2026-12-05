@@ -14,16 +14,15 @@ and section names with the topic.
   convention.
 ```
 
-## Rules
+## Format checks
 
-- Prefer an existing context file that matches the topic.
+- Use an existing context file when it matches the topic.
 - Create a new file only when the durable information does not fit an existing
   file.
 - Keep the note concise and specific to this repository.
 - Record verified facts, decisions, invariants, and terms.
-- Do not record temporary brainstorming.
-- Do not record a rejected idea unless a future reader needs the reason.
-- Do not record facts that are obvious from nearby code.
+- Leave out temporary brainstorming, rejected ideas, and facts that are obvious
+  from nearby code.
 - Cite the source file, command, or decision when the fact is not obvious.
-- Do not store secrets or personal data.
-- Keep binding behavior in `.agents/rules/`, not in a context note.
+- Keep secrets and personal data out of context notes.
+- For binding behavior, see `.agents/rules/work-state.rule.md`.

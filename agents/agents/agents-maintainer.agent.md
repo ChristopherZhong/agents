@@ -5,6 +5,7 @@ scope: repository
 inputs:
   - .agents/config.yaml
   - the upstream harness, named by agents.upstream
+  - the upstream URL supplied by the user on a first run
 outputs:
   - created, updated, merged, renamed, or excluded agent assets
   - an updated .agents/config.yaml

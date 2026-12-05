@@ -17,12 +17,13 @@ in STE style.
 Each requirement is one sentence with:
 
 - Zero or more preconditions (`WHILE`).
+- Zero or more feature conditions (`WHERE`).
 - Zero or one trigger (`WHEN`) or unwanted condition (`IF ... THEN`).
 - Exactly one system name.
 - One or more system responses.
 - The modal `SHALL`.
 
-Clauses appear in this order: `WHILE`, then `WHEN` or `IF/THEN`, then
+Clauses appear in this order: `WHILE`, `WHEN`, `WHERE`, then `IF/THEN`, then
 `the <system> SHALL`.
 
 Name the system concretely, such as `the report service` or
@@ -81,7 +82,7 @@ a pattern above before publishing the requirement.
 - Does the sentence contain exactly one `SHALL`?
 - Does it name exactly one system?
 - Does it contain exactly one testable obligation?
-- Are `WHILE`, `WHEN`, and `IF/THEN` clauses in the correct order?
+- Are `WHILE`, `WHEN`, `WHERE`, and `IF/THEN` clauses in the correct order?
 - Is the behavior concrete enough to test?
 - Does the sentence avoid vague verbs and undefined terms?
 
