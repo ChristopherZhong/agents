@@ -31,14 +31,15 @@ operations.
 
 - **Self-evolution / Maintain canonical assets:** when an agent makes a
   repository change that affects `.agents/` assets (agents, prompts, skills,
-  or rules), the agent SHOULD update the canonical files under
-  `.agents/rules/`, `.agents/agents/`, `.agents/prompts/`, or
-  `.agents/skills/` so the repository's source-of-truth remains consistent.
+  or rules), update the canonical source. In the harness repository, the
+  payload under `agents/` is canonical; run `sync-agents` to refresh `.agents/`.
+  In a consumer repository, `.agents/` is canonical. Do not hand-edit the
+  self-synced copy in the harness repository.
 
 - **Rename safety:** when renaming an agent or other AI asset, update all
   textual references (both path and basename) across the repository. Use the
-  `.agents/skills/rename-files` workflow to perform the rename, stage the
-  changes, and present them for human review before committing.
+  `.agents/skills/rename-files/SKILL.md` workflow to perform the rename, stage
+  the changes, and present them for human review before committing.
 
 - **Preflight and approval:** automated agents must present a concise
   preflight summary before committing, including the proposed Conventional

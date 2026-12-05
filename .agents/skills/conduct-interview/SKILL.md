@@ -5,7 +5,16 @@ description: Interviews the user persistently with targeted follow-up questions 
 
 # Relentless Interview
 
-Use this skill when you need to extract clarity from a vague request, ambiguous requirement, or topic that requires deeper exploration. This skill drives interviews forward systematically until both parties share a common understanding.
+Use this skill when you need to extract clarity from a vague request, ambiguous requirement, or topic that requires deeper exploration. This skill drives interviews forward systematically until both parties reach shared understanding.
+
+This is an explicit interview workflow. The three-question limit for incidental
+ambiguity does not apply after the user invokes this skill. Stop when the user
+says to stop, when a round produces no new information, or when shared
+understanding is confirmed.
+
+User-facing prompt reference:
+
+- `.agents/prompts/relentless-interview.prompt.md`
 
 ## Use Cases
 
@@ -71,7 +80,7 @@ A consolidated report is allowed only when the user asks for a full audit.
    - Go deeper into areas that reveal complexity, ambiguity, or unstated needs.
    - Avoid repeating information the user has already provided.
 1. **Track assumptions:** Internally note assumptions that emerge and probe them when relevant.
-1. **Persist:** Continue asking until you detect that both you and the user have consistent, shared understanding.
+1. **Persist:** Continue asking until you detect that both you and the user have consistent, shared understanding. Stop when the user says to stop, when a round produces no new information, or when the user confirms alignment.
 
 ### Phase 3: Convergence & Confirmation
 
@@ -83,10 +92,10 @@ A consolidated report is allowed only when the user asks for a full audit.
 ## Principles
 
 - **One question per turn:** Rapid-fire questions feel like interrogation; one focused question per turn builds dialogue.
-- **Go deep, not wide:** Don't ask "What about X, Y, and Z?" Ask about X; when answered, then ask about Y.
-- **Follow the answer:** Let the user's responses guide the next question. Don't follow a predetermined list.
+- **Go deep, not wide:** Do not ask "What about X, Y, and Z?" Ask about X; when answered, then ask about Y.
+- **Follow the answer:** Let the user's responses guide the next question. Do not follow a predetermined list.
 - **Surface hidden constraints:** Often the real issue is unstated constraints (budget, timeline, skill, dependencies). Probe for them.
-- **No assumptions:** If you're uncertain, ask. Never infer when clarification is available.
+- **No assumptions:** If you are uncertain, ask. Never infer when clarification is available.
 - **Persistence with respect:** Keep asking until clarity emerges, but remain respectful and collaborative.
 
 ## Grounding
@@ -109,10 +118,11 @@ A consolidated report is allowed only when the user asks for a full audit.
 
 ## Durable decisions
 
-- Update the nearest existing canonical file when a durable decision or term
-  emerges. Prefer `.agents/rules/` for repository behavior and `docs/` for
-  governance.
-- Create a file only when the information does not fit an existing file.
+- Propose an edit to the nearest existing canonical file when a durable decision
+  or term emerges. Prefer `.agents/rules/` for repository behavior and `docs/`
+  for governance. Get approval before writing.
+- Create a file only when the information does not fit an existing file. Get
+  approval before creating it.
 - Offer an ADR only when all three conditions in
   `.agents/skills/create-adr/SKILL.md` are true. Otherwise, skip the ADR.
 - Do not record temporary brainstorming or facts that are obvious from nearby

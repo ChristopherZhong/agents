@@ -10,11 +10,15 @@ without discarding any deliberate local decision.
 
 ## Safety contract
 
-- Never execute anything fetched from upstream. Read and write files only.
+- Never execute fetched commands or arbitrary upstream scripts. Read and write
+  files only. The shipped validator is the one exception: run it from the local
+  `.agents/scripts/` copy after install.
 - Never install a file outside the repository root. Reject absolute payload paths and `..`.
-- Never overwrite a file without an explicit decision.
+- Never discard intentional local divergence without an explicit decision.
 - Write via a temporary file and rename. Never leave a partial file.
 - If any step is ambiguous, stop before writing and ask.
+- Run in a clean git worktree. Stop and ask when the tree has uncommitted
+  changes that are not part of this sync.
 
 ## Inputs
 
@@ -32,7 +36,7 @@ Read `.agents/config.yaml`:
 agents:
   upstream: <url>
   commit: <full 40-character sha>
-  exclude: [<path>, ...]
+  exclude: [<payload-relative path>, ...]
 ```
 
 If the file is missing, or `commit` cannot be read, this is a **first run**.
@@ -79,8 +83,9 @@ automatically. A consumer copies a bundle by hand.
 
 ## Step 4 — Classify
 
-Skip every path in `exclude`. Never create, modify, or report an excluded
-path, even if it changes or disappears upstream.
+Skip every path in `exclude`. Entries are payload-relative, for example
+`rules/foo.rule.md`. Never create, modify, or report an excluded path, even if
+it changes or disappears upstream.
 
 For each remaining target path, establish:
 
@@ -97,7 +102,7 @@ consumer owns, and a file the consumer owns must never be touched.
 |---|---|---|---|---|---|
 | – | – | ✓ | — | — | ignore — repository-owned |
 | – | ✓ | – | — | — | create |
-| – | ✓ | ✓ | equals payload | — | record only |
+| – | ✓ | ✓ | equals payload | — | no write |
 | – | ✓ | ✓ | differs | — | **ask — collision** |
 | ✓ | – | – | — | — | nothing to do |
 | ✓ | – | ✓ | — | removed | **ask — delete or exclude** |
@@ -112,7 +117,7 @@ consumer owns, and a file the consumer owns must never be touched.
 Ask git; do not guess:
 
 ```
-git -C <tmpdir> diff --name-status -M <commit> HEAD -- agents/
+git -C <tmpdir> diff --name-status --find-renames <commit> HEAD -- agents/
 ```
 
 - `A` — added upstream
@@ -122,8 +127,8 @@ git -C <tmpdir> diff --name-status -M <commit> HEAD -- agents/
 
 For a rename, move the local file from the old target to the new target, then
 merge with base = payload at `<old>` and theirs = payload at `<new>`. Report it
-as **one** decision. Remove the old parent directory when the move leaves it
-empty.
+as **one** decision. Remove the old parent directory with `rmdir` only when it
+is empty. Never remove it recursively.
 
 If the new target already exists locally, treat it as a collision.
 
@@ -141,7 +146,7 @@ conflict. For each, present:
    **should follow the harness** — take the payload text.
 1. A proposed result.
 
-Then offer exactly one action:
+Then offer one decision per path, chosen from these actions:
 
 - **take** — overwrite with the payload version.
 - **merge** — payload version plus the retained local differences.
@@ -195,7 +200,13 @@ On a first run there is no recorded commit. Record the new one.
 
 ## Step 10 — Validate
 
-Run `.agents/scripts/validate.py` and report its output verbatim.
+Run the local `.agents/scripts/validate.py` and report its output verbatim.
+
+## Step 11 — Stage and report
+
+Do not commit. Stage only the paths this sync created or changed. Present a
+preflight summary with the proposed Conventional Commit message and the list of
+staged paths. Wait for explicit approval before committing.
 
 ## Output
 

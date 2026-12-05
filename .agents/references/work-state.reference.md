@@ -14,9 +14,10 @@ Use three layers. Keep each layer for one purpose.
 - Name the file `session-YYYYMMDD-HHMMSS.md`.
 - Record the goal, current state, decisions, open questions, and next step.
 - Update the note during the task. Compact or rewrite it when it becomes large.
-- Do not commit session notes. Add `.agents/sessions/` to the repository ignore
-  file.
-- Do not put secrets, credentials, tokens, or personal data in a session note.
+- Session notes are not committed. The ignore requirement is in
+  `.agents/rules/work-state.rule.md`.
+- Session notes hold scratch state, not secrets, credentials, tokens, or
+  personal data.
 
 ## Durable context
 
@@ -26,9 +27,9 @@ Use three layers. Keep each layer for one purpose.
 - Prefer an existing file over a new one.
 - Read `.agents/references/context-format.reference.md` before creating a file.
 - Keep notes short. Remove facts that are obvious from nearby code.
-- Do not record temporary brainstorming or rejected ideas that have no future
+- Leave out temporary brainstorming and rejected ideas that have no future
   relevance.
-- A context note is not a rule. Put binding behavior in `.agents/rules/`.
+- A context note describes. Binding behavior lives in `.agents/rules/`.
 - Cite the source of a fact when the source is not obvious.
 
 ## Plans
@@ -51,7 +52,6 @@ Use three layers. Keep each layer for one purpose.
 
 ## Boundaries
 
-- Do not store secrets in any layer.
-- Do not copy unverified claims into context.
-- Do not create all three layers for a small task.
-- Do not replace `.agents/rules/` or `.agents/references/` with context notes.
+The binding limits live in `.agents/rules/work-state.rule.md`. Use only the
+layers a task needs. Keep context factual and verified. Keep rules and
+references authoritative.

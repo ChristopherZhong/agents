@@ -11,7 +11,8 @@ Review AI asset content for instructions that cannot both be true or followed.
 
 This skill reports contradictions and recommends resolutions. It does not
 decide author intent or modify the target. Ask when context does not establish
-which instruction should take precedence.
+which instruction should take precedence. For cross-file precedence, use
+`.agents/skills/analyze-composition-conflicts/SKILL.md`.
 
 ## Workflow
 
