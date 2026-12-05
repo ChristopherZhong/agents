@@ -15,16 +15,25 @@ Use this skill when a repository path needs to be renamed and related references
 
 ## Prerequisites
 
-- The git working tree is clean. The helper script refuses to run otherwise.
+- The git working tree is clean. The helper script refuses to run on staged,
+  unstaged, or untracked changes.
 - The destination path does not exist.
+- The old and new paths stay inside the repository.
 
 ## Workflow
 
 1. Confirm the old path and the intended new path.
-1. Run the helper script at `.agents/skills/rename-files/rename-files.sh <old> <new>`.
-   It renames the path, updates textual references, and stages the changes.
-1. Review the staged diff for unintended replacements.
+1. Run the helper script in dry-run mode:
+   `.agents/skills/rename-files/rename-files.sh --dry-run <old> <new>`.
+1. Review the planned moves and the files that would change.
+1. Run the helper script without `--dry-run`. It renames the path, updates
+   textual references, and stages only the moved path and the rewritten files.
+1. Review the staged diff with `git diff --staged` for unintended replacements.
+1. Run `.agents/scripts/validate.py --strict`.
 1. Present the changes for human review before committing.
+
+If a replacement is wrong, stop and ask. Do not commit. Restore the old path
+from git history and remove the new path before you retry.
 
 ## Output expectations
 

@@ -87,7 +87,8 @@ Resolve the worktree location in this order:
 Find `owner/repo` from the repository's `origin` remote. Use the primary
 checkout's directory name for `<repo-name>`. Preserve branch slashes as path
 separators. If a configured path is invalid or cannot be resolved, report the
-problem and ask; do not silently choose another location.
+problem and ask; do not silently choose another location. If `origin` is
+missing, ask for the worktree root and the `owner/repo` key.
 
 ## Workflow
 
@@ -107,8 +108,8 @@ problem and ask; do not silently choose another location.
    - Local branch exists: `git worktree add <path> <branch>`.
    - Branch exists only on the remote: fetch it, create a local tracking
      branch, then add the worktree.
-   - New branch: fetch the base ref, then create the worktree from
-     `origin/<base-ref>`.
+   - New branch: fetch the base ref, then run
+     `git worktree add -b <branch> <path> origin/<base-ref>`.
 1. Prepare the worktree only with setup steps documented by the repository.
    Link or create environment files only when documented. Never copy secrets.
 1. Use the worktree for all subsequent work. Do not edit the primary checkout.

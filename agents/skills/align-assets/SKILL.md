@@ -7,6 +7,12 @@ description: Use when reviewing existing agents, skills, and prompts so related 
 
 Use this skill when the repository has multiple agents, skills, and prompts that may describe the same workflow and should be aligned.
 
+## Scope
+
+This skill links, deduplicates, and aligns related assets. It proposes changes
+and asks before restructuring, renaming, merging, or deleting an asset. It does
+not invent new workflow intent.
+
 User-facing prompt reference:
 
 - `.agents/prompts/align-related-ai-assets.prompt.md`
@@ -24,11 +30,14 @@ Use that prompt when you want a short reusable invocation for this workflow. Tre
 ## Workflow
 
 1. Review the existing agents, skills, and prompts and group any assets that describe the same workflow.
-1. For each related set, make the skill the procedural source of truth.
+1. For each related set, make the skill the procedural source of truth. If no
+   skill owns the workflow, propose one through
+   `.agents/skills/design-agent/SKILL.md` or ask.
 1. Make the prompt the concise user-facing invocation and have it reference the skill.
 1. Make the agent a thin coordinator that references the skill and prompt instead of restating the workflow.
 1. Keep variants only when they differ meaningfully in scope or intent.
-1. Update general AI asset guidance if a new convention needs to be made explicit.
+1. Propose an update to `AGENTS.md` or the relevant `.agents/rules/` file when a
+   new convention needs to be explicit. Get approval before editing.
 
 ## Output expectations
 

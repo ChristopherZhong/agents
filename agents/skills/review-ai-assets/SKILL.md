@@ -22,9 +22,7 @@ User-facing prompt reference:
 
 - Target agent, skill, prompt, rule, and reference files
 - Directly linked Markdown assets
-- `.agents/rules/naming-conventions.rule.md`
-- `.agents/rules/markdown.rule.md`
-- `.agents/rules/agent-behavior.rule.md`
+- All files under `.agents/rules/`
 - Existing review workflows
 
 ## Review domains
@@ -36,32 +34,32 @@ copy or restate that workflow in this skill.
 
 Check names, metadata, Markdown structure, repository references, and layout.
 
-- Run `.agents/scripts/validate.py --root .`.
-- Use [validate-ai-assets](.agents/skills/validate-ai-assets/SKILL.md) for
+- Run `.agents/scripts/validate.py --strict`.
+- Use `.agents/skills/validate-ai-assets/SKILL.md` for
   layout and convention interpretation.
-- Use [align-assets](.agents/skills/align-assets/SKILL.md) for skill, prompt,
+- Use `.agents/skills/align-assets/SKILL.md` for skill, prompt,
   and agent linkage.
 
 ### Semantic
 
 Check meaning and cross-asset behavior with dedicated skills:
 
-- [detect-contradictions](.agents/skills/detect-contradictions/SKILL.md)
-- [analyze-semantic-ambiguity](.agents/skills/analyze-semantic-ambiguity/SKILL.md)
-- [check-persona-consistency](.agents/skills/check-persona-consistency/SKILL.md)
-- [assess-cognitive-load](.agents/skills/assess-cognitive-load/SKILL.md)
-- [check-semantic-coverage](.agents/skills/check-semantic-coverage/SKILL.md)
-- [analyze-composition-conflicts](.agents/skills/analyze-composition-conflicts/SKILL.md)
+- `.agents/skills/detect-contradictions/SKILL.md`
+- `.agents/skills/analyze-semantic-ambiguity/SKILL.md`
+- `.agents/skills/check-persona-consistency/SKILL.md`
+- `.agents/skills/assess-cognitive-load/SKILL.md`
+- `.agents/skills/check-semantic-coverage/SKILL.md`
+- `.agents/skills/analyze-composition-conflicts/SKILL.md`
 
 ### Behavioral
 
 Check scope, workflow completeness, safety, and formal requirements:
 
-- Use [review-skill](.agents/skills/review-skill/SKILL.md) for skill scope,
+- Use `.agents/skills/review-skill/SKILL.md` for skill scope,
   workflow, gaps, ambiguity, and safety.
-- Use [review-prompts](.agents/skills/review-prompts/SKILL.md) for prompt
+- Use `.agents/skills/review-prompts/SKILL.md` for prompt
   triggering conditions, coverage, and cross-prompt conflicts.
-- Use [review-ears](.agents/skills/review-ears/SKILL.md) for behavioral
+- Use `.agents/skills/review-ears/SKILL.md` for behavioral
   requirements.
 - Use repository rules for permission, git, shell, and destructive-operation
   boundaries.
@@ -70,13 +68,13 @@ Check scope, workflow completeness, safety, and formal requirements:
 
 Check voice, terminology, redundancy, alignment, and token efficiency:
 
-- Use [review-ste100](.agents/skills/review-ste100/SKILL.md) for durable
+- Use `.agents/skills/review-ste100/SKILL.md` for durable
   technical prose.
-- Use [review-skill](.agents/skills/review-skill/SKILL.md) for maintainability
+- Use `.agents/skills/review-skill/SKILL.md` for maintainability
   and token efficiency.
-- Use [review-prompts](.agents/skills/review-prompts/SKILL.md) for prompt voice,
+- Use `.agents/skills/review-prompts/SKILL.md` for prompt voice,
   duplication, and coverage.
-- Use [align-assets](.agents/skills/align-assets/SKILL.md) for cross-asset
+- Use `.agents/skills/align-assets/SKILL.md` for cross-asset
   alignment and duplication.
 
 ### Automation opportunities
@@ -95,7 +93,8 @@ reporting needs. Recommend automation; do not add scripts unless requested.
 1. Route the target through the four domains above.
 1. Invoke specialist skills only when they apply to the target.
 1. Identify suitable mechanical automation candidates without treating subjective judgments as deterministic checks.
-1. Apply High and Medium fixes when the repository rules permit edits.
+1. Apply mechanical or unambiguous High and Medium fixes. Ask before a fix that
+   changes behavior or policy.
 1. Re-run structural validation and material specialist rechecks.
 1. Report pass/fail status and unresolved assumptions.
 

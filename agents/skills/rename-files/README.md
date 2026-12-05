@@ -4,12 +4,13 @@
 
 Small helper to rename repository files or directories and update textual
 references across the repository. It is useful for agent files, prompts,
-skills, documentation, or any other tracked asset. It stages changes but does
-not commit.
+skills, documentation, or any other tracked asset. It stages the affected paths
+but does not commit.
 
 ## Usage
 
-Use the helper through the rename skill rather than invoking it directly from the repository root.
+Use the helper through the rename skill. The skill chooses the paths, runs a dry
+run, and reviews the result.
 
 The skill entry point is:
 
@@ -17,21 +18,23 @@ The skill entry point is:
 .agents/skills/rename-files/SKILL.md
 ```
 
-The helper is invoked by that skill as part of the rename workflow.
-
 ## Notes
 
-- The script requires a clean git working tree before running.
-- It will `git mv` the files and update textual references (both path and basename).
-- It stages all changes (`git add -A`) but does not create a commit — you must
-  review and commit with an appropriate Conventional Commit message.
+- The script requires a clean git working tree. Staged, unstaged, and untracked
+  changes all block the run.
+- It rejects absolute paths and parent traversal.
+- It will `git mv` tracked files and `mv` untracked files, then update textual
+  references (both path and basename).
+- It stages only the moved paths and the rewritten reference files.
+- It does not create a commit. Review `git diff --staged` and commit with an
+  appropriate Conventional Commit message.
 
 ## Validation
 
 Run the validator locally before changing or renaming AI assets:
 
 ```bash
-python3 .agents/scripts/validate.py
+python3 .agents/scripts/validate.py --strict
 ```
 
 Example commit message:

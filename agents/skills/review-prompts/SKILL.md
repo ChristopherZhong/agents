@@ -3,7 +3,7 @@ name: review-prompts
 description: Analyze reusable prompts in `.agents/prompts` for contradictions, inconsistencies, and gaps.
 ---
 
-# Review Prompt
+# Review Prompts
 
 Use this skill to audit the repository's reusable prompts for quality, consistency, and coverage. This skill supports both general audits and pre-commit checkpoints.
 
@@ -31,7 +31,7 @@ Use that prompt when you want a short reusable invocation for this workflow. Tre
 - `.agents/agents/` (to check if agents duplicate prompt content instead of referencing it)
 - `AGENTS.md` (to validate workflow descriptions against repository guidance)
 - `README.md` (to catch documentation drift between prompts and reality)
-- `QUESTIONS.md` and `SUGGESTIONS.md` (to identify unresolved decisions that should inform prompts)
+- `QUESTIONS.md` and `SUGGESTIONS.md`, when present (to identify unresolved decisions that should inform prompts)
 
 ## Workflow
 
@@ -47,7 +47,7 @@ Use that prompt when you want a short reusable invocation for this workflow. Tre
 
 1. **Check verb consistency:** Ensure prompts use consistent language for similar actions (e.g., "Review" vs "Analyze" vs "Audit").
 1. **Assess requirement clarity:** Identify vague or subjective language that could lead to ambiguous interpretations.
-1. **Validate focus areas:** Ensure "Focus on" or "Check" sections stay narrow and actionable (not diluted across too many concerns).
+1. **Validate focus areas:** Ensure the requirements section stays narrow and actionable (not diluted across too many concerns).
 1. **Examine examples:** If prompts include examples, verify they reflect the repository's actual patterns and current state.
 
 ### Phase 3: Coverage & Gaps

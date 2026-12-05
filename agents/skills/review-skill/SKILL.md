@@ -74,7 +74,8 @@ lose a non-obvious constraint.
 
 1. Read the changed skill directory and every file it references.
 1. Review the skill against the checklist.
-1. Apply High and Medium fixes. Apply Low fixes when they are quick.
+1. Apply mechanical or unambiguous High and Medium fixes. Ask before a fix that
+   changes behavior or policy. Apply Low fixes when they are quick.
 1. Re-check the result when the fixes are material.
 1. Report what changed and whether the skill is ready.
 

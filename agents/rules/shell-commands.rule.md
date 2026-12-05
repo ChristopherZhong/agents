@@ -4,7 +4,8 @@ All shell and CLI commands in code, scripts, and documentation must use long-for
 
 ## Rule
 
-- **Use long-form options only, never short forms**
+- **Use a long-form option when the tool provides one**
+- Do not use a short form when a long form exists.
 - Applies to: git, bash, sh, and all CLI tools
 - Purpose: Improve readability and reduce ambiguity
 

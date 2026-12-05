@@ -91,3 +91,10 @@ This project does not use semantic versions. Consumers pin a commit; see
 - The sync skill states where the upstream URL comes from on a first run, skips
   the base check when there is no base, and defines the candidate path set as
   the union of payload and on-disk paths.
+- Second core review fixes: `rename-files` refuses a dirty tree, creates
+  destination parents, stages only affected paths, and replaces references with
+  word boundaries; `sync-agents` aligns its safety contract with its workflow
+  and stages without committing; `review-ai-assets` uses resolvable references;
+  `agent-behavior` no longer calls the self-synced tree canonical in the
+  harness; and `create-worktree` uses the valid `-b` flag.
+- The self-sync pointer now records a payload commit reachable from `main`.

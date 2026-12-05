@@ -34,7 +34,8 @@ that there is nothing to resolve and stop. Do not create them.
 1. Apply those answers or accepted decisions to the relevant files instead of leaving them as comments only.
 1. Remove or rewrite the resolved question entries so `QUESTIONS.md` remains an open backlog.
 1. Remove or rewrite the resolved suggestion entries so `SUGGESTIONS.md` remains a backlog of still-open ideas.
-1. If the decision reveals a repeated maintenance pattern, add or update an agent, prompt, or skill for that workflow.
+1. If the decision reveals a repeated maintenance pattern, propose an agent,
+   prompt, or skill update and get approval before adding or changing it.
 1. Keep unresolved or ambiguous items in `QUESTIONS.md` and `SUGGESTIONS.md`.
 
 ## Output expectations
