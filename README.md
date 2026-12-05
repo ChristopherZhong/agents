@@ -87,7 +87,9 @@ Available bundles:
 Deferred bundles:
 
 - Dependency-update merge-request triage (`snyk-renovate`), classified Group C.
-- Generic orchestration and a flow runner.
+
+Generic orchestration ships as routing guidance in `rules/orchestration.rule.md`.
+It does not add a runtime, a mode contract, or a flow runner.
 
 Not shipped:
 
