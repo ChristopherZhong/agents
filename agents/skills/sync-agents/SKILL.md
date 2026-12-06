@@ -93,7 +93,10 @@ agents/<path>     -> .agents/<path>
 ```
 
 `optional/` is not part of this mapping. Never install an optional bundle
-automatically. A consumer copies a bundle by hand.
+automatically. Each bundle lives under `optional/<bundle>/` and mirrors the
+`.agents/` asset directories inside it. A consumer copies a bundle by hand: the
+bundle's `agents/`, `skills/`, `prompts/`, and `references/` directories go into
+`.agents/`. The bundle README is not copied.
 
 ## Step 4 — Classify
 

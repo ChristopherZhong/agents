@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-25
 
-**Updated:** 2026-12-05
+**Updated:** 2026-12-06
 
 **Scope:** Compare the `.agents/` tree in the `api-gateway` repository with this
 repository's payload and installed copy. Identify features that could move into
@@ -98,11 +98,11 @@ Fit labels:
 | Compatibility symlinks | `.claude` to `.agents`, `.cursor` to adapter, `CLAUDE.md` to `AGENTS.md` | Reject | ADR 0006 and `docs/non-goals.md` reject harness-specific files. Confirmed by decision. |
 | Cursor adapter rule | `.agents/adapters/cursor/rules/agents.mdc` | Reject | Same conflict. Also vendor-specific. Confirmed by decision. |
 | Specialist agent set | Orchestrator, architecture, implementation, health, docs keeper | Adapt | The role pattern is reusable. The bodies are api-gateway-specific. |
-| Platform I/O specialists | `jira-specialist`, `gitlab-specialist` | Optional bundle | The role is reusable after de-branding. The first bundles are Jira and GitLab. |
-| Judgment versus I/O split | Review skills judge; specialists fetch and post | Optional bundle | Valuable generic delegation rule. Shipped in the Jira and GitLab bundles. |
+| Platform I/O specialists | `jira-specialist`, `gitlab-specialist` | Optional bundle | The role is reusable after de-branding. `forge-specialist` is neutral; GitLab and GitHub are provider bundles. |
+| Judgment versus I/O split | Review skills judge; specialists fetch and post | Optional bundle | Valuable generic delegation rule. Shipped as `forge-specialist` and the forge skills. Providers supply the commands. |
 | Worktree workflow | `create-git-worktree` plus protected-branch rule | Adopt | Generic git skill. The consumer provides `.env` and dependency setup. |
 | Autonomous flow runner | `.harness/agent-flows/` with 10 categories | Decision | Conflicts with "Not an agent runtime", "No automatic execution", and "No CI workflow shipped". |
-| Jira and GitLab skills | 11 create, review, verify, and triage skills | Optional bundle | Jira and GitLab bundles ship under `optional/` as Group A. Dependency-update triage (`snyk-renovate`) is Group C and kept out. |
+| Jira and GitLab skills | 11 create, review, verify, and triage skills | Optional bundle | Jira and GitLab bundles ship under `optional/` as bundle-first directories. The GitLab change-request workflow splits into `forge` and `gitlab` under ADR 0017. GitHub is the next provider. Dependency-update triage (`snyk-renovate`) is Group C and kept out. |
 | Stack skills | `nestjs-module`, `prisma-repository`, startup and e2e checks | Consumer-only | Depends on project commands and framework versions. Stays consumer-owned. |
 | Database architect | `prisma-database-architect` | Optional bundle | The plan-only role generalizes. Ships as `schema-architect` with project values from context. |
 | Validation evidence rule | `reference/validation-standards.md` | Adapt | The principle is generic. The commands are consumer-specific. |
@@ -243,7 +243,9 @@ the naming and duplication problems.
 1. Add the GitLab bundle: `gitlab-specialist`, `verify-gitlab-auth`,
    `create-merge-request`, `update-merge-request`, `review-merge-request`, a
    conventions reference, a merge-request template, and prompts. Remove the
-   api-gateway project path, default branch, and stack assumptions.
+   api-gateway project path, default branch, and stack assumptions. The
+   change-request workflow later splits into a neutral `forge` bundle and a
+   `gitlab` provider reference. ADR 0017 records the layout.
 1. Defer dependency-update triage and framework scaffolding. Orchestration was
    deferred here and later added as routing guidance.
 
@@ -293,7 +295,8 @@ add optional bundles. All implemented payload assets are self-synced to
   `maintain-work-state`, `create-worktree`, prompts, and agents. ADR 0014
   records the work-state layers.
 - Wave 5: Jira and GitLab bundles under `optional/`. ADR 0015 records the
-  boundary. Dependency-update triage is Group C.
+  boundary; ADR 0017 records the bundle-first layout and the forge split.
+  Dependency-update triage is Group C.
 - Wave 6: Database design bundle under `optional/`. ADR 0016 records the
   boundary. Framework scaffolding and runtime checks stay consumer-owned.
 - Excluded: compatibility adapters. Generic orchestration ships as routing
@@ -301,9 +304,9 @@ add optional bundles. All implemented payload assets are self-synced to
 
 The validator now expects a `references/` directory in both payload and
 installed mode. It also exempts the on-demand context, docs, and sessions
-directories from the reference-existence check. It scans `optional/` for
-layout, naming, frontmatter, and references, but skips genericity and
-self-sync.
+directories from the reference-existence check. It treats each `optional/`
+bundle as an asset root and scans it for layout, naming, frontmatter, and
+references, but skips genericity and self-sync.
 
 ## Resolved decisions
 
@@ -315,15 +318,17 @@ self-sync.
 - Keep `references/` for on-demand standards and `rules/` for short, always-read
   conventions. A long standard goes to `references/`. A binding convention gets
   a short rule that points to the reference file.
-- Platform and stack assets stay out of `agents/`. Jira and GitLab ship as
-  de-branded bundles under `optional/` as Group A. ADR 0015 records the
-  boundary.
+- Platform and stack assets stay out of `agents/`. Jira, GitLab, and the forge
+  workflow ship as bundles under `optional/`. ADR 0015 records the opt-in
+  boundary; ADR 0017 records the bundle layout and the provider split.
+- Optional bundles are directories that mirror `.agents/`. The forge workflow is
+  provider-neutral; a provider bundle supplies the commands and terminology.
 - The generic database design role ships under `optional/` as `schema-architect`
   with `plan-schema-change`. ADR 0016 records the boundary. Framework
   scaffolding (`nestjs-module`, `prisma-repository`) and runtime checks
   (`verify-app-startup`, `verify-e2e-tests`) stay consumer-owned.
 - Dependency-update triage (`snyk-renovate`) is Group C. Do not add it now. It
-  names a GitLab and npm workflow, and the core GitLab bundle stays neutral.
+  names a GitLab and npm workflow, and the forge bundle stays provider-neutral.
 
 ## Open decisions
 

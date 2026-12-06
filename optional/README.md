@@ -1,0 +1,70 @@
+# Optional Bundles
+
+`optional/` holds opt-in bundles for a platform, a stack, or a provider. Each
+bundle is a directory that mirrors `.agents/` inside it. Sync never installs an
+optional bundle. Copy the bundle's asset directories into `.agents/` by hand.
+
+A bundle may name a platform or a stack. It must not name a consumer's
+repository, host, organization, product, or project key.
+
+## Forge
+
+A forge is a code-hosting platform. It provides repositories, change requests,
+issues, releases, packages, and CI.
+
+The `forge` bundle defines the provider-neutral workflow. A provider bundle
+supplies the commands, terminology, and authorization for one platform.
+
+## Bundles
+
+| Bundle | Kind | Install with | Contents |
+|---|---|---|---|
+| `forge` | Change requests | one provider | Neutral workflow, specialist, templates, and conventions |
+| `gitlab` | Provider | `forge` | GitLab commands, terminology, authentication, and MCP notes |
+| `jira` | Issue tracking | — | Jira specialist, skills, conventions, and prompts |
+| `database` | Data design | — | Schema architect, plan skill, conventions, and template |
+
+## Install
+
+Copy the asset directories, not the bundle README:
+
+```bash
+$ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
+$ cp --recursive optional/gitlab/references .agents/
+```
+
+For Jira:
+
+```bash
+$ cp --recursive optional/jira/agents optional/jira/prompts optional/jira/references optional/jira/skills .agents/
+```
+
+For the database bundle:
+
+```bash
+$ cp --recursive optional/database/agents optional/database/prompts optional/database/references optional/database/skills .agents/
+```
+
+## Provider profile
+
+The `forge` skills read the provider reference from the project profile. Record
+these values once in `.agents/context/forge.md`:
+
+| Key | Meaning |
+|---|---|
+| `provider` | Provider name, for display |
+| `reference` | Provider reference path, for example `.agents/references/gitlab.reference.md` |
+| `host` | Provider host |
+| `project` | Project path or owner/repository |
+| `default_branch` | Default branch |
+| `protected_branches` | Branches that reject direct pushes |
+| `change_request_template` | Repository template path, or `N/A` |
+| `dependency_installer` | Command that refreshes local dependencies, or `N/A` |
+
+## Validate
+
+Run the shipped validator after you install a bundle:
+
+```bash
+$ python3 .agents/scripts/validate.py --strict
+```

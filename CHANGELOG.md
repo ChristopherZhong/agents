@@ -34,15 +34,18 @@ This project does not use semantic versions. Consumers pin a commit; see
 - Jira optional bundle: `jira-specialist`, `verify-jira-auth`,
   `create-jira-issue`, `enrich-jira-issue`, `review-jira-issue`,
   `triage-jira-issue`, a conventions reference, and prompts.
-- GitLab optional bundle: `gitlab-specialist`, `verify-gitlab-auth`,
-  `create-merge-request`, `update-merge-request`, `review-merge-request`, a
-  conventions reference, merge-request and review templates, and prompts.
+- GitLab optional bundle: a provider reference for `glab`, GitLab MCP, merge
+  requests, discussions, inline comments, and pipelines.
+- Forge optional bundle: provider-neutral change-request workflow,
+  `forge-specialist`, verify, create, update, and review skills, templates,
+  conventions, a provider contract, and prompts.
 - Database optional bundle: `schema-architect`, `plan-schema-change`, a
   database conventions reference, a schema change plan template, and a prompt.
 - ADR 0015 records the optional bundle boundary.
 - ADR 0016 records the database bundle and keeps framework scaffolding
   consumer-owned.
-- Group A is the Jira and GitLab bundles. Group C keeps `snyk-renovate`
+- ADR 0017 records the bundle-first optional layout and the forge split.
+- Group A is the Jira, GitLab, and forge bundles. Group C keeps `snyk-renovate`
   dependency-update triage out for now.
 - AI asset reviews: six focused semantic checks, a combined review workflow,
   and a dedicated reviewer agent and prompt.
@@ -53,14 +56,20 @@ This project does not use semantic versions. Consumers pin a commit; see
 
 ### Changed
 
-- The validator scans `optional/` for layout, naming, frontmatter, lists,
-  references, and secrets, but skips genericity and self-sync.
+- The validator treats each `optional/` bundle as an asset root and scans it for
+  layout, naming, frontmatter, lists, references, and secrets, but skips
+  genericity and self-sync.
+- Optional bundles now live in `optional/<bundle>/` directories with a bundle
+  `README.md` and a top-level index.
+- The GitLab change-request workflow splits into a provider-neutral `forge`
+  bundle and a thin `gitlab` provider reference.
 - `sync-agents` records both the payload commit and the payload tree. It uses
   the commit when it names the recorded tree and falls back to the tree after a
   rebase merge rewrites the commit.
-- `sync-agents` states that `optional/` is not installed automatically.
-- `CONTRIBUTING.md`, `README.md`, and the naming rule document the optional
-  boundary.
+- `sync-agents` states that `optional/` is not installed automatically and
+  describes the bundle layout.
+- `CONTRIBUTING.md`, `README.md`, and the naming rule document the bundle-first
+  optional layout.
 
 - `markdown.rule.md` now points at the canonical standards instead of repeating
   them.

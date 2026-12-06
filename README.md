@@ -61,8 +61,9 @@ The skill is the procedure. There is no binary to install.
 A consumer's own files in `.agents/` are never touched. Only paths that exist
 in the payload are managed.
 
-`optional/` is not part of this mapping. Sync never installs it. Copy a bundle
-into `.agents/` by hand when the repository uses that platform or stack.
+`optional/` is not part of this mapping. Sync never installs it. Each bundle
+lives under `optional/<bundle>/` and mirrors `.agents/` inside that directory.
+Copy the bundle's asset directories into `.agents/` by hand.
 
 The payload does not ship `.agents/context/`, `.agents/docs/`, or
 `.agents/sessions/`. The work-state convention creates them on demand. Session
@@ -70,19 +71,24 @@ notes are not committed.
 
 ## Optional bundles
 
-`optional/` is a sibling of `agents/`. It mirrors the payload structure with
-`skills/`, `prompts/`, `agents/`, and `references/`. It is validated for layout,
-naming, frontmatter, and references, but it is exempt from the payload
-genericity rule. A bundle may name a platform or a stack because the consumer
-opts in explicitly.
+`optional/` is a sibling of `agents/`. Each bundle is a directory that mirrors
+the payload structure with `skills/`, `prompts/`, `agents/`, and `references/`.
+It is validated for layout, naming, frontmatter, and references, but it is
+exempt from the payload genericity rule. A bundle may name a platform or a stack
+because the consumer opts in explicitly.
 
 Available bundles:
 
-| Bundle | Contents |
-|---|---|
-| Jira | `jira-specialist`, create, enrich, review, and triage skills, auth check, conventions reference, and prompts |
-| GitLab | `gitlab-specialist`, create, update, and review skills, auth check, conventions reference, templates, and prompts |
-| Database | `schema-architect`, `plan-schema-change`, database conventions reference, plan template, and prompt |
+| Bundle | Kind | Contents |
+|---|---|---|
+| Forge | Neutral workflow | `forge-specialist`, verify, create, update, and review skills, templates, conventions, and prompts |
+| GitLab | Provider | GitLab reference for `glab`, MCP, merge requests, discussions, and pipelines |
+| Jira | Issue tracking | `jira-specialist`, create, enrich, review, and triage skills, auth check, conventions reference, and prompts |
+| Database | Data design | `schema-architect`, `plan-schema-change`, database conventions reference, plan template, and prompt |
+
+The forge and provider bundles install as a set. Install `forge` with exactly
+one provider bundle. The provider reference supplies commands and terminology;
+the forge bundle supplies the workflow.
 
 Deferred bundles:
 
@@ -99,13 +105,20 @@ Not shipped:
 
 To opt in:
 
-1. Copy the bundle files from `optional/skills/`, `optional/agents/`,
-   `optional/prompts/`, and `optional/references/` into the matching `.agents/`
-   directories.
+1. Copy the bundle's asset directories into `.agents/`. For a change-request
+   workflow, install both bundles:
+
+   ```bash
+   $ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
+   $ cp --recursive optional/gitlab/references .agents/
+   ```
+
+   For Jira or the database bundle, copy that bundle's `agents/`, `prompts/`,
+   `references/`, and `skills/` directories.
 1. Record the project values in `.agents/context/` with the format in
    `.agents/references/context-format.reference.md`. The Jira bundle needs the
-   site, cloud ID, project key, and field metadata. The GitLab bundle needs the
-   host, project path, default branch, and protected branches.
+   site, cloud ID, project key, and field metadata. The forge bundle reads the
+   provider reference from `.agents/context/forge.md`.
 1. Run `.agents/scripts/validate.py` and confirm the installed tree is valid.
 
 Core assets never reference an optional bundle. An optional asset may reference
