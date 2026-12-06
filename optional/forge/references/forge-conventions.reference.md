@@ -1,0 +1,100 @@
+# Forge Conventions
+
+Reusable change-request conventions for the optional forge bundle. Load this
+file before you create, update, or review a change request.
+
+This file does not name a provider, a host, a repository, or an organization.
+The provider reference and the repository project profile supply those values.
+
+## Provider profile
+
+Read the repository project profile from `.agents/context/` when it exists. Ask
+the user when a value is missing. Do not guess.
+
+| Value | Used for |
+|---|---|
+| Provider name | Selects the provider reference |
+| Provider reference path | Command syntax, terminology, and auth steps |
+| Host | Authentication and browse links |
+| Project path | API calls and change-request links |
+| Default branch | Branch checks and fallback diff base |
+| Protected branches | Push and merge guards |
+| Change-request template | Body structure |
+| Dependency installer | Local dependency refresh after checkout |
+
+Record these values once in a durable context note. Do not repeat them in every
+skill.
+
+## Authorization
+
+Run `.agents/skills/verify-forge-auth/SKILL.md` before any provider API call.
+Stop when every authorization path fails. Do not retry the same call in a loop.
+
+## CLI and MCP
+
+Use the provider CLI for change-request work when it is available. Use the
+provider MCP when the workflow is MCP-oriented or the CLI is unavailable.
+
+Do not invent MCP tool names. Inspect the enabled tool list first.
+
+## Change-request body
+
+Use the template path from the project profile when it names one; otherwise use
+`.agents/skills/create-change-request/change-request-template.md`.
+
+- State the issue key when one exists. Write `N/A` when none exists.
+- Summarize behavior, documentation, or workflow changes.
+- List the validation commands that actually ran.
+- Say plainly when no automated tests ran.
+- Include the provider's closing keyword only when the change request fully
+  resolves the issue.
+
+## Branch and push safety
+
+- Never commit or push on a protected branch.
+- Push a source branch only when the user asked to create the change request or
+  explicitly asked to push.
+- Never force-push.
+- Do not run database migrations or start services during a review.
+
+## Duplicate change requests
+
+List open change requests for the source branch before you create one. Return
+the existing URL instead of creating a duplicate.
+
+## Review I/O
+
+The reviewer judges the diff. When a forge specialist is available, the
+specialist fetches data and posts the review. Otherwise the reviewer performs
+the provider steps.
+
+Fetch:
+
+- Change-request metadata and description.
+- Source and target branches, and the commit SHAs.
+- The full diff.
+- Existing review threads and unresolved threads.
+- The latest check or pipeline status.
+
+Post:
+
+- Delete an earlier agent review note before posting a replacement. Match the
+  `# Change Request Review` heading prefix, not an arbitrary note.
+- Resolve only the thread IDs that the reviewer listed.
+- Post inline comments that the reviewer wrote. Do not rewrite them.
+- Post the reviewer's complete markdown as one note.
+
+Filter system notes and already-resolved threads out of the fetch payload.
+
+## Review note shape
+
+Use one stable heading prefix so a later run can find and replace its own note.
+Keep the traffic light, checklist, and recommendation sections.
+
+## Related standards
+
+- Use `.agents/skills/verify-forge-auth/SKILL.md` before provider I/O.
+- Use `.agents/skills/create-change-request/SKILL.md` to create a change
+  request.
+- Use `.agents/skills/update-change-request/SKILL.md` to refresh a body.
+- Use `.agents/skills/review-change-request/SKILL.md` to review a diff.

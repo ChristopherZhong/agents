@@ -162,28 +162,43 @@ def optional_base(root: Path) -> Path | None:
     return path if path.is_dir() else None
 
 
+def optional_bundles(root: Path) -> list[Path]:
+    """Return the optional bundle directories, sorted."""
+    optional = optional_base(root)
+    if optional is None:
+        return []
+    return sorted(
+        child
+        for child in optional.iterdir()
+        if child.is_dir() and child.name not in SKIP_DIRS
+    )
+
+
 def asset_bases(root: Path, payload_mode: bool) -> list[tuple[Path, bool]]:
     """Return (base, is_optional) pairs to scan.
 
-    The optional tree is checked for layout, naming, frontmatter, and
-    references. It is exempt from genericity and self-sync because it exists
-    to hold platform and stack assets on purpose.
+    Each optional bundle is its own asset root. Optional bundles are checked
+    for layout, naming, frontmatter, and references. They are exempt from
+    genericity and self-sync because they exist to hold platform and stack
+    assets on purpose.
     """
     bases = [(assets_base(root, payload_mode), False)]
     if payload_mode:
-        optional = optional_base(root)
-        if optional is not None:
-            bases.append((optional, True))
+        bases.extend((bundle, True) for bundle in optional_bundles(root))
     return bases
 
 
 def resolve_reference(
-    root: Path, reference: str, payload_mode: bool, is_optional: bool = False
+    root: Path,
+    reference: str,
+    payload_mode: bool,
+    is_optional: bool = False,
+    base: Path | None = None,
 ) -> Path:
     """Map a .agents/ reference to the file that should exist.
 
-    An optional asset may point at a core asset or at another optional asset.
-    The core tree is checked first, then the optional tree.
+    An optional asset may point at a core asset or at a file in its own
+    bundle. The core tree is checked first, then the bundle root.
     """
     if not payload_mode:
         return root / reference
@@ -192,7 +207,11 @@ def resolve_reference(
     if reference.startswith(".agents/"):
         relative = reference[len(".agents/"):]
         candidate = root / "agents" / relative
-        if is_optional and not candidate.exists():
+        if not candidate.exists():
+            if is_optional and base is not None:
+                alternative = base / relative
+                if alternative.exists():
+                    return alternative
             alternative = root / "optional" / relative
             if alternative.exists():
                 return alternative
@@ -221,11 +240,47 @@ def check_structure(root: Path, payload_mode: bool):
                 findings.append((Path(f"agents/{name}"), "warning", "missing directory"))
         optional = optional_base(root)
         if optional is not None:
-            for name in ("skills", "prompts", "agents", "references"):
-                if not (optional / name).is_dir():
+            index = optional / "README.md"
+            if not index.is_file():
+                findings.append((Path("optional/README.md"), "error", "missing"))
+            for child in optional.iterdir():
+                if child.is_file() and child.name != "README.md":
                     findings.append(
-                        (Path(f"optional/{name}"), "warning", "missing directory")
+                        (
+                            child.relative_to(root),
+                            "warning",
+                            "unexpected file at optional root",
+                        )
                     )
+            for bundle in optional_bundles(root):
+                relative = bundle.relative_to(root)
+                if not (bundle / "README.md").is_file():
+                    findings.append(
+                        (relative, "warning", "missing bundle README.md")
+                    )
+                asset_dirs = [
+                    name
+                    for name in ("skills", "prompts", "agents", "references")
+                    if (bundle / name).is_dir()
+                ]
+                if not asset_dirs:
+                    findings.append(
+                        (relative, "warning", "bundle has no asset directory")
+                    )
+                for child in bundle.iterdir():
+                    if child.is_dir() and child.name not in {
+                        "skills",
+                        "prompts",
+                        "agents",
+                        "references",
+                    }:
+                        findings.append(
+                            (
+                                child.relative_to(root),
+                                "warning",
+                                "unexpected bundle directory",
+                            )
+                        )
         return findings
 
     if not (root / "AGENTS.md").is_file():
@@ -372,7 +427,7 @@ def check_references(root: Path, payload_mode: bool):
                 if reference.startswith(REFERENCE_EXEMPT_PREFIXES):
                     continue
                 if not resolve_reference(
-                    root, reference, payload_mode, is_optional
+                    root, reference, payload_mode, is_optional, base
                 ).exists():
                     findings.append(
                         (path, "warning", f"reference not found: {reference}")
@@ -509,8 +564,10 @@ def check_payload(root: Path, payload_mode: bool):
         return findings
 
     seen: dict[str, str] = {}
-    for base, _ in asset_bases(root, payload_mode):
+    for base, is_optional in asset_bases(root, payload_mode):
         for path in walk_dir(base):
+            if is_optional and path.parent == base and path.name == "README.md":
+                continue
             target = payload_target(path.relative_to(base).as_posix())
             key = target.lower()
             if key in seen:

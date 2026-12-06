@@ -1,7 +1,7 @@
-# Merge Request Review Template
+# Change Request Review Template
 
 ```markdown
-# Merge Request Review: [merge request number or title]
+# Change Request Review: [change request number or title]
 
 ## Traffic light (merge risk)
 
@@ -11,7 +11,7 @@
 
 ## Summary
 
-[One or two sentences on what the merge request does and the overall assessment.]
+[One or two sentences on what the change request does and the overall assessment.]
 
 ## Checklist
 
@@ -39,5 +39,5 @@
 - **Must fix**: [Anything that must be addressed before merge.]
 - **Suggest**: [Optional improvements.]
 - **Author to confirm**: [Checks the author must confirm.]
-- **Resolved discussions**: [Discussion IDs (or note IDs) and a one-line reason, or none.]
+- **Resolved threads**: [Thread IDs and a one-line reason, or none.]
 ```

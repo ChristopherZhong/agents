@@ -55,3 +55,9 @@ remain out.
   assets are not harness assets.
 - **Use placeholders for project values:** Rejected by ADR 0005. Project values
   belong in context or in the user request.
+
+## Addendum — 2026-12-06
+
+The flat `optional/{agents,skills,prompts,references}` layout is superseded by
+ADR 0017. Each bundle is now a directory that mirrors `.agents/`. The opt-in
+boundary and the no-consumer-names rule still apply.

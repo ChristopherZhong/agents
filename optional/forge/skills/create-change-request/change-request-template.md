@@ -1,4 +1,4 @@
-# Merge Request Template
+# Change Request Template
 
 ```markdown
 ## Summary
@@ -13,5 +13,5 @@
 - <List the validation commands, CI checks, or manual checks that ran.>
 - <For documentation or skill-only changes, state that no automated tests ran.>
 
-closes <KEY if this merge request fully resolves the issue; omit otherwise>
+closes <KEY if this change request fully resolves the issue; omit otherwise>
 ```
