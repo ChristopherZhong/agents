@@ -102,7 +102,7 @@ Fit labels:
 | Judgment versus I/O split | Review skills judge; specialists fetch and post | Optional bundle | Valuable generic delegation rule. Shipped as `forge-specialist` and the forge skills. Providers supply the commands. |
 | Worktree workflow | `create-git-worktree` plus protected-branch rule | Adopt | Generic git skill. The consumer provides `.env` and dependency setup. |
 | Autonomous flow runner | `.harness/agent-flows/` with 10 categories | Decision | Conflicts with "Not an agent runtime", "No automatic execution", and "No CI workflow shipped". |
-| Jira and GitLab skills | 11 create, review, verify, and triage skills | Optional bundle | Jira and GitLab bundles ship under `optional/` as bundle-first directories. The GitLab change-request workflow splits into `forge` and `gitlab` under ADR 0017. GitHub is the next provider. Dependency-update triage (`snyk-renovate`) is Group C and kept out. |
+| Jira and GitLab skills | 11 create, review, verify, and triage skills | Optional bundle | Jira, GitLab, and GitHub bundles ship under `optional/` as bundle-first directories. The change-request workflow splits into `forge` plus a provider bundle under ADR 0017. Dependency-update triage (`snyk-renovate`) is Group C and kept out. |
 | Stack skills | `nestjs-module`, `prisma-repository`, startup and e2e checks | Consumer-only | Depends on project commands and framework versions. Stays consumer-owned. |
 | Database architect | `prisma-database-architect` | Optional bundle | The plan-only role generalizes. Ships as `schema-architect` with project values from context. |
 | Validation evidence rule | `reference/validation-standards.md` | Adapt | The principle is generic. The commands are consumer-specific. |

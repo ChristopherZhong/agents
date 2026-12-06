@@ -1,7 +1,7 @@
 # Forge Bundle
 
 The provider-neutral change-request workflow. Install this bundle with exactly
-one provider bundle, such as `gitlab` or another provider.
+one provider bundle, such as `gitlab`, `github`, or another provider.
 
 ## Contents
 

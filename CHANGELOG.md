@@ -36,6 +36,8 @@ This project does not use semantic versions. Consumers pin a commit; see
   `triage-jira-issue`, a conventions reference, and prompts.
 - GitLab optional bundle: a provider reference for `glab`, GitLab MCP, merge
   requests, discussions, inline comments, and pipelines.
+- GitHub optional bundle: a provider reference for `gh`, GitHub MCP, pull
+  requests, review threads, inline comments, and checks.
 - Forge optional bundle: provider-neutral change-request workflow,
   `forge-specialist`, verify, create, update, and review skills, templates,
   conventions, a provider contract, and prompts.

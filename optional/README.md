@@ -21,6 +21,7 @@ supplies the commands, terminology, and authorization for one platform.
 |---|---|---|---|
 | `forge` | Change requests | one provider | Neutral workflow, specialist, templates, and conventions |
 | `gitlab` | Provider | `forge` | GitLab commands, terminology, authentication, and MCP notes |
+| `github` | Provider | `forge` | GitHub commands, terminology, authentication, and MCP notes |
 | `jira` | Issue tracking | — | Jira specialist, skills, conventions, and prompts |
 | `database` | Data design | — | Schema architect, plan skill, conventions, and template |
 
@@ -32,6 +33,8 @@ Copy the asset directories, not the bundle README:
 $ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
 $ cp --recursive optional/gitlab/references .agents/
 ```
+
+Replace `gitlab` with `github` for a GitHub repository.
 
 For Jira:
 
