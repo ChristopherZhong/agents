@@ -83,6 +83,7 @@ Available bundles:
 |---|---|---|
 | Forge | Neutral workflow | `forge-specialist`, verify, create, update, and review skills, templates, conventions, and prompts |
 | GitLab | Provider | GitLab reference for `glab`, MCP, merge requests, discussions, and pipelines |
+| GitHub | Provider | GitHub reference for `gh`, MCP, pull requests, review threads, and checks |
 | Jira | Issue tracking | `jira-specialist`, create, enrich, review, and triage skills, auth check, conventions reference, and prompts |
 | Database | Data design | `schema-architect`, `plan-schema-change`, database conventions reference, plan template, and prompt |
 
@@ -112,6 +113,8 @@ To opt in:
    $ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
    $ cp --recursive optional/gitlab/references .agents/
    ```
+
+   Replace `gitlab` with `github` for a GitHub repository.
 
    For Jira or the database bundle, copy that bundle's `agents/`, `prompts/`,
    `references/`, and `skills/` directories.
