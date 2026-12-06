@@ -102,10 +102,14 @@ Do not use it for repository behavior; put rules in `.agents/rules/`.
 
 ## Optional bundles
 
-The same patterns apply under `optional/`. An optional asset keeps its relative
-path when a consumer copies it into `.agents/`. For example, an optional skill
-or agent keeps the same relative path under `.agents/skills/` or
-`.agents/agents/`. Do not add a bundle-specific directory or a different suffix.
+The same patterns apply under `optional/<bundle>/`. An optional asset keeps its
+relative path within the bundle when a consumer copies the bundle's asset
+directories into `.agents/`. For example, an optional skill keeps its
+`skills/<name>/SKILL.md` path. Each bundle has a `README.md` at its root and
+mirrors the `.agents/` asset directories.
+
+Do not add a suffix that differs from the core pattern. A bundle directory is
+the grouping boundary, not part of the installed path.
 
 ## When to Apply These Rules
 
@@ -113,7 +117,7 @@ or agent keeps the same relative path under `.agents/skills/` or
 - **New agents:** Always use `<workflow>-<actor>` format
 - **New prompts:** Name after the skill or use a descriptive action phrase; always include workflow reference
 - **New reference documents:** Use `<topic>.reference.md` and load them only when a workflow needs them
-- **Optional assets:** Use the same patterns under `optional/` and keep the relative path
+- **Optional assets:** Use the same patterns under `optional/<bundle>/` and keep the bundle-relative path
 - **Existing assets:** Migrate to these conventions during refactoring or when renamed for clarity
 
 ## Examples
