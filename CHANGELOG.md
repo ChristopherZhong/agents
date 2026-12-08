@@ -55,6 +55,9 @@ This project does not use semantic versions. Consumers pin a commit; see
   skill or agent. It adds no runtime, mode contract, or flow runner.
 - GitHub Actions validates AI assets on pushes to `main` and pull requests
   targeting `main`.
+- `sync-agents` summary and upstream handoff templates in the sync skill
+  directory, for a plain-language end-of-sync report and for handing sync
+  findings back upstream.
 
 ### Changed
 
@@ -70,6 +73,9 @@ This project does not use semantic versions. Consumers pin a commit; see
   rebase merge rewrites the commit.
 - `sync-agents` states that `optional/` is not installed automatically and
   describes the bundle layout.
+- `sync-agents` guards merges with a completeness check (now Step 8, with
+  later steps renumbered) and states that the validator checks layout only,
+  so a pass does not prove merge completeness.
 - `CONTRIBUTING.md`, `README.md`, and the naming rule document the bundle-first
   optional layout.
 
