@@ -191,15 +191,42 @@ git merge-file --diff3 <scratch> <base> <theirs>
 Exit status 0 means clean: move `<scratch>` over `<local>`.
 
 Non-zero means conflict: show the conflicting hunks from `<scratch>`, propose a
-resolution, and stop without writing. Delete `<scratch>`. The local file must be
-byte-identical to how it started.
+resolution, and stop without writing. The local file must be byte-identical to
+how it started.
 
-## Step 8 — Write
+Resolve each conflict hunk line by line in the scratch copy. Use an editor, or
+a script that bounds each replacement by the exact marker lines of one hunk.
+Never use an unbounded regex replacement across a whole file. A greedy
+multiline match can delete every section after a hunk, markers included. A
+marker-absence check then passes vacuously and proves nothing.
+
+When the merge conflicts, keep a copy of the `git merge-file` output before
+you resolve any hunk. Run the completeness check in Step 8 before Step 9
+writes any merged file.
+
+## Step 8 — Check merged-file completeness
+
+1. Compare the resolved file with the pre-resolution copy. Outside the resolved
+   hunks, the resolved file must be byte-identical to the `git merge-file`
+   scratch output. Each differing region must lie inside one resolved hunk.
+1. List each heading and section in the local file and in the payload. Each
+   heading and section must appear in the merged file, unless a classified
+   upstream deletion explains the absence.
+1. Confirm that the merged file ends with the same final section as expected.
+1. Compare the line count of the merged file with both sources. Flag a sharp
+   drop in line count and re-examine the file. Do not write the file until you
+   explain the drop. A 69-line source file that resolves to 9 lines fails this
+   check.
+
+Keep the scratch copies until after Step 9 writes and you verify the write.
+Delete the scratch copies after verification.
+
+## Step 9 — Write
 
 Apply approved changes atomically. Create parent directories as needed.
 Preserve the executable bit reported by git.
 
-## Step 9 — Update state
+## Step 10 — Update state
 
 Write `.agents/config.yaml` with any newly excluded paths, sorted.
 
@@ -225,18 +252,26 @@ commits and keeps the base usable after a rebase.
 
 On a first run there is no recorded base. Record both values.
 
-## Step 10 — Validate
+## Step 11 — Validate
 
-Run the local `.agents/scripts/validate.py` and report its output verbatim.
+Run the local `.agents/scripts/validate.py`. Put the verbatim output in the
+technical appendix of the summary. The validator checks layout only. A pass
+does not prove merge completeness. Validation does not replace the Step 8
+checks, which are mandatory before Step 9 writes.
 
-## Step 11 — Stage and report
+## Step 12 — Stage and report
 
 Do not commit. Stage only the paths this sync created or changed. Present a
 preflight summary with the proposed Conventional Commit message and the list of
-staged paths. Wait for explicit approval before committing.
+staged paths. Wait for explicit approval before committing. Fill in the report
+template at `.agents/skills/sync-agents/summary.template.md`.
 
 ## Output
 
-Report per path: created, updated, merged, renamed, excluded, kept, or awaiting
-a decision. State the previous and new payload tree, and the recorded commit when
-it changed. State that both are unchanged when the payload tree did not change.
+Fill in the end-of-sync report template at
+`.agents/skills/sync-agents/summary.template.md`.
+
+At the end of every sync, if the sync detected issues, improvements, or local
+divergences worth upstreaming, fill in the template in
+`.agents/skills/sync-agents/upstream-handoff.template.md` and print it in its own
+copy-paste block after the summary. If none were found, say so in one line.
