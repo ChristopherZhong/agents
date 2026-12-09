@@ -71,6 +71,14 @@ REFERENCE_EXEMPT_PREFIXES = (
     ".agents/sessions/",
 )
 
+# Optional bundles named in the index in optional/README.md. The provider
+# rows in that index have `forge` in the "Install with" column. Keep this
+# set in step with that index. A recorded bundle the validator does not
+# know is an error, not a warning: a typo would otherwise make sync
+# silently skip a bundle the user meant to install and update.
+KNOWN_OPTIONAL_BUNDLES = {"database", "forge", "github", "gitlab", "jira"}
+FORGE_PROVIDER_BUNDLES = {"github", "gitlab"}
+
 
 # --- parsing ---------------------------------------------------------------
 
@@ -84,64 +92,128 @@ def _scalar(text: str):
     return text
 
 
-def parse_simple_yaml(text: str) -> dict:
-    """Parse the YAML subset this project uses.
+def parse_simple_yaml_with_errors(
+    text: str, first_line: int = 1
+) -> tuple[dict, list[str]]:
+    """Parse the YAML subset this project uses, reporting malformed lines.
 
-    Supports scalars, flat lists, and one level of nesting. Anything else is
-    ignored rather than guessed at.
+    Supports scalars, block and flow lists, and one level of nesting. A
+    line the parser cannot place — a list item with no parent key, a line
+    without a colon, an empty key, or tab indentation — is reported in the error
+    list instead of being silently dropped. Callers that validate a
+    config or frontmatter surface each entry as an error, so a malformed
+    recorded value fails closed rather than parsing to a partial value.
     """
     root: dict = {}
+    errors: list[str] = []
     stack: list[tuple[int, dict]] = [(-1, root)]
-    pending: tuple[dict, str] | None = None
+    pending: tuple[dict, str, int] | None = None
+    list_indent: int | None = None
 
-    for raw in text.splitlines():
+    for offset, raw in enumerate(text.splitlines()):
         if not raw.strip() or raw.lstrip().startswith("#"):
             continue
+        lineno = first_line + offset
         indent = len(raw) - len(raw.lstrip())
+        if "\t" in raw[:indent]:
+            errors.append(f"line {lineno}: tab indentation is not allowed")
         stripped = raw.strip()
 
         while stack and indent <= stack[-1][0]:
             stack.pop()
         container = stack[-1][1] if stack else root
 
-        if stripped.startswith("- "):
-            if pending is None:
+        if stripped == "-" or stripped.startswith("- "):
+            if pending is None or indent < pending[2]:
+                errors.append(f"line {lineno}: list item without a parent key")
                 continue
-            parent, key = pending
+            if list_indent is not None and indent != list_indent:
+                errors.append(
+                    f"line {lineno}: list item indentation does not match the list"
+                )
+                continue
+            if list_indent is None:
+                list_indent = indent
+            parent, key, _ = pending
             if not isinstance(parent.get(key), list):
                 parent[key] = []
             parent[key].append(_scalar(stripped[2:]))
             continue
 
         if ":" not in stripped:
+            errors.append(f"line {lineno}: expected 'key: value'")
             continue
 
         key, _, value = stripped.partition(":")
         key, value = key.strip(), value.strip()
+        if not key:
+            errors.append(f"line {lineno}: empty key")
+            continue
 
         if value == "":
             child: dict = {}
             container[key] = child
             stack.append((indent, child))
-            pending = (container, key)
+            pending = (container, key, indent)
+            list_indent = None
+        elif value.startswith("["):
+            # Flow list, as in the documented `bundles: [<bundle>, ...]`
+            # schematic. Parse the simple comma-separated form; anything
+            # else starting with `[` is reported, not guessed at.
+            if not value.endswith("]"):
+                errors.append(f"line {lineno}: unterminated flow list")
+                container[key] = _scalar(value)
+            else:
+                inner = value[1:-1].strip()
+                entries = (
+                    []
+                    if not inner
+                    else [_scalar(entry) for entry in inner.split(",")]
+                )
+                if any(entry is None or not str(entry).strip() for entry in entries):
+                    errors.append(f"line {lineno}: malformed flow list")
+                container[key] = entries
+            pending = None
+            list_indent = None
         else:
             container[key] = _scalar(value)
             pending = None
+            list_indent = None
 
-    return root
+    return root, errors
 
 
-def read_frontmatter(path: Path) -> dict:
+def parse_simple_yaml(text: str) -> dict:
+    """Parse the YAML subset this project uses. Malformed lines are dropped.
+
+    Kept for callers that only need the parsed value. Validating callers
+    use parse_simple_yaml_with_errors so malformed lines fail closed.
+    """
+    data, _ = parse_simple_yaml_with_errors(text)
+    return data
+
+
+def read_frontmatter_with_errors(path: Path) -> tuple[dict, list[str]]:
+    """Read frontmatter, reporting malformed lines and unterminated blocks.
+
+    A file without an opening fence reports no parse error here; the
+    missing-key checks downstream report the absence.
+    """
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
-        return {}
+        return {}, []
     if not text.startswith("---"):
-        return {}
+        return {}, []
     end = text.find("\n---", 3)
     if end == -1:
-        return {}
-    return parse_simple_yaml(text[3:end])
+        return {}, ["unterminated frontmatter"]
+    return parse_simple_yaml_with_errors(text[3:end], first_line=2)
+
+
+def read_frontmatter(path: Path) -> dict:
+    meta, _ = read_frontmatter_with_errors(path)
+    return meta
 
 
 def walk_dir(path: Path) -> list[Path]:
@@ -405,7 +477,9 @@ def check_frontmatter(root: Path, payload_mode: bool):
         for path in walk_dir(base / "skills"):
             if path.name != "SKILL.md":
                 continue
-            meta = read_frontmatter(path)
+            meta, parse_errors = read_frontmatter_with_errors(path)
+            for error in parse_errors:
+                findings.append((path, "error", f"malformed frontmatter: {error}"))
             for key in ("name", "description"):
                 if not meta.get(key):
                     findings.append((path, "error", f"missing frontmatter '{key}'"))
@@ -418,13 +492,15 @@ def check_frontmatter(root: Path, payload_mode: bool):
         for path in walk_dir(base / "agents"):
             if not path.name.endswith(".agent.md"):
                 continue
-            meta = read_frontmatter(path)
+            meta, parse_errors = read_frontmatter_with_errors(path)
+            for error in parse_errors:
+                findings.append((path, "error", f"malformed frontmatter: {error}"))
             for key in ("name", "description"):
                 if not meta.get(key):
                     findings.append((path, "error", f"missing frontmatter '{key}'"))
             for key in ("scope", "inputs", "outputs"):
                 if not meta.get(key):
-                    findings.append((path, "warning", f"missing frontmatter '{key}'"))
+                    findings.append((path, "error", f"missing frontmatter '{key}'"))
             for key in sorted(FORBIDDEN_FRONTMATTER):
                 if key in meta:
                     findings.append(
@@ -473,7 +549,7 @@ def check_references(root: Path, payload_mode: bool):
                     root, reference, payload_mode, is_optional, base
                 ).exists():
                     findings.append(
-                        (path, "warning", f"reference not found: {reference}")
+                        (path, "error", f"reference not found: {reference}")
                     )
     return findings
 
@@ -500,10 +576,13 @@ def check_config(root: Path, payload_mode: bool):
     if not path.is_file():
         return findings
     try:
-        data = parse_simple_yaml(path.read_text(encoding="utf-8"))
+        config_text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         findings.append((path, "error", "cannot read config"))
         return findings
+    data, parse_errors = parse_simple_yaml_with_errors(config_text)
+    for error in parse_errors:
+        findings.append((path, "error", f"malformed config: {error}"))
 
     agents = data.get("agents")
     if not isinstance(agents, dict):
@@ -543,22 +622,28 @@ def check_config(root: Path, payload_mode: bool):
     optional = data.get("optional")
     if optional is not None:
         if not isinstance(optional, dict):
-            findings.append((path, "warning", "optional must be a mapping"))
+            findings.append((path, "error", "optional must be a mapping"))
         else:
             bundles = optional.get("bundles")
             if bundles is not None:
                 if not isinstance(bundles, list):
                     findings.append(
-                        (path, "warning", "optional.bundles must be a list")
+                        (path, "error", "optional.bundles must be a list")
                     )
                 else:
+                    # Bundles on disk in payload mode supplement the index
+                    # set, so a bundle shipped in optional/ is known even
+                    # before its index row lands in this validator copy.
+                    known_bundles = KNOWN_OPTIONAL_BUNDLES | {
+                        bundle.name for bundle in optional_bundles(root)
+                    }
                     seen: set[str] = set()
                     for entry in bundles:
                         if not isinstance(entry, str):
                             findings.append(
                                 (
                                     path,
-                                    "warning",
+                                    "error",
                                     "optional.bundles entries must be strings",
                                 )
                             )
@@ -579,12 +664,45 @@ def check_config(root: Path, payload_mode: bool):
                             findings.append(
                                 (
                                     path,
-                                    "warning",
+                                    "error",
                                     f"duplicate optional bundle: {entry}",
                                 )
                             )
                         else:
                             seen.add(entry)
+                            if entry not in known_bundles:
+                                findings.append(
+                                    (
+                                        path,
+                                        "error",
+                                        f"unknown optional bundle: {entry}",
+                                    )
+                                )
+                    if all(isinstance(entry, str) for entry in bundles) and (
+                        list(bundles) != sorted(bundles)
+                    ):
+                        findings.append(
+                            (path, "error", "optional.bundles is not sorted")
+                        )
+                    if seen:
+                        providers = seen & FORGE_PROVIDER_BUNDLES
+                        if "forge" in seen and len(providers) != 1:
+                            findings.append(
+                                (
+                                    path,
+                                    "error",
+                                    "forge bundle requires exactly one provider "
+                                    "bundle (github or gitlab)",
+                                )
+                            )
+                        if providers and "forge" not in seen:
+                            findings.append(
+                                (
+                                    path,
+                                    "error",
+                                    "provider bundle requires the forge bundle",
+                                )
+                            )
 
             optional_tree = optional.get("tree") or None
             if optional_tree is not None and not COMMIT.match(str(optional_tree)):
@@ -595,7 +713,7 @@ def check_config(root: Path, payload_mode: bool):
                 findings.append(
                     (
                         path,
-                        "warning",
+                        "error",
                         "optional.bundles is set but optional.tree is missing",
                     )
                 )
