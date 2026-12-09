@@ -8,6 +8,11 @@ platform, stack, or provider. Everything else — `README.md`, `docs/`, `/.agent
 
 A change that does not affect `agents/` or `optional/` does not reach consumers.
 
+## Prerequisites
+
+- `git`
+- Python 3.10 or newer for the validator. The validator uses the standard library only.
+
 ## Rules that cannot be broken
 
 ### No repository-specific text
@@ -166,4 +171,6 @@ self-sync advances that record. A missing or stale self-synced copy is an
 error.
 
 GitHub Actions also runs the strict validator on pushes to `main` and pull
-requests targeting `main`.
+requests targeting `main`. The CI matrix is configured for `ubuntu-latest` and
+`macos-latest` with Python 3.10 to 3.13. See `docs/support-matrix.md` for the
+evidence status and the Windows scope (Git Bash or WSL).

@@ -26,6 +26,8 @@ stable points. Each snapshot records the payload commit and tree to pin.
   document is a dated analysis of one named consumer repository. Its durable
   implementation outcomes are recorded in ADR 0013 through ADR 0019. The
   archive is indexed in `docs/history/README.md`.
+- CI now validates on Ubuntu and macOS with Python 3.10 through 3.13 and
+  records portability evidence in `docs/support-matrix.md`.
 
 ### Deprecated
 
