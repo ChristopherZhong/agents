@@ -1,6 +1,6 @@
 ---
 name: check-persona-consistency
-description: Detects conflicting personality traits, role boundaries, and tone drift in AI asset personas.
+description: Use when an agent or prompt persona shows conflicting personality traits, role boundaries, or tone drift.
 ---
 
 # Check Persona Consistency

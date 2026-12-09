@@ -1,6 +1,6 @@
 ---
 name: review-ai-assets
-description: Orchestrates a combined quality review of agents, skills, prompts, and their composition across structural, semantic, behavioral, and maintainability domains.
+description: Use when a combined quality review of agents, skills, prompts, and their composition is needed across structural, semantic, behavioral, and maintainability domains.
 ---
 
 # Review AI Assets
