@@ -1,6 +1,6 @@
 ---
 name: analyze-composition-conflicts
-description: Detects conflicts between an AI asset and linked skill, prompt, agent, rule, or reference files.
+description: Use when an AI asset and its linked skill, prompt, agent, rule, or reference files may conflict, so cross-file precedence and alignment can be checked.
 ---
 
 # Analyze Composition Conflicts

@@ -52,7 +52,8 @@ Treat this skill as the procedural source of truth and keep the prompt concise.
 - Reference only files and directories that exist.
 - Do not invent tooling, workflows, or infrastructure.
 - If something cannot be determined from the repository, say so. Add the
-  question to `QUESTIONS.md` when that file exists.
+  question to `QUESTIONS.md` when that file exists; otherwise report it in
+  the output.
 - Keep the explanation short enough to read once and complete enough to prevent
   mistakes.
 

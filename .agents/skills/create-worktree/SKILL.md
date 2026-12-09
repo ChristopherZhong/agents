@@ -1,6 +1,6 @@
 ---
 name: create-worktree
-description: Creates or reuses a git worktree for a task, resolves its configured location, and keeps the primary checkout unchanged.
+description: Use when a task needs a git worktree created or reused, its configured location resolved, and the primary checkout kept unchanged.
 ---
 
 # Create Worktree

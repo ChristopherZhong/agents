@@ -5,8 +5,8 @@ scope: repository
 inputs:
   - README.md
   - AGENTS.md
-  - QUESTIONS.md
-  - SUGGESTIONS.md
+  - QUESTIONS.md (when present)
+  - SUGGESTIONS.md (when present)
   - .agents/prompts/
 outputs:
   - documentation patches

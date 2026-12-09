@@ -1,6 +1,6 @@
 ---
 name: check-semantic-coverage
-description: Identifies missing intent paths, error paths, and edge cases in agents, skills, and prompts.
+description: Use when agents, skills, or prompts may be missing intent paths, error paths, or edge cases.
 ---
 
 # Check Semantic Coverage

@@ -1,6 +1,6 @@
 ---
 name: conduct-interview
-description: Interviews the user persistently with targeted follow-up questions until reaching shared understanding of a topic, requirement, or decision.
+description: Use when a topic, requirement, or decision needs persistent targeted follow-up questions until shared understanding is reached.
 ---
 
 # Relentless Interview
