@@ -28,6 +28,12 @@ stable points. Each snapshot records the payload commit and tree to pin.
   archive is indexed in `docs/history/README.md`.
 - CI now validates on Ubuntu and macOS with Python 3.10 through 3.13 and
   records portability evidence in `docs/support-matrix.md`.
+- Payload text no longer assumes this repository's decoupled self-sync
+  workflow or the presence of `QUESTIONS.md`/`SUGGESTIONS.md`. `sync-agents`,
+  `agent-behavior`, `validate-ai-assets`, and the validator comments state
+  the generic recorded-tree rule, the question-resolution workflow
+  operates only on files that exist, and the `sync-agents` candidate
+  enumeration uses `git ls-tree -r` (`--recursive` is not a valid option).
 
 ### Deprecated
 

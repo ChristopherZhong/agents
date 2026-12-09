@@ -173,9 +173,10 @@ For each remaining payload target path, establish:
 
 The candidate paths are the union of three sets: every path in `<base_tree>`,
 every path in `<new_tree>`, and every path already present on disk at its mapped
-location. Use `git -C <tmpdir> ls-tree --recursive --name-only <base_tree>` and
-the same command with `<new_tree>`. Enumerating only the payload would miss
-files the consumer owns, and a file the consumer owns must never be touched.
+location. Use `git -C <tmpdir> ls-tree -r --name-only <base_tree>` (`-r` has no
+long form) and the same command with `<new_tree>`. Enumerating only the payload
+would miss files the consumer owns, and a file the consumer owns must never be
+touched.
 
 Compare the local file with `git -C <tmpdir> show <base_tree>:<path>` and with
 `git -C <tmpdir> show <new_tree>:<path>`.
@@ -339,11 +340,9 @@ commits and keeps the base usable after a rebase.
 
 On a first run there is no recorded base. Record both values.
 
-A self-sync in this repository is a separate change. Run it only from a branch
-based on updated `main`, after the payload commit is already on `main`. Record
-that `main` commit. Do not record a payload commit that exists only on the
-current feature branch. This workflow is repository-specific and does not
-change the generic consumer sync target resolution above.
+Record only the upstream commit resolved in Step 2. When this repository is
+its own upstream, follow that repository's contributing documentation for any
+separate self-sync workflow.
 
 When `optional.bundles` is present and non-empty, advance optional state in
 the same run:
