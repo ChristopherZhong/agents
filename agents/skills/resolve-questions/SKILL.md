@@ -29,17 +29,17 @@ that there is nothing to resolve and stop. Do not create them.
 
 ## Workflow
 
-1. Read `QUESTIONS.md` and identify which questions have explicit answers attached.
-1. Read `SUGGESTIONS.md` and identify which suggestions have been explicitly accepted or converted into clear decisions.
+1. Read `QUESTIONS.md` when present and identify which questions have explicit answers attached.
+1. Read `SUGGESTIONS.md` when present and identify which suggestions have been explicitly accepted or converted into clear decisions.
 1. Apply those answers or accepted decisions to the relevant files instead of leaving them as comments only.
-1. Remove or rewrite the resolved question entries so `QUESTIONS.md` remains an open backlog.
-1. Remove or rewrite the resolved suggestion entries so `SUGGESTIONS.md` remains a backlog of still-open ideas.
+1. Remove or rewrite the resolved question entries in `QUESTIONS.md` when that file exists, so it remains an open backlog.
+1. Remove or rewrite the resolved suggestion entries in `SUGGESTIONS.md` when that file exists, so it remains a backlog of still-open ideas.
 1. If the decision reveals a repeated maintenance pattern, propose an agent,
    prompt, or skill update and get approval before adding or changing it.
-1. Keep unresolved or ambiguous items in `QUESTIONS.md` and `SUGGESTIONS.md`.
+1. Keep unresolved or ambiguous items in whichever of `QUESTIONS.md` and `SUGGESTIONS.md` exists.
 
 ## Output expectations
 
 - Answered questions and accepted suggestions should result in concrete repository updates.
-- `QUESTIONS.md` and `SUGGESTIONS.md` should contain only unresolved items after the task.
+- `QUESTIONS.md` and `SUGGESTIONS.md`, when present, should contain only unresolved items after the task.
 - Repeated workflows should gain reusable AI assets when that will reduce future prompting overhead.

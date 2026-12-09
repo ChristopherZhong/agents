@@ -724,7 +724,7 @@ def check_config(root: Path, payload_mode: bool):
     # checked with shapes above only; their provenance is not provable
     # without the upstream clone. When the recorded commit is unreachable,
     # provenance cannot be checked; the recorded tree remains the usable
-    # base, and ancestry is enforced by the follow-up self-sync.
+    # base.
     if payload_mode and commit is not None and COMMIT.match(str(commit)):
         commit_text = str(commit)
         reachable = git_output(
@@ -783,10 +783,9 @@ def check_self_sync(root: Path, payload_mode: bool):
     unavailable, fall back to comparing installed copies against the payload
     on disk, so the check still catches drift in a plain file tree.
 
-    Payload and self-sync changes land separately. The installed copy
-    therefore matches the payload tree named by `agents.tree` in
-    `.agents/config.yaml`, which lags the payload on disk until the follow-up
-    self-sync lands.
+    The installed copy therefore matches the payload tree named by
+    `agents.tree` in `.agents/config.yaml`, which may lag the payload on
+    disk until the next sync.
     """
     findings = []
     if not payload_mode:

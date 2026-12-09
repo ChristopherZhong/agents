@@ -31,10 +31,10 @@ operations.
 
 - **Self-evolution / Maintain canonical assets:** when an agent makes a
   repository change that affects `.agents/` assets (agents, prompts, skills,
-  or rules), update the canonical source. In the harness repository, the
-  payload under `agents/` is canonical; run `sync-agents` to refresh `.agents/`.
-  In a consumer repository, `.agents/` is canonical. Do not hand-edit the
-  self-synced copy in the harness repository.
+  or rules), update the canonical source. When this repository also carries
+  the upstream source outside `.agents/`, edit that source and re-sync
+  `.agents/` from it instead of hand-editing the installed copy. Otherwise,
+  `.agents/` is canonical.
 
 - **Rename safety:** when renaming an agent or other AI asset, update all
   textual references (both path and basename) across the repository. Use the

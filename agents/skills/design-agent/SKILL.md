@@ -1,6 +1,6 @@
 ---
 name: design-agent
-description: Design new reusable AI agents for this repository.
+description: Use when designing new reusable AI agents for this repository.
 ---
 
 # Agent Design
