@@ -6,13 +6,16 @@ Two modes, detected by the presence of agents/:
   payload    validate the distributable payload, including genericity
   installed  validate the installed .agents/ tree
 
-Standard library only. No git dependency.
+Standard library only. Git is used read-only in payload mode to verify
+that the recorded trees come from the recorded commit and that the
+installed copy matches the recorded payload tree.
 """
 
 from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -223,6 +226,46 @@ def payload_target(relative: str) -> str:
     if relative == "AGENTS.md":
         return "AGENTS.md"
     return f".agents/{relative}"
+
+
+def git_output(root: Path, *args: str) -> str | None:
+    """Run a read-only git command in the repository. None on failure."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
+def recorded_config(root: Path) -> dict:
+    """Read .agents/config.yaml once. Empty dict when absent or unreadable."""
+    path = root / ".agents" / "config.yaml"
+    if not path.is_file():
+        return {}
+    try:
+        return parse_simple_yaml(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return {}
+
+
+def recorded_trees(root: Path, data: dict) -> tuple[str | None, str | None]:
+    """Return (agents.tree, optional.tree) from the recorded config."""
+    agents = data.get("agents") or {}
+    optional = data.get("optional") or {}
+    agents_tree = agents.get("tree") or None
+    optional_tree = optional.get("tree") or None
+    return (
+        str(agents_tree) if agents_tree is not None else None,
+        str(optional_tree) if optional_tree is not None else None,
+    )
 
 
 # --- checks ----------------------------------------------------------------
@@ -497,14 +540,135 @@ def check_config(root: Path, payload_mode: bool):
                     (path, "error", f"exclude entry escapes the repository: {entry}")
                 )
 
+    optional = data.get("optional")
+    if optional is not None:
+        if not isinstance(optional, dict):
+            findings.append((path, "warning", "optional must be a mapping"))
+        else:
+            bundles = optional.get("bundles")
+            if bundles is not None:
+                if not isinstance(bundles, list):
+                    findings.append(
+                        (path, "warning", "optional.bundles must be a list")
+                    )
+                else:
+                    seen: set[str] = set()
+                    for entry in bundles:
+                        if not isinstance(entry, str):
+                            findings.append(
+                                (
+                                    path,
+                                    "warning",
+                                    "optional.bundles entries must be strings",
+                                )
+                            )
+                        elif (
+                            not entry
+                            or entry in (".", "..")
+                            or "/" in entry
+                            or "\\" in entry
+                        ):
+                            findings.append(
+                                (
+                                    path,
+                                    "error",
+                                    f"optional bundle name escapes the repository: {entry}",
+                                )
+                            )
+                        elif entry in seen:
+                            findings.append(
+                                (
+                                    path,
+                                    "warning",
+                                    f"duplicate optional bundle: {entry}",
+                                )
+                            )
+                        else:
+                            seen.add(entry)
+
+            optional_tree = optional.get("tree") or None
+            if optional_tree is not None and not COMMIT.match(str(optional_tree)):
+                findings.append(
+                    (path, "error", "optional.tree must be 40 lowercase hex characters")
+                )
+            if bundles and optional_tree is None:
+                findings.append(
+                    (
+                        path,
+                        "warning",
+                        "optional.bundles is set but optional.tree is missing",
+                    )
+                )
+
+    # The recorded trees must come from the recorded commit. Git is the only
+    # source that can prove provenance, so this runs in payload mode, where
+    # the repository and its history are present. Installed trees are
+    # checked with shapes above only; their provenance is not provable
+    # without the upstream clone. When the recorded commit is unreachable,
+    # provenance cannot be checked; the recorded tree remains the usable
+    # base, and ancestry is enforced by the follow-up self-sync.
+    if payload_mode and commit is not None and COMMIT.match(str(commit)):
+        commit_text = str(commit)
+        reachable = git_output(
+            root, "cat-file", "-e", f"{commit_text}^{{commit}}"
+        ) is not None
+        if reachable and tree is not None and COMMIT.match(str(tree)):
+            actual = git_output(root, "rev-parse", f"{commit_text}:agents")
+            if actual is None:
+                findings.append(
+                    (
+                        path,
+                        "error",
+                        "agents.commit is not reachable in this repository",
+                    )
+                )
+            elif actual.strip() != str(tree):
+                findings.append(
+                    (
+                        path,
+                        "error",
+                        "agents.tree does not match agents.commit",
+                    )
+                )
+        if (
+            reachable
+            and isinstance(optional, dict)
+        ):
+            optional_tree = optional.get("tree") or None
+            if optional_tree is not None and COMMIT.match(str(optional_tree)):
+                actual = git_output(root, "rev-parse", f"{commit_text}:optional")
+                if actual is None:
+                    findings.append(
+                        (
+                            path,
+                            "error",
+                            "agents.commit has no optional tree",
+                        )
+                    )
+                elif actual.strip() != str(optional_tree):
+                    findings.append(
+                        (
+                            path,
+                            "error",
+                            "optional.tree does not match agents.commit",
+                        )
+                    )
+
     return findings
 
 
 def check_self_sync(root: Path, payload_mode: bool):
-    """In payload mode, every payload path must have an identical copy installed.
+    """In payload mode, the installed copy must match the recorded payload tree.
 
-    The installed copy may contain extra repository-owned files; only the
-    payload-to-installed direction is enforced.
+    Every path at the recorded commit's `agents/` tree must have an identical
+    installed copy. Missing or stale copies are errors. When git data is
+    unavailable, fall back to comparing installed copies against the payload
+    on disk, so the check still catches drift in a plain file tree.
+
+    Payload and self-sync changes land separately. The installed copy
+    therefore matches the payload tree named by `agents.tree` in
+    `.agents/config.yaml`, which lags the payload on disk until the follow-up
+    self-sync lands.
     """
     findings = []
     if not payload_mode:
@@ -512,6 +676,32 @@ def check_self_sync(root: Path, payload_mode: bool):
     payload = root / "agents"
     if not (root / ".agents").is_dir():
         return findings
+
+    data = recorded_config(root)
+    agents_tree, _ = recorded_trees(root, data)
+
+    recorded = None
+    if agents_tree is not None and COMMIT.match(agents_tree):
+        recorded = git_output(
+            root, "ls-tree", "-r", "-z", "--name-only", agents_tree
+        )
+
+    if recorded is not None:
+        for relative in recorded.split("\0"):
+            if not relative:
+                continue
+            target = payload_target(relative)
+            candidate = root / target
+            if not candidate.is_file():
+                findings.append((Path("agents") / relative, "error", f"self-sync missing: {target}"))
+                continue
+            upstream = git_output(root, "show", f"{agents_tree}:{relative}")
+            if upstream is None:
+                findings.append((candidate, "error", f"self-sync unreadable upstream: {target}"))
+            elif candidate.read_bytes() != upstream.encode("utf-8"):
+                findings.append((Path("agents") / relative, "error", f"self-sync stale: {target}"))
+        return findings
+
     for path in walk_dir(payload):
         target = payload_target(path.relative_to(payload).as_posix())
         candidate = root / target

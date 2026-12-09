@@ -22,3 +22,5 @@ alternatives that were rejected.
 | 0015 | Optional bundles for platform and stack assets |
 | 0016 | Database design workflow as an optional bundle |
 | 0017 | Optional bundle layout and the forge split |
+| 0018 | Optional bundle tracking in config |
+| 0019 | Decoupled payload and self-sync pull requests |

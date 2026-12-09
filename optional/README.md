@@ -1,8 +1,10 @@
 # Optional Bundles
 
 `optional/` holds opt-in bundles for a platform, a stack, or a provider. Each
-bundle is a directory that mirrors `.agents/` inside it. Sync never installs an
-optional bundle. Copy the bundle's asset directories into `.agents/` by hand.
+bundle is a directory that mirrors `.agents/` inside it. Sync does not create
+an opt-in. To install a bundle, copy it by hand and record it in
+`.agents/config.yaml`; later syncs update recorded bundles. See `Validate`
+below.
 
 A bundle may name a platform or a stack. It must not name a consumer's
 repository, host, organization, product, or project key.
@@ -47,6 +49,20 @@ For the database bundle:
 ```bash
 $ cp --recursive optional/database/agents optional/database/prompts optional/database/references optional/database/skills .agents/
 ```
+
+## Recording an installed bundle
+
+After you copy a bundle by hand, record it in `.agents/config.yaml`:
+
+```yaml
+optional:
+  bundles: [<bundle>, ...]
+  tree: <tree of optional/ at the copied commit>
+```
+
+Set `tree` with `git rev-parse <commit>:optional`. Keep `bundles` sorted. The
+recorded bundles share one snapshot and advance with the core commit during
+sync. Sync never installs a bundle that is not recorded.
 
 ## Provider profile
 

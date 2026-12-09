@@ -29,3 +29,9 @@ The config also records the payload tree hash in `agents.tree`. The sync uses
 `agents.commit` when it names the recorded tree, and falls back to `agents.tree`
 otherwise. A rebase merge rewrites the commit but not the tree, so the recorded
 base stays usable after a rebase merge.
+
+## Addendum — 2026-12-09
+
+This repository now lands payload and self-sync changes in separate pull
+requests. A self-sync records only a payload commit already on `main`. See ADR
+0019. The generic consumer sync contract above is unchanged.

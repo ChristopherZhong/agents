@@ -47,6 +47,7 @@ This project does not use semantic versions. Consumers pin a commit; see
 - ADR 0016 records the database bundle and keeps framework scaffolding
   consumer-owned.
 - ADR 0017 records the bundle-first optional layout and the forge split.
+- ADR 0018 records optional bundle tracking in `.agents/config.yaml`.
 - Group A is the Jira, GitLab, and forge bundles. Group C keeps `snyk-renovate`
   dependency-update triage out for now.
 - AI asset reviews: six focused semantic checks, a combined review workflow,
@@ -73,6 +74,18 @@ This project does not use semantic versions. Consumers pin a commit; see
   rebase merge rewrites the commit.
 - `sync-agents` states that `optional/` is not installed automatically and
   describes the bundle layout.
+- `sync-agents` records installed optional bundles and a shared `optional/`
+  tree in `.agents/config.yaml`. Later syncs update recorded bundles only under
+  the same classification, merge, and ambiguity rules as the payload.
+- The validator checks the shape of the optional tracking record when it is
+  present and tolerates its absence.
+- Payload and self-sync changes are decoupled in this repository. A payload
+  pull request does not update the installed copy; the follow-up self-sync
+  records only a payload commit already on `main`. The installed copy matches
+  the recorded payload tree, so stale and missing copies remain errors.
+- The validator proves in payload mode that `agents.tree` and
+  `optional.tree` come from `agents.commit`. CI adds a reachable-from-`main`
+  ancestry check with the follow-up self-sync.
 - `sync-agents` guards merges with a completeness check (now Step 8, with
   later steps renumbered) and states that the validator checks layout only,
   so a pass does not prove merge completeness.
@@ -110,6 +123,8 @@ This project does not use semantic versions. Consumers pin a commit; see
 - A rename removes the source directory when the move leaves it empty.
 - The recorded commit advances only when the payload changes, so a sync commit
   can no longer invalidate the commit it just recorded.
+- This repository's self-sync no longer records a pre-merge payload commit.
+  It runs from updated `main` and records a payload commit already on `main`.
 - The sync skill states where the upstream URL comes from on a first run, skips
   the base check when there is no base, and defines the candidate path set as
   the union of payload and on-disk paths.
