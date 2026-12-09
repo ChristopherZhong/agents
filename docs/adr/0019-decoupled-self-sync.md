@@ -43,6 +43,9 @@ consumer still records the upstream `HEAD` resolved during its own sync.
   recorded commit becomes unreachable after a rebase.
 - Maintainers must create the follow-up self-sync pull request after every
   payload merge that changes `agents/` or the installed `AGENTS.md` source.
+- The worked failure and verification are recorded in
+  `docs/sync-cases.md` under “A same-PR self-sync recorded a commit that
+  rebase merge rewrote.”
 
 ## Alternatives rejected
 

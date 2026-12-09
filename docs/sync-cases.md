@@ -80,6 +80,31 @@ unconditionally made every sync produce a config-only commit, forever.
 Fixed: advance the recorded commit only when `git diff --quiet <old> <new> --
 agents/` reports a difference.
 
+### A same-PR self-sync recorded a commit that rebase merge rewrote
+
+Found during the first decoupled self-sync: the old workflow committed the
+payload and then immediately self-synced it in the same pull request. The
+self-sync recorded the feature-branch payload commit. The rebase merge rewrote
+that commit, so `main` ended with an installed copy whose recorded commit was
+not reachable from `main`. The recorded payload tree still resolved, and a
+fresh clone lacked the missing commit object while retaining the tree object.
+
+Fixed: this repository now lands payload and self-sync in separate pull
+requests. The payload pull request does not update `/.agents/` or
+`/AGENTS.md`. After it merges, a follow-up branch from updated `main` runs
+`sync-agents` and records a payload commit already on `main`. The installed
+copy is compared with the recorded payload tree, so a stale or missing copy
+remains an error while the copy lags the payload on disk. CI verifies that
+the recorded commit is reachable from `main`.
+
+This ordering problem is specific to self-sync, where the payload and its
+installed copy live in the same repository. A consumer syncs from an
+already-published upstream commit, so it does not need the two-pull-request
+self-sync sequence. It still needs the payload-tree fallback if its recorded
+commit later becomes unreachable.
+
+See `docs/adr/0019-decoupled-self-sync.md`.
+
 ## Not covered
 
 - Two upstream files colliding with each other after the mapping.
