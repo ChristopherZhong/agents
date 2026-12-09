@@ -1,0 +1,158 @@
+name: Self-sync follow-up
+
+# This workflow is specific to this repository. It does not ship to
+# consumers: the payload under agents/ has no .github/ directory.
+#
+# Purpose (ADR 0019): a payload change lands on main first. The follow-up
+# self-sync then records a payload commit that is already on main. This
+# workflow only opens a follow-up issue with the exact manual steps.
+#
+# Why this workflow does not run sync-agents, open the self-sync pull
+# request, or merge anything:
+#
+# - sync-agents needs agent judgement. Step 6 asks a human to classify
+#   each difference as intentional local divergence or text that must
+#   follow the harness. Step 8 checks merge completeness by hand. A
+#   scripted copy would guess at both steps and could discard local
+#   divergence silently.
+# - SECURITY.md states the threat model: sync reads and writes files and
+#   never executes fetched content. A write-capable automation token
+#   that runs a sync would put execution and write access in one job.
+# - ADR 0019 keeps the payload pull request and the self-sync pull
+#   request separate so a human reviews the recorded commit before the
+#   installed copy advances. Auto-merge would remove that review.
+#
+# The job therefore has the smallest permissions that open an issue:
+# contents: read and issues: write. It has no pull-requests permission
+# and no contents: write permission. It never executes payload code;
+# the only Python it runs parses .agents/config.yaml from this checkout.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "agents/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: self-sync-follow-up
+  cancel-in-progress: false
+
+jobs:
+  follow-up:
+    name: Open self-sync follow-up issue
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide whether a follow-up is needed
+        id: decide
+        run: |
+          head_tree=$(git rev-parse HEAD:agents)
+          recorded_tree=$(python3 - <<'PY'
+          import pathlib
+          section = None
+          for raw in pathlib.Path(".agents/config.yaml").read_text(encoding="utf-8").splitlines():
+              stripped = raw.strip()
+              if stripped and not raw[:1].isspace() and stripped.endswith(":"):
+                  section = stripped[:-1]
+                  continue
+              if section == "agents" and stripped.startswith("tree:"):
+                  print(stripped.split(":", 1)[1].strip())
+                  break
+          PY
+          )
+          echo "head_tree=$head_tree" >> "$GITHUB_OUTPUT"
+          echo "recorded_tree=$recorded_tree" >> "$GITHUB_OUTPUT"
+          if test "$recorded_tree" = "$head_tree"; then
+            echo "need=false" >> "$GITHUB_OUTPUT"
+            echo "Recorded payload tree matches HEAD; no follow-up needed."
+          else
+            echo "need=true" >> "$GITHUB_OUTPUT"
+            echo "Recorded payload tree lags HEAD; a follow-up self-sync is needed."
+          fi
+      - name: Open the follow-up issue
+        if: steps.decide.outputs.need == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.sha }}
+          HEAD_TREE: ${{ steps.decide.outputs.head_tree }}
+          RECORDED_TREE: ${{ steps.decide.outputs.recorded_tree }}
+        run: |
+          short=$(printf '%s' "$HEAD_SHA" | cut --characters=1-12)
+          title="Self-sync needed: record payload $short"
+          existing=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$title\") | .number")
+          if test -n "$existing"; then
+            echo "Follow-up issue already open: #$existing"
+            exit 0
+          fi
+          recorded_commit=$(python3 - <<'PY'
+          import pathlib
+          section = None
+          for raw in pathlib.Path(".agents/config.yaml").read_text(encoding="utf-8").splitlines():
+              stripped = raw.strip()
+              if stripped and not raw[:1].isspace() and stripped.endswith(":"):
+                  section = stripped[:-1]
+                  continue
+              if section == "agents" and stripped.startswith("commit:"):
+                  print(stripped.split(":", 1)[1].strip())
+                  break
+          PY
+          )
+          body_file="$RUNNER_TEMP/self-sync-issue.md"
+          cat > "$body_file" <<'EOF'
+          A payload change landed on `main`. The installed copy in `.agents/` still matches the payload tree recorded in `.agents/config.yaml`, which now lags the payload on disk (ADR 0019). Run the follow-up self-sync from a branch based on updated `main` so the self-sync records a payload commit that is already on `main`.
+
+          - Payload commit on `main`: __HEAD_SHA__
+          - Payload tree at that commit: __HEAD_TREE__
+          - Currently recorded payload tree: __RECORDED_TREE__
+          - Currently recorded commit: __RECORDED_COMMIT__
+
+          ## Manual steps
+
+          1. $ git fetch origin
+          1. $ git switch --create chore/self-sync-__SHORT__ origin/main
+          1. Run the `sync-agents` skill from `agents/skills/sync-agents/SKILL.md` in an agent session. Follow Steps 3, 6, and 10 exactly. Stop and present each ambiguous case; do not guess.
+          1. Confirm `.agents/config.yaml` records `commit: __HEAD_SHA__` and `tree: __HEAD_TREE__`. In this repository, $ git rev-parse __HEAD_SHA__:agents prints the recorded tree. Never record a commit that exists only on the feature branch.
+          1. $ python3 .agents/scripts/validate.py --strict
+          1. Stage only the paths the sync created or changed (`.agents/` and `AGENTS.md`). List the staged paths and wait for approval before you commit.
+          1. Open a pull request against `main` titled `chore: self-sync agents to __SHORT__`, with the staged-path list and the validator output in the body.
+          1. Merge only after CI passes, including the step that proves the recorded commit is an ancestor of `main`.
+          1. Close this issue.
+
+          ## Checklist
+
+          - [ ] Branch created from updated `main`
+          - [ ] `sync-agents` Steps 3, 6, and 10 followed; ambiguous cases resolved by a human
+          - [ ] `.agents/config.yaml` records the payload commit already on `main`
+          - [ ] `python3 .agents/scripts/validate.py --strict` passes
+          - [ ] Only sync-created paths are staged
+          - [ ] Self-sync pull request merged separately from the payload pull request
+
+          This issue is opened by `.github/workflows/self-sync.yml`. The workflow does not run the sync and does not merge: sync needs agent judgement for collisions and merge completeness (sync-agents Steps 6 and 8), and SECURITY.md keeps sync write-only with no execution of fetched content.
+          EOF
+          export SHORT="$short" RECORDED_COMMIT="$recorded_commit"
+          python3 - "$body_file" <<'PY'
+          import os, pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          text = path.read_text(encoding="utf-8")
+          replacements = {
+              "__HEAD_SHA__": os.environ["HEAD_SHA"],
+              "__HEAD_TREE__": os.environ["HEAD_TREE"],
+              "__RECORDED_TREE__": os.environ["RECORDED_TREE"],
+              "__RECORDED_COMMIT__": os.environ["RECORDED_COMMIT"],
+              "__SHORT__": os.environ["SHORT"],
+          }
+          for token, value in replacements.items():
+              text = text.replace(token, value)
+          path.write_text(text, encoding="utf-8")
+          PY
+          gh issue create --title "$title" --body-file "$body_file"

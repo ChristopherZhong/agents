@@ -17,6 +17,13 @@ stable points. Each snapshot records the payload commit and tree to pin.
   repository-local `tools/generate-asset-catalog.py`. It maps each skill
   trigger to its prompts and agents. It proposes a non-enforced line budget
   and a later harness-local catalog check, with no validator change.
+- `.github/workflows/self-sync.yml` opens a self-sync follow-up issue after a
+  payload change lands on `main`. The workflow is specific to this repository
+  and merges nothing (see `docs/adr/0019-decoupled-self-sync.md`).
+- `scripts/install-optional-bundle.py` installs a named optional bundle into a
+  consumer `.agents/` tree and records it in `.agents/config.yaml`. It
+  supports `--dry-run` and refuses unknown bundles and a forge bundle without
+  exactly one provider bundle.
 
 ### Changed
 
