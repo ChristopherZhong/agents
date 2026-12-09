@@ -1,6 +1,6 @@
 ---
 name: detect-contradictions
-description: Detects logical, behavioral, and format contradictions in agents, skills, prompts, and related AI assets.
+description: Use when agents, skills, prompts, or related AI assets may contain logical, behavioral, or format contradictions.
 ---
 
 # Detect Contradictions

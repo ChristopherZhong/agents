@@ -1,6 +1,6 @@
 ---
 name: validate-ai-assets
-description: Validates the repository's agent, prompt, skill, and rule asset layout conventions.
+description: Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation.
 ---
 
 # Validate AI Assets

@@ -1,6 +1,6 @@
 ---
 name: assess-cognitive-load
-description: Assesses whether AI asset instructions are too complex or contain excessive nested conditions.
+description: Use when AI asset instructions may be too complex, contain excessive nested conditions, or are likely to be misapplied.
 ---
 
 # Assess Cognitive Load

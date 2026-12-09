@@ -1,6 +1,6 @@
 ---
 name: analyze-semantic-ambiguity
-description: Identifies ambiguous terms and instructions in AI assets and proposes concrete rewrites.
+description: Use when terms or instructions in an AI asset allow multiple reasonable interpretations and concrete rewrites are needed.
 ---
 
 # Analyze Semantic Ambiguity

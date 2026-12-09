@@ -75,6 +75,13 @@ The payload does not ship `.agents/context/`, `.agents/docs/`, or
 `.agents/sessions/`. The work-state convention creates them on demand. Session
 notes are not committed.
 
+## Core assets
+
+See the [core asset catalog](docs/asset-catalog.md) for a generated map of
+the core skills, agents, and prompts. Each skill row shows its trigger and
+its linked prompts and agents. Regenerate the catalog with
+`python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md`.
+
 ## Optional bundles
 
 `optional/` is a sibling of `agents/`. Each bundle is a directory that mirrors

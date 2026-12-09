@@ -1,6 +1,6 @@
 ---
 name: review-prompts
-description: Analyze reusable prompts in `.agents/prompts` for contradictions, inconsistencies, and gaps.
+description: Use when reusable prompts in `.agents/prompts` need analysis for contradictions, inconsistencies, and gaps.
 ---
 
 # Review Prompts
