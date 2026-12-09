@@ -235,7 +235,9 @@ the naming and duplication problems.
 ### Wave 5 — optional bundles
 
 1. Add `optional/` as a root sibling of `agents/`. It mirrors the payload
-   layout and is not synced. ADR 0015 records the decision.
+   layout. Sync does not create an opt-in; it updates bundles recorded in the
+   consumer config. ADR 0015 records the decision and ADR 0018 the tracking
+   model.
 1. Add the Jira bundle: `jira-specialist`, `verify-jira-auth`,
    `create-jira-issue`, `enrich-jira-issue`, `review-jira-issue`,
    `triage-jira-issue`, a conventions reference, and prompts. Remove the
@@ -306,7 +308,14 @@ The validator now expects a `references/` directory in both payload and
 installed mode. It also exempts the on-demand context, docs, and sessions
 directories from the reference-existence check. It treats each `optional/`
 bundle as an asset root and scans it for layout, naming, frontmatter, and
-references, but skips genericity and self-sync.
+references, but skips genericity and self-sync. Consumers record installed
+bundles and one shared `optional/` tree in `.agents/config.yaml`; later syncs
+update recorded bundles only. ADR 0018 records that tracking model.
+
+Payload and self-sync changes land in separate pull requests. A self-sync
+records only a payload commit already on `main`; a stale installed copy is a
+validator warning until the follow-up self-sync lands. ADR 0019 records that
+workflow.
 
 ## Resolved decisions
 
@@ -323,6 +332,12 @@ references, but skips genericity and self-sync.
   boundary; ADR 0017 records the bundle layout and the provider split.
 - Optional bundles are directories that mirror `.agents/`. The forge workflow is
   provider-neutral; a provider bundle supplies the commands and terminology.
+- Consumers record installed optional bundles and one shared `optional/` tree
+  in `.agents/config.yaml`. Sync updates recorded bundles only and does not
+  create an opt-in. ADR 0018 records the tracking model.
+- Payload and self-sync changes use separate pull requests. The self-sync
+  records only a payload commit already on `main`, and a stale installed copy
+  is a warning until the follow-up lands. ADR 0019 records the workflow.
 - The generic database design role ships under `optional/` as `schema-architect`
   with `plan-schema-change`. ADR 0016 records the boundary. Framework
   scaffolding (`nestjs-module`, `prisma-repository`) and runtime checks

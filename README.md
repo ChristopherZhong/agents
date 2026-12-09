@@ -61,9 +61,11 @@ The skill is the procedure. There is no binary to install.
 A consumer's own files in `.agents/` are never touched. Only paths that exist
 in the payload are managed.
 
-`optional/` is not part of this mapping. Sync never installs it. Each bundle
-lives under `optional/<bundle>/` and mirrors `.agents/` inside that directory.
-Copy the bundle's asset directories into `.agents/` by hand.
+`optional/` is not part of the payload mapping. Sync does not create an opt-in.
+Each bundle lives under `optional/<bundle>/` and mirrors `.agents/` inside that
+directory. Copy the bundle's asset directories into `.agents/` by hand, then
+record the bundle in `.agents/config.yaml`; later syncs update recorded
+bundles.
 
 The payload does not ship `.agents/context/`, `.agents/docs/`, or
 `.agents/sessions/`. The work-state convention creates them on demand. Session
@@ -118,6 +120,10 @@ To opt in:
 
    For Jira or the database bundle, copy that bundle's `agents/`, `prompts/`,
    `references/`, and `skills/` directories.
+1. Record the installed bundles in `.agents/config.yaml` under `optional:`.
+   List each bundle name in `bundles`, sorted, and set `tree` to the
+   `optional/` tree at the copied commit with
+   `git rev-parse <commit>:optional`. Later syncs update only recorded bundles.
 1. Record the project values in `.agents/context/` with the format in
    `.agents/references/context-format.reference.md`. The Jira bundle needs the
    site, cloud ID, project key, and field metadata. The forge bundle reads the
@@ -141,7 +147,13 @@ a core asset.
 
 - Pinned to a payload commit and tree, not a version. The consumer records both
   in `.agents/config.yaml`. The tree keeps the base usable when a rebase merge
-  rewrites the commit.
+  rewrites the commit. Recorded optional bundles share the same commit and one
+  `optional/` tree.
+- In this repository, payload changes and self-syncs are separate pull
+  requests. A self-sync records only a payload commit that is already on
+  `main`. The installed copy matches the payload tree recorded in
+  `.agents/config.yaml`, which lags the payload on disk between a payload
+  merge and its follow-up self-sync.
 - Three-way merged. Local edits survive; upstream changes apply around them.
 - Never destructive. Ambiguous cases are presented as decisions, not guesses.
 
@@ -150,7 +162,7 @@ a core asset.
 | Path | Role |
 |---|---|
 | `agents/` | The payload — the core product |
-| `optional/` | Opt-in platform and stack bundles, not synced |
+| `optional/` | Opt-in platform and stack bundles; sync updates recorded bundles only |
 | `.agents/` | This repository's own copy, produced by self-sync |
 | `docs/` | Governance, decisions, support matrix |
 

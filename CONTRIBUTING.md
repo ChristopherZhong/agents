@@ -59,9 +59,13 @@ For a core asset:
 
 1. Edit or add files under `agents/`.
 1. Run `python3 .agents/scripts/validate.py --strict`.
-1. Commit the payload: `feat: add <asset> to the payload`.
-1. Run the `sync-agents` skill to refresh `/.agents/` and `/AGENTS.md`.
-1. Commit the self-synced copy: `chore: self-sync .agents`.
+1. Commit only the payload change in a payload pull request. Do not update
+   `/.agents/` or `/AGENTS.md` in that pull request.
+1. Merge the payload pull request into `main`.
+1. From a new branch based on updated `main`, run the `sync-agents` skill to
+   refresh `/.agents/` and `/AGENTS.md`. The self-sync records a payload commit
+   that is already on `main`.
+1. Open and merge a separate self-sync pull request.
 
 For an optional bundle:
 
@@ -72,11 +76,14 @@ For an optional bundle:
    `optional/README.md`.
 1. Run `python3 .agents/scripts/validate.py --strict`. The validator checks each
    bundle for layout, naming, frontmatter, and references, but skips genericity.
-1. Do not self-sync it. Optional assets are copied by the consumer.
+1. Do not self-sync it in this repository. Optional assets are copied and
+   recorded by the consumer; later consumer syncs update recorded bundles.
 1. Commit the bundle: `feat: add <platform> optional bundle`.
 
-Steps 3 and 4 for a core asset are separate commits because sync reads the
-payload from a commit. See `docs/adr/0004-commit-pinned-sync.md`.
+Steps 3-6 for a core asset are deliberately separate. The payload lands first;
+the follow-up self-sync records only a payload commit already on `main`. See
+`docs/adr/0004-commit-pinned-sync.md` and
+`docs/adr/0019-decoupled-self-sync.md`.
 
 ## Deprecating an asset
 
@@ -96,9 +103,11 @@ Conventional Commits. See `.agents/rules/git-workflow.rule.md`.
 
 ## Review
 
-Do not merge a payload change without running the validator and the self-sync.
-Both are cheap and both catch the two failure modes that matter: repository
-specific text and a stale generated copy.
+Do not merge a payload change without running the validator. Run the separate
+self-sync from updated `main` after the payload lands. The installed copy
+matches the payload tree recorded in `.agents/config.yaml`; the follow-up
+self-sync advances that record. A missing or stale self-synced copy is an
+error.
 
 GitHub Actions also runs the strict validator on pushes to `main` and pull
 requests targeting `main`.

@@ -38,16 +38,32 @@ agents:
   commit: <full 40-character sha>
   tree: <full 40-character payload tree sha>
   exclude: [<payload-relative path>, ...]
+optional:
+  bundles: [<bundle>, ...]
+  tree: <full 40-character tree sha of optional/ at commit>
 ```
 
 `commit` names the last synced payload commit. `tree` names the payload tree at
 that commit. Keep both. The commit is readable; the tree survives a rebase
 merge.
 
+The `optional:` section is optional. It appears after a consumer records an
+optional bundle. `bundles` lists the recorded bundle names. `tree` is the
+`optional/` root tree at `commit`; it is a fallback when the commit is
+unreachable. Older configs without the section behave as before.
+
+Validate the optional record before continuing. `bundles` must be a list of
+unique, non-empty bundle names. A bundle name must not contain `/` or `\` and
+must not be `.` or `..`. Treat an empty list as no recorded bundle, but remove
+the empty `optional:` section unless it also carries a recorded `tree`. When
+`bundles` is non-empty, `optional.tree` must be a full 40-character lowercase
+hex string. Follow the same first-run and collision rules for optional files
+as for payload files.
+
 If the file is missing, or both `commit` and `tree` cannot be read, this is a
 **first run**. A first run has no base: treat **B** as false for every path, so
-every payload file is either new or a collision. Skip Step 5 entirely on a first
-run.
+every payload file is either new or a collision. Apply the same no-base rule
+to optional files. Skip Step 5 entirely for that file set on a first run.
 
 If a value is present but is not a full 40-character lowercase hex string, stop
 and ask. Do not guess.
@@ -85,26 +101,71 @@ is used, set `<base_tree>` to `git -C <tmpdir> rev-parse <commit>:agents`. When
 the tree is used, set `<base_tree>` to `<tree>`. All later steps compare payload
 trees, not commits.
 
-## Step 3 — Map the payload
+Resolve the optional base the same way, when `optional.tree` exists and is not
+null:
 
-```
+1. Prefer `commit` when it exists in the clone and
+   `git -C <tmpdir> rev-parse <commit>:optional` equals `optional.tree`, or
+   `optional.tree` is absent.
+1. Otherwise use `optional.tree` when `git -C <tmpdir> cat-file -t <tree>`
+   reports `tree`.
+
+Call the resolved base `<base_optional>` and the target `<new_optional>` (the
+target is `git -C <tmpdir> rev-parse HEAD:optional`, or empty when the clone
+has no `optional/` tree). When `optional.tree` is absent or null, resolution
+fails and `<base_optional>` is empty; treat every optional file as a first
+run. When the clone has no `optional/` tree at all, `<new_optional>` is empty
+and every recorded bundle was removed upstream.
+
+## Step 3 — Map the payload and recorded bundles
+
+The payload mapping is:
+
+```text
 agents/AGENTS.md  -> AGENTS.md
 agents/<path>     -> .agents/<path>
 ```
 
-`optional/` is not part of this mapping. Never install an optional bundle
-automatically. Each bundle lives under `optional/<bundle>/` and mirrors the
-`.agents/` asset directories inside it. A consumer copies a bundle by hand: the
-bundle's `agents/`, `skills/`, `prompts/`, and `references/` directories go into
-`.agents/`. The bundle README is not copied.
+A recorded optional bundle maps as follows:
+
+```text
+optional/<bundle>/<path>  -> .agents/<path>
+```
+
+`optional/` is not part of the payload mapping. Never install a bundle that is
+not recorded in `optional.bundles`. Each bundle lives under
+`optional/<bundle>/` and mirrors the `.agents/` asset directories inside it. A
+consumer installs a bundle by hand: the bundle's `agents/`, `skills/`,
+`prompts/`, and `references/` directories go into `.agents/`. The bundle README
+is not copied. A manual install also records the bundle: add the bundle name to
+`optional.bundles` and set `optional.tree` to `git rev-parse <commit>:optional`
+at the copied commit.
 
 ## Step 4 — Classify
 
 Skip every path in `exclude`. Entries are payload-relative, for example
-`rules/foo.rule.md`. Never create, modify, or report an excluded path, even if
-it changes or disappears upstream.
+`rules/foo.rule.md`. For an optional bundle file, the entry is bundle-relative,
+for example `skills/verify-forge-auth/SKILL.md` in the `forge` bundle. Never
+create, modify, or report an excluded path, even if it changes or disappears
+upstream.
 
-For each remaining target path, establish:
+Classify the payload first. Then repeat the same classification once for each
+recorded bundle in `optional.bundles`, in sorted order. For a bundle, the base
+tree is `<base_optional>` and the target tree is `<new_optional>`. Enumerate
+paths with the bundle as a pathspec, for example
+`git -C <tmpdir> ls-tree -r --name-only <base_optional> -- <bundle>`
+and the same command with `<new_optional>`. Map each enumerated path
+`optional/<bundle>/<path>` to `.agents/<path>`. Skip the bundle `README.md`;
+it is documentation, not an installed file. When a bundle name is not valid
+bundle path text, stop and ask; do not guess.
+
+For a bundle, establish **B**, **H**, and **L** from that bundle's trees and
+its mapped local file. The candidate set for the bundle is the union of paths
+in the bundle base tree, paths in the bundle target tree, and the mapped
+local path when that file is already present. Apply the table below to each
+set.
+
+For each remaining payload target path, establish:
 
 - **B** — present in `<base_tree>`
 - **H** — present in `<new_tree>`
@@ -151,6 +212,12 @@ merge with base = `<base_tree>:<old>` and theirs = `<new_tree>:<new>`. Report it
 as **one** decision. Remove the old parent directory with `rmdir` only when it
 is empty. Never remove it recursively.
 
+Repeat rename detection once for each recorded bundle, with the bundle as a
+pathspec, for example
+`git -C <tmpdir> diff --name-status --find-renames <base_optional> <new_optional> -- <bundle>`.
+Do not detect a rename from one bundle to another. Report such a result as a
+delete in the old bundle and an add in the new bundle.
+
 If the new target already exists locally, treat it as a collision.
 
 If git does not detect the rename, the result is a delete plus an add. Say so
@@ -159,7 +226,17 @@ plainly; do not claim the history was preserved.
 ## Step 6 — Resolve ambiguous cases
 
 An ambiguous case is a collision, a delete, a local deletion, or a merge
-conflict. For each, present:
+conflict. Apply the same presentation to optional bundle files. For an optional
+file, name the bundle and the bundle-relative path first, then the installed
+`.agents/` path.
+
+When `forge` is recorded, verify that exactly one provider bundle is also
+recorded. Read the provider list from the optional index in the clone: the
+bundles whose manifest row says `Install with` is `forge`. When the recorded
+set has no provider or more than one provider, stop and ask before writing any
+optional file. Do not guess which provider applies.
+
+For each, present:
 
 1. What is identical between the local file and the payload.
 1. What differs, with each difference marked as either
@@ -173,6 +250,10 @@ Then offer one decision per path, chosen from these actions:
 - **merge** — payload version plus the retained local differences.
 - **exclude** — keep the local file and add the path to `exclude`.
 
+For a recorded bundle file, an `exclude` entry is the bundle-relative path.
+The exclusion applies only to that bundle. It does not exclude an identically
+named payload path.
+
 If you cannot classify a difference with confidence, ask. Do not guess and do
 not default to either side.
 
@@ -181,12 +262,18 @@ not default to either side.
 Merge into a scratch copy. `git merge-file` rewrites its first argument, so
 merging in place would leave conflict markers in the consumer's file.
 
+For a payload file:
+
 ```
 git -C <tmpdir> show <base_tree>:<path> > <base>
 git -C <tmpdir> show <new_tree>:<path> > <theirs>
 cp <local> <scratch>
 git merge-file --diff3 <scratch> <base> <theirs>
 ```
+
+For a recorded bundle file, use `<base_optional>` and `<new_optional>` in
+place of `<base_tree>` and `<new_tree>`, and use the upstream path
+`<bundle>/<path>`.
 
 Exit status 0 means clean: move `<scratch>` over `<local>`.
 
@@ -251,6 +338,32 @@ but not the tree. Comparing trees avoids an endless series of config-only
 commits and keeps the base usable after a rebase.
 
 On a first run there is no recorded base. Record both values.
+
+A self-sync in this repository is a separate change. Run it only from a branch
+based on updated `main`, after the payload commit is already on `main`. Record
+that `main` commit. Do not record a payload commit that exists only on the
+current feature branch. This workflow is repository-specific and does not
+change the generic consumer sync target resolution above.
+
+When `optional.bundles` is present and non-empty, advance optional state in
+the same run:
+
+1. Compare the resolved optional base with the target:
+   `git -C <tmpdir> diff --quiet <base_optional> <new_optional>`.
+1. When either tree is empty, or the trees differ, record
+   `git -C <tmpdir> rev-parse HEAD:optional` as `optional.tree` only when
+   `<new_optional>` is non-empty. When `<new_optional>` is empty, keep the
+   recorded tree and present the upstream removal of every recorded bundle as
+   an ambiguous case.
+1. When both are present and identical, keep the recorded `optional.tree`.
+1. Keep `optional.bundles` sorted. Remove a bundle from the list only when the
+   user approved its removal, or when the whole bundle was removed upstream and
+   the deletion was approved. A recorded bundle that disappears upstream is an
+   ambiguous case; do not remove it silently.
+
+Optional state advances with the core commit. Do not create a separate
+optional-only commit. This shared snapshot keeps `forge` and its provider
+bundle from different upstream commits.
 
 ## Step 11 — Validate
 
