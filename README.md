@@ -168,7 +168,12 @@ a core asset.
 
 ## Status
 
-No CLI. No versioned releases. The procedure is prose plus git.
+No CLI. No versioned releases and no semantic versions. Consumers pin a
+payload commit and tree in `.agents/config.yaml`; commit pinning does
+not change. Dated snapshots in `CHANGELOG.md` are the consumable stable
+points. Pin the commit and tree that a snapshot records. Diff the
+snapshot sections, or the payload commits between snapshots, to review
+changes. The procedure is prose plus git.
 
 ## License
 

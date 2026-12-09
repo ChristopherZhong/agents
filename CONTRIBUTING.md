@@ -91,11 +91,67 @@ Removing a file from `agents/` prompts every consumer to delete or exclude it.
 Warn first:
 
 1. Add a `Deprecated` entry to `CHANGELOG.md` naming the asset and the reason.
-1. Keep the asset for at least one subsequent merge to `main`.
+1. Keep the asset for at least one subsequent merge to `main`, and
+   preferably through the next dated snapshot after the deprecation.
 1. Remove it and add a `Removed` entry.
 
 Never remove an asset and add its replacement in the same merge unless the
 replacement has an identical purpose and the changelog says so.
+
+## Dated snapshots
+
+This project does not use semantic versions, version numbers, or a
+release process. Consumers pin a payload commit and tree; see
+`docs/adr/0004-commit-pinned-sync.md`. A dated snapshot is a stable
+point in `CHANGELOG.md`. A consumer can pin the commit and tree that a
+snapshot records.
+
+Cut a snapshot when `main` is a stable point for consumers. Cut a
+snapshot when `Unreleased` holds enough notable payload changes that a
+consumer cannot review the changes against a stable point. Do not cut a
+snapshot for each merge.
+
+A snapshot contains the notable payload changes since the previous
+snapshot. Write each change under `Added`, `Changed`, `Deprecated`,
+`Removed`, or `Fixed` in `Unreleased` before you cut the snapshot. The
+snapshot records the payload commit and tree for the `agents/` payload
+at that point. Record optional bundle changes in the snapshot when a
+bundle change affects a consumer that installed the bundle.
+
+To cut a snapshot:
+
+1. Run `python3 .agents/scripts/validate.py --strict` on `main`.
+1. Move each entry from `Unreleased` to a new `## Snapshot YYYY-MM-DD`
+   section. Use the date on which you cut the snapshot. Keep the
+   `Added`, `Changed`, `Deprecated`, `Removed`, and `Fixed` grouping.
+1. Leave an empty `Unreleased` section on top. Keep the five headings
+   under `Unreleased`.
+1. Record the payload commit and payload tree in the snapshot section.
+   Use the full commit SHA. Use the `agents/` tree for that commit, for
+   example `git rev-parse <commit>:agents`. When `.agents/config.yaml`
+   names that commit, you can use `agents.commit` and `agents.tree`
+   from that file.
+1. Optionally tag the snapshot as `snapshot-YYYY-MM-DD`. A maintainer
+   creates the tag at release time, after the snapshot merge. Do not
+   create the tag in the pull request that cuts the snapshot. The tag
+   is a bookmark only. The tag is not a semantic version. The recorded
+   commit and tree remain the pin.
+1. Open a pull request with only the `CHANGELOG.md` change for the
+   snapshot cut. Merge the pull request into `main`.
+
+Consumers diff snapshots in two ways:
+
+1. Read the snapshot sections in `CHANGELOG.md`. The later snapshot
+   lists the notable changes since the earlier snapshot.
+1. Run `git diff <old-commit> <new-commit> -- agents/` to review the
+   payload files. Run `git log --oneline <old-commit>..<new-commit>`
+   to review the commits between the snapshots. Substitute the payload
+   commit that each snapshot records for `<old-commit>` and
+   `<new-commit>`.
+
+Consumers pin a snapshot by recording its payload commit and tree in
+`.agents/config.yaml`, as ADR 0004 defines. Commit pinning does not
+change.
 
 ## Commit messages
 

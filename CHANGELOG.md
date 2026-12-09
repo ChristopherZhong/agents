@@ -3,9 +3,27 @@
 Notable changes to the payload. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 This project does not use semantic versions. Consumers pin a commit; see
-`docs/adr/0004-commit-pinned-sync.md`.
+`docs/adr/0004-commit-pinned-sync.md`. Dated snapshots are the consumable
+stable points. Each snapshot records the payload commit and tree to pin.
 
 ## Unreleased
+
+### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+## Snapshot 2026-12-09
+
+Snapshot cut at base commit `4cb2031` on `main`. Payload commit
+`fe345daf0e7d79f94efbde2806e67996a8973740` and payload tree
+`5025a6937dad3217e160fe0419d6d97fd89155ae`, as recorded in
+`.agents/config.yaml`.
 
 ### Added
 
