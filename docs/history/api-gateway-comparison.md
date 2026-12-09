@@ -1,3 +1,17 @@
+> **Historical analysis:** This document analyzes one named consumer
+> repository at a point in time. The analysis date is 2026-11-25. The
+> document was updated on 2026-12-06. It was moved to `docs/history/` on
+> 2026-12-09. The waves of work that the document proposes have since been
+> implemented. The durable implementation outcomes are recorded in
+> [ADR 0013](../adr/0013-reference-standards.md),
+> [ADR 0014](../adr/0014-work-state-layers.md),
+> [ADR 0015](../adr/0015-optional-bundles.md),
+> [ADR 0016](../adr/0016-database-bundle.md),
+> [ADR 0017](../adr/0017-optional-bundle-layout.md),
+> [ADR 0018](../adr/0018-optional-bundle-tracking.md), and
+> [ADR 0019](../adr/0019-decoupled-self-sync.md).
+> Do not treat this document as current guidance.
+
 # api-gateway `.agents` comparison
 
 **Date:** 2026-11-25
