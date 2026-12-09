@@ -90,6 +90,30 @@ the follow-up self-sync records only a payload commit already on `main`. See
 `docs/adr/0004-commit-pinned-sync.md` and
 `docs/adr/0019-decoupled-self-sync.md`.
 
+### Self-sync follow-up automation
+
+`.github/workflows/self-sync.yml` is specific to this repository. It ships
+nowhere: the payload under `agents/` has no `.github/` directory.
+
+The workflow triggers on a push to `main` that touches `agents/`, and on
+manual dispatch from `main`. It compares the payload tree recorded in
+`.agents/config.yaml` with the payload tree at `HEAD`. When the recorded
+tree lags, it opens one follow-up issue. The issue names the payload
+commit already on `main`, the recorded tree, and the exact manual steps
+and checklist for Steps 3-6 in this file.
+
+The workflow does not run `sync-agents`, open the self-sync pull request,
+or merge anything. `sync-agents` Step 6 needs a human to classify each
+difference, and Step 8 checks merge completeness by hand. `SECURITY.md`
+keeps sync write-only: no job executes fetched content. ADR 0019 keeps a
+human review between the payload merge and the self-sync merge. The
+workflow therefore holds only `contents: read` and `issues: write`: no
+contents write permission and no pull-requests permission.
+
+A maintainer follows the issue checklist: create the follow-up branch from
+updated `main`, run `sync-agents`, run the validator, stage only the sync
+paths, and open the separate self-sync pull request.
+
 ## Deprecating an asset
 
 Removing a file from `agents/` prompts every consumer to delete or exclude it.
