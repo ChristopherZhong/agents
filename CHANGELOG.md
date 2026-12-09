@@ -21,6 +21,11 @@ stable points. Each snapshot records the payload commit and tree to pin.
   `forge` bundle to record with exactly one provider bundle. It reports
   missing `.agents/` references and missing agent `scope`, `inputs`, and
   `outputs` frontmatter as errors.
+- `docs/api-gateway-comparison.md` moved to
+  `docs/history/api-gateway-comparison.md` with a historical header. The
+  document is a dated analysis of one named consumer repository. Its durable
+  implementation outcomes are recorded in ADR 0013 through ADR 0019. The
+  archive is indexed in `docs/history/README.md`.
 
 ### Deprecated
 
