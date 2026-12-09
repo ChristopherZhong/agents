@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/github/license/ChristopherZhong/agents)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/ChristopherZhong/agents)](https://github.com/ChristopherZhong/agents/commits/main)
-[![Requires](https://img.shields.io/badge/requires-git%20%2B%20python%203-informational)](#requirements)
+[![Requires](https://img.shields.io/badge/requires-git%20%2B%20python%203.10%2B-informational)](#requirements)
 [![Sync](https://img.shields.io/badge/sync-three--way%20merge-blue)](#how-sync-behaves)
 
 A harness of agent conventions that any repository can sync.
@@ -44,7 +44,11 @@ The skill is the procedure. There is no binary to install.
 ## Requirements
 
 - `git` — clone, diff, and three-way merge.
-- Python 3 — the validator. Standard library only, no packages.
+- Python 3.10 or newer — the validator. Standard library only, no packages.
+
+See `docs/support-matrix.md` for evidence status. CI is configured for Linux
+and macOS with Python 3.10 to 3.13. Windows scope is Git Bash or WSL. See that
+file for details.
 
 ## What gets installed
 

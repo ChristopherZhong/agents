@@ -12,9 +12,20 @@ permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate AI assets
-    runs-on: ubuntu-latest
+  validate-matrix:
+    name: Validate matrix (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+        python-version:
+          - "3.10"
+          - "3.11"
+          - "3.12"
+          - "3.13"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,13 +34,66 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: ${{ matrix.python-version }}
       - name: Validate assets
         run: python3 .agents/scripts/validate.py --strict
       - name: Run validator tests
         run: python3 -m unittest discover --start-directory tests --verbose
+
+  # Gate job: the stable required check. Branch rules require the
+  # exact context "Validate AI assets"; a matrix job can never
+  # provide it because GitHub appends the matrix values to matrix
+  # job names. This job has no matrix, so its name never changes
+  # when the matrix above changes. It always runs (if: always())
+  # and fails unless every matrix leg succeeded.
+  validate:
+    name: Validate AI assets
+    if: always()
+    needs: [validate-matrix]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Recorded commit is on main
         run: |
-          recorded=$(sed -n 's/.*commit: //p' .agents/config.yaml | tr -d '\r')
-          test -n "$recorded"
-          git merge-base --is-ancestor "$recorded" origin/main
+          python3 <<'PY'
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          text = pathlib.Path(".agents/config.yaml").read_text(encoding="utf-8")
+          commit = None
+          in_agents = False
+          for raw in text.splitlines():
+              stripped = raw.strip()
+              if not stripped or stripped.startswith("#"):
+                  continue
+              indent = len(raw) - len(raw.lstrip())
+              if indent == 0:
+                  in_agents = stripped == "agents:"
+                  continue
+              if in_agents:
+                  key, separator, value = stripped.partition(":")
+                  if separator and key.strip() == "commit":
+                      commit = value.strip().strip("\"'")
+                      break
+          if commit is None or re.fullmatch(r"[0-9a-f]{40}", commit) is None:
+              sys.exit(f"agents.commit not found or invalid in .agents/config.yaml: {commit!r}")
+          print(f"recorded commit: {commit}")
+          subprocess.run(
+              ["git", "merge-base", "--is-ancestor", commit, "origin/main"],
+              check=True,
+          )
+          PY
+      - name: Check matrix result
+        env:
+          MATRIX_RESULT: ${{ needs.validate-matrix.result }}
+        run: |
+          if [ "$MATRIX_RESULT" != "success" ]; then
+            echo "validate-matrix result: $MATRIX_RESULT"
+            exit 1
+          fi
+          echo "validate-matrix succeeded"
