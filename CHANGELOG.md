@@ -24,6 +24,10 @@ stable points. Each snapshot records the payload commit and tree to pin.
   consumer `.agents/` tree and records it in `.agents/config.yaml`. It
   supports `--dry-run` and refuses unknown bundles and a forge bundle without
   exactly one provider bundle.
+- Reproducible `sync-agents` fixture tests under `tests/`, with a
+  repository-only classification prototype in `tests/sync_classify.py`.
+  The tests reproduce the cases in `docs/sync-cases.md` against scratch
+  repositories. They do not ship in the payload.
 
 ### Changed
 

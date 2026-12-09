@@ -1,11 +1,12 @@
 # Sync Case Evidence
 
 Every branch of the classification table was executed against fixtures, not
-just reasoned about. This page records what ran and what it produced.
+just reasoned about. This page records what ran and what it produced. The
+committed harness under `tests/` now reproduces each case.
 
 The sync procedure is prose, so it cannot be unit-tested directly. What can be
-tested is whether the commands it prescribes do what it claims. Each case below
-runs those commands and asserts the result.
+tested is whether the commands it prescribes do what it claims. The tests run
+those commands against scratch repositories and assert the result.
 
 ## Fixture
 
@@ -38,7 +39,8 @@ deleted file upstream still has, and an excluded path upstream modifies.
 | — | Excluded path | silent | untouched and never reported |
 | — | Recorded commit missing, tree present | use tree | base resolved from tree; payload unchanged |
 
-14 of 14 assertions passed.
+The original run recorded 14 of 14 assertions passed. The committed harness
+reproduces these cases; see `## Reproducing` below.
 
 ## What the fixtures caught
 
@@ -116,7 +118,37 @@ These are listed so the gap is visible rather than implied to be tested.
 
 ## Reproducing
 
-The harness lives outside the repository and is not shipped. To rebuild it,
-create an upstream repository with a `agents/` payload, commit a base, advance
-it with an add, a delete, a modify, and a `git mv`, then run the commands from
-`.agents/skills/sync-agents/SKILL.md` against a consumer synced from the base.
+The harness is committed under `tests/`. It is repository-only test code
+and does not ship in the `agents/` payload. Run it from the repository
+root:
+
+```bash
+python3 tests/test_sync_cases.py
+```
+
+Or run it through `unittest` discovery:
+
+```bash
+python3 -m unittest discover --start-directory tests --pattern "test_*.py"
+```
+
+Each test creates a scratch upstream repository and a scratch consumer
+repository in a temporary directory. It commits a base payload, advances
+upstream with an add, a delete, a modify, and a rename, diverges the
+consumer locally, and then runs the commands from
+`.agents/skills/sync-agents/SKILL.md` against that pair. The tests use
+only the Python standard library and `git`.
+
+`tests/sync_classify.py` holds a deterministic prototype of the
+deterministic parts of the procedure. It resolves the base tree, emits
+one B/H/L action per path, detects renames, and merges into a scratch
+copy as Step 7 prescribes. Every ambiguous outcome keeps an `ask-`
+action for a human decision. The prototype is not a CLI and installs
+nothing.
+
+Placement is deliberate. ADR 0012 ships one validator,
+`agents/scripts/validate.py`; a second shipped script would expand the
+consumer surface. `docs/non-goals.md` defers a CLI. A root-level
+`tests/` directory reaches no consumer, because `sync-agents` maps only
+`agents/` and recorded optional bundles. The script
+`tests/test_sync_cases.py` is executable.
