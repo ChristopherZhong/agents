@@ -29,11 +29,11 @@ content or semantics.
 
 1. Review the repository asset directories and confirm the expected naming
    conventions.
-1. Run the validator script at `.agents/scripts/validate.py --strict`. Both
-   missing and stale self-synced copies are errors. The installed copy must
-   match the payload tree recorded in `.agents/config.yaml`; on a payload
-   pull request that tree lags the payload on disk until the follow-up
-   self-sync lands.
+1. Run the validator script at `.agents/scripts/validate.py --strict`. In
+   payload mode — when this repository also carries the upstream payload —
+   missing or stale installed copies are errors: the installed copy must
+   match the payload tree recorded in `.agents/config.yaml`, which may lag
+   the payload on disk until the next sync.
 1. If `optional/` exists, confirm each bundle has a `README.md` and at least
    one asset directory. The validator scans each bundle for naming,
    frontmatter, and references. Optional bundles are exempt from genericity.
