@@ -27,12 +27,18 @@ content or semantics.
 
 ## Workflow
 
-1. Review the repository asset directories and confirm the expected naming conventions.
-1. Run the validator script at `.agents/scripts/validate.py --strict`.
+1. Review the repository asset directories and confirm the expected naming
+   conventions.
+1. Run the validator script at `.agents/scripts/validate.py --strict`. Both
+   missing and stale self-synced copies are errors. The installed copy must
+   match the payload tree recorded in `.agents/config.yaml`; on a payload
+   pull request that tree lags the payload on disk until the follow-up
+   self-sync lands.
 1. If `optional/` exists, confirm each bundle has a `README.md` and at least
    one asset directory. The validator scans each bundle for naming,
    frontmatter, and references. Optional bundles are exempt from genericity.
-1. If validation fails, fix the reported issues before reporting completion.
+1. If validation reports an error, fix the reported issue before reporting
+   completion.
 1. Re-run the validator and confirm it passes.
 
 ## Output expectations

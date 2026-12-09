@@ -39,6 +39,9 @@ on the reader>`
 Repeat one group for each outcome and each common path prefix. Put one
 filename on each line as a sub-bullet under the prefix line.
 
+For a recorded optional bundle, prefix the group with that bundle. State one
+common `.agents/` prefix for each bundle and outcome.
+
 **Added (`<count>`)**
 
 - `<common path prefix>` (`<count>`)
@@ -116,6 +119,12 @@ line under its category.
 - New payload tree: `<full new payload tree identifier>`
 - `<a statement that both identifiers are unchanged when the payload
   tree did not change>`
+- Previous optional tree: `<full previous optional tree identifier, or "none recorded">`
+- New optional tree: `<full new optional tree identifier, or "unchanged">`
+- Recorded optional bundles: `<sorted bundle names, or "none recorded">`
+- `<for each recorded bundle, one line: bundle name and outcome>`
+- `<a statement that optional state is unchanged when neither the resolved
+  base nor the new optional tree changed>`
 - `<for each merged file, a statement that the Step 8 completeness
   check was performed>`
 - Validator output (Step 11), verbatim:
