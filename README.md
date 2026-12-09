@@ -75,6 +75,13 @@ The payload does not ship `.agents/context/`, `.agents/docs/`, or
 `.agents/sessions/`. The work-state convention creates them on demand. Session
 notes are not committed.
 
+## Core assets
+
+See the [core asset catalog](docs/asset-catalog.md) for a generated map of
+the core skills, agents, and prompts. Each skill row shows its trigger and
+its linked prompts and agents. Regenerate the catalog with
+`python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md`.
+
 ## Optional bundles
 
 `optional/` is a sibling of `agents/`. Each bundle is a directory that mirrors
@@ -133,6 +140,26 @@ To opt in:
    site, cloud ID, project key, and field metadata. The forge bundle reads the
    provider reference from `.agents/context/forge.md`.
 1. Run `.agents/scripts/validate.py` and confirm the installed tree is valid.
+
+A repo-local helper performs the copy and recording steps for you. Run it
+from a clone of this repository, with your own repository as `--target`.
+It copies only the bundle asset directories, never a bundle `README.md`.
+It records the sorted bundle names and the `optional/` tree from
+`git rev-parse <commit>:optional`. It refuses an unknown bundle, a forge
+bundle without exactly one provider bundle, and a destination file that
+already exists with different content. Run it with `--dry-run` first to
+see the plan without writes:
+
+```bash
+$ python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github --dry-run
+$ python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github
+```
+
+Repeat `--bundle` for each bundle. Pass `--upstream` and `--commit` to
+install from a specific clone and commit; `--commit` defaults to `HEAD`
+in the clone that holds `scripts/install-optional-bundle.py`. The helper
+is not installed into your `.agents/` tree. Later updates to a recorded
+bundle still go through the `sync-agents` skill.
 
 Core assets never reference an optional bundle. An optional asset may reference
 a core asset.
