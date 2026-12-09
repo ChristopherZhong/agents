@@ -10,6 +10,10 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Added
 
+- Validator tests under `tests/` that exercise the validator on temporary
+  fixture trees and temporary git repositories. CI runs them on pushes to
+  `main` and pull requests targeting `main`.
+
 ### Changed
 
 - The validator reports malformed config and frontmatter lines as errors. It
