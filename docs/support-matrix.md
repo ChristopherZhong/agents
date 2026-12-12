@@ -22,11 +22,11 @@ No other harness is verified as of 2026-12-09. Add a row only after checking. An
 
 Sync is agent-driven, so OS support depends on the agent and on git rather than on this repository.
 
-| OS                      | CI                                                         | Locally verified | Date       | Notes                                                                                                                                                                                                                                                                  |
-| ----------------------- | ---------------------------------------------------------- | ---------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux (`ubuntu-latest`) | Configured, pending first green run of the expanded matrix | Yes              | 2026-12-09 | Local run on 2026-12-09 with Python 3.14.4: `python3 .agents/scripts/validate.py --strict` passed with 0 errors and 0 warnings. The previous CI job covered Linux with Python 3.10 only.                                                                               |
-| macOS (`macos-latest`)  | Configured, pending first green CI run                     | No               | 2026-12-09 | No local macOS run as of 2026-12-09. Mark macOS verified only after a green CI run.                                                                                                                                                                                    |
-| Windows                 | No                                                         | No               | —          | Not in CI. Use Git Bash or WSL, and set `core.autocrlf` to `false` so git keeps LF bytes. The validator compares installed files byte for byte in payload mode, so CRLF conversion can cause a false stale result. Native Windows (PowerShell or cmd) is not verified. |
+| OS                      | CI  | Locally verified | Date       | Notes                                                                                                                                                                                                                                                                  |
+| ----------------------- | --- | ---------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux (`ubuntu-latest`) | Yes | Yes              | 2026-12-12 | CI verified on the expanded matrix (Python 3.11–3.15, PR #36). Local run on 2026-12-09 with Python 3.14.4: `python3 .agents/scripts/validate.py --strict` passed with 0 errors and 0 warnings.                                                                         |
+| macOS (`macos-latest`)  | Yes | No               | 2026-12-12 | CI verified on the expanded matrix (PR #36). No local macOS run as of 2026-12-09.                                                                                                                                                                                      |
+| Windows                 | No  | No               | —          | Not in CI. Use Git Bash or WSL, and set `core.autocrlf` to `false` so git keeps LF bytes. The validator compares installed files byte for byte in payload mode, so CRLF conversion can cause a false stale result. Native Windows (PowerShell or cmd) is not verified. |
 
 ## Python
 
@@ -36,10 +36,10 @@ Python 3.10 was dropped from CI on 2026-12-12. It reached end-of-life on
 2026-10-01 (PEP 619) and receives no security fixes, so testing it buys
 compatibility with an unsupported interpreter only.
 
-| Python | CI                                     | Locally verified | Date       | Notes                                                                              |
-| ------ | -------------------------------------- | ---------------- | ---------- | ---------------------------------------------------------------------------------- |
-| 3.11   | Configured, pending first green CI run | No               | 2026-12-09 | Minimum supported version. Configured on Linux and macOS.                          |
-| 3.12   | Configured, pending first green CI run | No               | 2026-12-09 | Configured on Linux and macOS.                                                     |
-| 3.13   | Configured, pending first green CI run | No               | 2026-12-09 | Configured on Linux and macOS.                                                     |
-| 3.14   | Configured, pending first green CI run | Yes, on Linux    | 2026-12-12 | Locally verified on 2026-12-09 with Python 3.14.4; configured in CI on 2026-12-12. |
-| 3.15   | Configured, pending first green CI run | No               | 2026-12-12 | Configured on Linux and macOS.                                                     |
+| Python | CI  | Locally verified | Date       | Notes                                                                                          |
+| ------ | --- | ---------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 3.11   | Yes | No               | 2026-12-12 | Minimum supported version. Verified in CI (PR #36) on Linux and macOS.                         |
+| 3.12   | Yes | No               | 2026-12-12 | Verified in CI (PR #36) on Linux and macOS.                                                    |
+| 3.13   | Yes | No               | 2026-12-12 | Verified in CI (PR #36) on Linux and macOS.                                                    |
+| 3.14   | Yes | Yes, on Linux    | 2026-12-12 | Locally verified on 2026-12-09 with Python 3.14.4; verified in CI (PR #36) on Linux and macOS. |
+| 3.15   | Yes | No               | 2026-12-12 | Verified in CI (PR #36) on Linux and macOS.                                                    |
