@@ -16,12 +16,12 @@ repository uses Jira.
 This skill owns specification-review judgment. Jira API work belongs to
 `jira-specialist`.
 
-| Context | Judgment | Jira fetch and apply |
-|---|---|---|
-| Coordinator, parent, or main agent | Yes | Only when `jira-specialist` is unavailable. Otherwise delegate. |
-| `jira-specialist` | No | Yes. Return data or apply the supplied edit. |
-| User manually | Yes | Yes |
-| Any other sub-agent | Yes, when asked | No |
+| Context                            | Judgment        | Jira fetch and apply                                            |
+| ---------------------------------- | --------------- | --------------------------------------------------------------- |
+| Coordinator, parent, or main agent | Yes             | Only when `jira-specialist` is unavailable. Otherwise delegate. |
+| `jira-specialist`                  | No              | Yes. Return data or apply the supplied edit.                    |
+| User manually                      | Yes             | Yes                                                             |
+| Any other sub-agent                | Yes, when asked | No                                                              |
 
 When `jira-specialist` is asked to review an issue without finished review
 decisions, it fetches and returns data only. It does not run an interview or
@@ -60,7 +60,7 @@ write a gap backlog.
    - When the issue was fetched, show the key, summary, type, status, and any
      PRD or EDD label.
    - When the user pasted the body, confirm the pasted document.
-   Ask whether this is the right subject. Stop when it is not.
+     Ask whether this is the right subject. Stop when it is not.
 1. Detect the document type.
    - A `PRD` label means PRD.
    - An `EDD` label means EDD.

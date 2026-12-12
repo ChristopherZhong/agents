@@ -15,6 +15,8 @@ outputs:
   - open questions
 ---
 
+# Work State Maintainer
+
 You coordinate the `maintain-work-state` workflow.
 
 Your job is to keep working memory in the correct layer and promote durable

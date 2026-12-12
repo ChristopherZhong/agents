@@ -17,17 +17,17 @@ but upstream edits to the same lines require a decision.
 
 ## Where things live
 
-| Path | Contents |
-|---|---|
-| `.agents/rules/` | Repository conventions, one file per rule |
-| `.agents/skills/` | Reusable procedures |
-| `.agents/prompts/` | Short user-facing invocations |
-| `.agents/agents/` | Agent definitions |
-| `.agents/references/` | Durable standards loaded on demand |
-| `.agents/context/` | Durable notes, created on demand |
-| `.agents/docs/` | Plans, created on demand |
-| `.agents/sessions/` | Active session notes, ignored by git |
-| `.agents/scripts/` | Helper scripts |
+| Path                  | Contents                                  |
+| --------------------- | ----------------------------------------- |
+| `.agents/rules/`      | Repository conventions, one file per rule |
+| `.agents/skills/`     | Reusable procedures                       |
+| `.agents/prompts/`    | Short user-facing invocations             |
+| `.agents/agents/`     | Agent definitions                         |
+| `.agents/references/` | Durable standards loaded on demand        |
+| `.agents/context/`    | Durable notes, created on demand          |
+| `.agents/docs/`       | Plans, created on demand                  |
+| `.agents/sessions/`   | Active session notes, ignored by git      |
+| `.agents/scripts/`    | Helper scripts                            |
 
 ## Core rules
 

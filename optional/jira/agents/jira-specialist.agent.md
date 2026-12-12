@@ -17,6 +17,8 @@ outputs:
   - blockers on authentication or field metadata
 ---
 
+# Jira Specialist
+
 You coordinate Jira I/O for an optional Jira bundle. Install this bundle only
 when the repository uses Jira.
 
@@ -71,13 +73,13 @@ a formatted body after the write and reject escaped plaintext.
 
 ## Boundaries
 
-| In scope | Out of scope |
-|---|---|
-| Jira CRUD, comments, labels, JQL | Application implementation |
-| Fetch an issue payload for a parent reviewer | Specification-review judgment |
-| Apply parent-written edits and comments | GitLab merge requests |
-| Draft a PRD or EDD body in Jira | Running an implementation runner |
-| Triage and readiness labels | Destructive database or git operations |
+| In scope                                     | Out of scope                           |
+| -------------------------------------------- | -------------------------------------- |
+| Jira CRUD, comments, labels, JQL             | Application implementation             |
+| Fetch an issue payload for a parent reviewer | Specification-review judgment          |
+| Apply parent-written edits and comments      | GitLab merge requests                  |
+| Draft a PRD or EDD body in Jira              | Running an implementation runner       |
+| Triage and readiness labels                  | Destructive database or git operations |
 
 ## Output
 

@@ -32,7 +32,7 @@ without discarding any deliberate local decision.
 
 Read `.agents/config.yaml`:
 
-```
+```yaml
 agents:
   upstream: <url>
   commit: <full 40-character sha>
@@ -73,13 +73,13 @@ and ask. Do not guess.
 Clone into a temporary directory outside this repository. Do not pass
 `--depth`; the recorded tree must be reachable.
 
-```
+```shell
 git clone --quiet <upstream> <tmpdir>
 ```
 
 Resolve the target:
 
-```
+```shell
 git -C <tmpdir> rev-parse HEAD
 git -C <tmpdir> rev-parse HEAD:agents
 ```
@@ -181,25 +181,25 @@ touched.
 Compare the local file with `git -C <tmpdir> show <base_tree>:<path>` and with
 `git -C <tmpdir> show <new_tree>:<path>`.
 
-| B | H | L | Local vs base | Payload | Action |
-|---|---|---|---|---|---|
-| – | – | ✓ | — | — | ignore — repository-owned |
-| – | ✓ | – | — | — | create |
-| – | ✓ | ✓ | equals payload | — | no write |
-| – | ✓ | ✓ | differs | — | **ask — collision** |
-| ✓ | – | – | — | — | nothing to do |
-| ✓ | – | ✓ | — | removed | **ask — delete or exclude** |
-| ✓ | ✓ | – | — | present | **ask — restore or exclude** |
-| ✓ | ✓ | ✓ | equals base | unchanged | nothing to do |
-| ✓ | ✓ | ✓ | equals base | changed | write payload |
-| ✓ | ✓ | ✓ | differs | unchanged | keep local |
-| ✓ | ✓ | ✓ | differs | changed | three-way merge |
+| B   | H   | L   | Local vs base  | Payload   | Action                       |
+| --- | --- | --- | -------------- | --------- | ---------------------------- |
+| –   | –   | ✓   | —              | —         | ignore — repository-owned    |
+| –   | ✓   | –   | —              | —         | create                       |
+| –   | ✓   | ✓   | equals payload | —         | no write                     |
+| –   | ✓   | ✓   | differs        | —         | **ask — collision**          |
+| ✓   | –   | –   | —              | —         | nothing to do                |
+| ✓   | –   | ✓   | —              | removed   | **ask — delete or exclude**  |
+| ✓   | ✓   | –   | —              | present   | **ask — restore or exclude** |
+| ✓   | ✓   | ✓   | equals base    | unchanged | nothing to do                |
+| ✓   | ✓   | ✓   | equals base    | changed   | write payload                |
+| ✓   | ✓   | ✓   | differs        | unchanged | keep local                   |
+| ✓   | ✓   | ✓   | differs        | changed   | three-way merge              |
 
 ## Step 5 — Detect renames
 
 Ask git; do not guess:
 
-```
+```shell
 git -C <tmpdir> diff --name-status --find-renames <base_tree> <new_tree>
 ```
 
@@ -265,7 +265,7 @@ merging in place would leave conflict markers in the consumer's file.
 
 For a payload file:
 
-```
+```shell
 git -C <tmpdir> show <base_tree>:<path> > <base>
 git -C <tmpdir> show <new_tree>:<path> > <theirs>
 cp <local> <scratch>
@@ -320,7 +320,7 @@ Write `.agents/config.yaml` with any newly excluded paths, sorted.
 
 Advance the base only when the payload tree changed:
 
-```
+```shell
 git -C <tmpdir> diff --quiet <base_tree> <new_tree>
 ```
 

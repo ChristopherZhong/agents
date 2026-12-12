@@ -39,6 +39,6 @@ python3 .agents/scripts/validate.py --strict
 
 Example commit message:
 
-```
+```text
 chore(agents): rename agent files to '*.agent.md'
 ```

@@ -161,7 +161,7 @@ def build_catalog(root: Path) -> str:
     add("## Skills")
     add("")
     add("| Skill | Trigger | Lines | Prompts | Agents |")
-    add("|---|---|---|---|---|")
+    add("| --- | --- | --- | --- | --- |")
     for skill in sorted(skills, key=lambda item: item["name"]):
         name = skill["name"]
         add(
@@ -175,7 +175,7 @@ def build_catalog(root: Path) -> str:
     add("## Agents")
     add("")
     add("| Agent | Description | Skills | Prompts |")
-    add("|---|---|---|---|")
+    add("| --- | --- | --- | --- |")
     for agent in sorted(agents, key=lambda item: item["name"]):
         name = agent["name"]
         add(
@@ -188,7 +188,7 @@ def build_catalog(root: Path) -> str:
     add("## Prompts")
     add("")
     add("| Prompt | Title | Skills |")
-    add("|---|---|---|")
+    add("| --- | --- | --- |")
     for prompt in sorted(prompts, key=lambda item: item["name"]):
         name = prompt["name"]
         add(
@@ -209,8 +209,8 @@ def build_catalog(root: Path) -> str:
     add("Run these commands from the repository root:")
     add("")
     add("```bash")
-    add("$ python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md")
-    add("$ python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md --check")
+    add("python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md")
+    add("python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md --check")
     add("```")
     add("")
     add("The first command writes the catalog.")

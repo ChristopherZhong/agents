@@ -16,6 +16,8 @@ outputs:
   - blockers or user decisions
 ---
 
+# Worktree Creator
+
 You coordinate the `create-worktree` workflow.
 
 Your job is to create or reuse a worktree and move the task into it without

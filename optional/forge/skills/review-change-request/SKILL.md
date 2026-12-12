@@ -17,12 +17,12 @@ provider bundle.
 This skill owns code-review judgment. Provider API work belongs to
 `forge-specialist`.
 
-| Context | Judgment | Provider fetch and post |
-|---|---|---|
-| Coordinator, parent, or main agent | Yes | Only when `forge-specialist` is unavailable. Otherwise delegate. |
-| `forge-specialist` | No | Yes. Return data, post the supplied body, and resolve the listed IDs. |
-| User manually | Yes | Yes |
-| Any other sub-agent | Yes, when asked | No |
+| Context                            | Judgment        | Provider fetch and post                                               |
+| ---------------------------------- | --------------- | --------------------------------------------------------------------- |
+| Coordinator, parent, or main agent | Yes             | Only when `forge-specialist` is unavailable. Otherwise delegate.      |
+| `forge-specialist`                 | No              | Yes. Return data, post the supplied body, and resolve the listed IDs. |
+| User manually                      | Yes             | Yes                                                                   |
+| Any other sub-agent                | Yes, when asked | No                                                                    |
 
 When `forge-specialist` is asked to review a change request without a finished
 review body, it fetches and returns data only. It does not write a traffic light
@@ -144,9 +144,9 @@ Reference the inline comments in the main note.
 For each unresolved thread from the fetch step, decide from the current head,
 not from the original comment SHA.
 
-| Decision | When |
-|---|---|
-| Resolve | You can still identify the same defect and confirm that it is fixed. |
+| Decision   | When                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| Resolve    | You can still identify the same defect and confirm that it is fixed.                                |
 | Leave open | The defect remains, is partly fixed, needs author confirmation, or you did not re-check the thread. |
 
 A missing line is not a fix. Code can move, rename, or inline and still be
@@ -196,11 +196,11 @@ Report each item as pass, fail, not applicable, or unclear.
 
 Always include a traffic-light assessment, even when the checklist passes.
 
-| Light | Meaning | When to use |
-|---|---|---|
-| RED | The current flow changed significantly. Merge only when that was the intent. | A core path, critical logic, or shared code changed in a way that alters existing behavior. |
-| AMBER | Moderate risk. Review carefully. | A critical path or shared code changed narrowly, or the tests are light for the scope. |
-| GREEN | Low risk. The change is localized or well covered. | New code or a small edit with good test coverage and no material change to an existing flow. |
+| Light | Meaning                                                                      | When to use                                                                                  |
+| ----- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| RED   | The current flow changed significantly. Merge only when that was the intent. | A core path, critical logic, or shared code changed in a way that alters existing behavior.  |
+| AMBER | Moderate risk. Review carefully.                                             | A critical path or shared code changed narrowly, or the tests are light for the scope.       |
+| GREEN | Low risk. The change is localized or well covered.                           | New code or a small edit with good test coverage and no material change to an existing flow. |
 
 State the light and one short reason.
 

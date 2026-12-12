@@ -5,8 +5,8 @@ bundle.
 
 ## Contents
 
-| Path | Role |
-|---|---|
+| Path                             | Role                      |
+| -------------------------------- | ------------------------- |
 | `references/github.reference.md` | GitHub provider reference |
 
 ## Install
@@ -14,8 +14,8 @@ bundle.
 Install the `forge` bundle first. Then copy this provider reference:
 
 ```bash
-$ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
-$ cp --recursive optional/github/references .agents/
+cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
+cp --recursive optional/github/references .agents/
 ```
 
 ## Provider profile

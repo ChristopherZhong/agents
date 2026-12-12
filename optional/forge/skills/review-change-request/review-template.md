@@ -15,16 +15,16 @@
 
 ## Checklist
 
-| Item | Status | Notes |
-| --- | --- | --- |
-| Summary | Pass, fail, N/A, or unclear | |
-| Unit tests | | |
-| External testing | | |
-| Database | | |
-| Environment variables | | |
-| Security | | |
-| Pre-merge conventions and scope | | |
-| CI | | |
+| Item                            | Status                      | Notes |
+| ------------------------------- | --------------------------- | ----- |
+| Summary                         | Pass, fail, N/A, or unclear |       |
+| Unit tests                      |                             |       |
+| External testing                |                             |       |
+| Database                        |                             |       |
+| Environment variables           |                             |       |
+| Security                        |                             |       |
+| Pre-merge conventions and scope |                             |       |
+| CI                              |                             |       |
 
 ## Core logic and coherence
 

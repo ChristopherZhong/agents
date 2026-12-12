@@ -12,26 +12,26 @@ repository supplies those values.
 Read the repository project profile from `.agents/context/` when it exists. Ask
 the user when a value is missing. Do not guess.
 
-| Value | Used for |
-|---|---|
-| GitLab host | Authentication and browse links |
-| Project path | API calls and merge-request links |
-| Default branch | Branch checks and fallback diff base |
-| Protected branches | Push and merge guards |
-| Merge-request template | Merge-request body structure |
-| Dependency installer | Local dependency refresh after checkout |
+| Value                  | Used for                                |
+| ---------------------- | --------------------------------------- |
+| GitLab host            | Authentication and browse links         |
+| Project path           | API calls and merge-request links       |
+| Default branch         | Branch checks and fallback diff base    |
+| Protected branches     | Push and merge guards                   |
+| Merge-request template | Merge-request body structure            |
+| Dependency installer   | Local dependency refresh after checkout |
 
 Record these values once in `.agents/context/forge.md`. Do not repeat them in
 every skill.
 
 ## Terminology
 
-| Forge term | GitLab term |
-|---|---|
-| Change request | Merge request |
+| Forge term            | GitLab term       |
+| --------------------- | ----------------- |
+| Change request        | Merge request     |
 | Change-request number | Merge-request IID |
-| Review thread | Discussion |
-| Check status | Pipeline status |
+| Review thread         | Discussion        |
+| Check status          | Pipeline status   |
 
 ## Authorization
 
@@ -51,7 +51,7 @@ harness. Site administrators may need to approve the application first.
 ### 2. GitLab CLI
 
 ```bash
-$ glab auth status
+glab auth status
 ```
 
 - Pass when the output shows an authenticated session for the expected host and
@@ -59,7 +59,7 @@ $ glab auth status
 - When the session is absent, tell the user to run:
 
 ```bash
-$ glab auth login
+glab auth login
 ```
 
 ### 3. Token fallback
@@ -68,7 +68,7 @@ When the CLI status fails but a token may be configured in the environment,
 probe it:
 
 ```bash
-$ glab api user
+glab api user
 ```
 
 - Pass when the command returns the current user without an auth error.
@@ -84,26 +84,26 @@ Do not invent MCP tool names. Inspect the enabled tool list first.
 ### Create
 
 ```bash
-$ glab mr create --source-branch <branch> --target-branch <target> --title <title> --description <body>
+glab mr create --source-branch <branch> --target-branch <target> --title <title> --description <body>
 ```
 
 ### Update
 
 ```bash
-$ glab mr update <iid> --description <body>
+glab mr update <iid> --description <body>
 ```
 
 ### List and view
 
 ```bash
-$ glab mr list --source-branch <branch> --state opened
-$ glab mr view <iid>
+glab mr list --source-branch <branch> --state opened
+glab mr view <iid>
 ```
 
 ### Diff
 
 ```bash
-$ glab mr diff <iid>
+glab mr diff <iid>
 ```
 
 ## Duplicate detection
@@ -112,7 +112,7 @@ List open merge requests for the source branch before you create one. Return
 the existing URL instead of creating a duplicate.
 
 ```bash
-$ glab mr list --source-branch <branch> --state opened
+glab mr list --source-branch <branch> --state opened
 ```
 
 ## Review I/O
@@ -142,9 +142,9 @@ Filter system notes and already-resolved threads out of the fetch payload.
 ### Notes and discussions
 
 ```bash
-$ glab mr note <iid> --message <body>
-$ glab api projects/<project-id>/merge_requests/<iid>/discussions
-$ glab api projects/<project-id>/merge_requests/<iid>/discussions/<discussion-id> --method PUT --field resolved=true
+glab mr note <iid> --message <body>
+glab api projects/<project-id>/merge_requests/<iid>/discussions
+glab api projects/<project-id>/merge_requests/<iid>/discussions/<discussion-id> --method PUT --field resolved=true
 ```
 
 ### Inline comments
@@ -156,7 +156,7 @@ value is missing.
 ### Pipeline status
 
 ```bash
-$ glab ci status --branch <branch>
+glab ci status --branch <branch>
 ```
 
 ## Branch and push safety

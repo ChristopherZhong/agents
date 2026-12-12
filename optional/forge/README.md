@@ -5,22 +5,22 @@ one provider bundle, such as `gitlab`, `github`, or another provider.
 
 ## Contents
 
-| Path | Role |
-|---|---|
-| `agents/forge-specialist.agent.md` | Provider I/O specialist |
-| `references/forge-conventions.reference.md` | Shared workflow rules |
+| Path                                              | Role                               |
+| ------------------------------------------------- | ---------------------------------- |
+| `agents/forge-specialist.agent.md`                | Provider I/O specialist            |
+| `references/forge-conventions.reference.md`       | Shared workflow rules              |
 | `references/forge-provider-contract.reference.md` | What a provider reference supplies |
-| `skills/verify-forge-auth/` | Authorization check |
-| `skills/create-change-request/` | Create and template |
-| `skills/update-change-request/` | Refresh a body |
-| `skills/review-change-request/` | Review judgment and post |
-| `prompts/` | Short invocations |
+| `skills/verify-forge-auth/`                       | Authorization check                |
+| `skills/create-change-request/`                   | Create and template                |
+| `skills/update-change-request/`                   | Refresh a body                     |
+| `skills/review-change-request/`                   | Review judgment and post           |
+| `prompts/`                                        | Short invocations                  |
 
 ## Install
 
 ```bash
-$ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
-$ cp --recursive optional/gitlab/references .agents/
+cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
+cp --recursive optional/gitlab/references .agents/
 ```
 
 Replace `gitlab` with the provider bundle that the repository uses.

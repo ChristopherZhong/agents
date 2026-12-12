@@ -11,16 +11,16 @@ repository supplies those values.
 Read the repository project profile from `.agents/context/` when it exists. Ask
 the user when a value is missing. Do not guess.
 
-| Value | Used for |
-|---|---|
-| Site hostname | Browse links and MCP resource lookup |
-| Cloud ID | Atlassian MCP calls |
-| Project key | Issue creation and JQL |
-| Issue type names | Task, Story, Bug, and other configured types |
-| Epic link field ID | Issue roll-up |
-| Component IDs | Component assignment |
-| PRD and EDD labels | Document type detection |
-| Readiness label | Implementation gate |
+| Value              | Used for                                     |
+| ------------------ | -------------------------------------------- |
+| Site hostname      | Browse links and MCP resource lookup         |
+| Cloud ID           | Atlassian MCP calls                          |
+| Project key        | Issue creation and JQL                       |
+| Issue type names   | Task, Story, Bug, and other configured types |
+| Epic link field ID | Issue roll-up                                |
+| Component IDs      | Component assignment                         |
+| PRD and EDD labels | Document type detection                      |
+| Readiness label    | Implementation gate                          |
 
 Record these values once in a durable context note. Do not repeat them in every
 skill.
@@ -45,11 +45,11 @@ If escaped markdown is present, rewrite the body through MCP.
 
 Known converter gaps:
 
-| Markdown input | Common stored result | Fix |
-|---|---|---|
-| Task-list checkboxes | Bullets with a literal `[ ]` | Use an ADF task list |
-| A table with an empty header row | Broken or missing header | Give the table a real header row |
-| Italic text that contains a backtick | Italic stops at the first backtick | Do not wrap code in italics |
+| Markdown input                       | Common stored result               | Fix                              |
+| ------------------------------------ | ---------------------------------- | -------------------------------- |
+| Task-list checkboxes                 | Bullets with a literal `[ ]`       | Use an ADF task list             |
+| A table with an empty header row     | Broken or missing header           | Give the table a real header row |
+| Italic text that contains a backtick | Italic stops at the first backtick | Do not wrap code in italics      |
 
 ## Field discovery
 
@@ -78,10 +78,10 @@ Useful labels:
 
 Follow the document type:
 
-| Document | Issue type | Label | Summary |
-|---|---|---|---|
-| PRD | Story, or the project equivalent | `PRD` | Product-facing summary |
-| EDD | Task, or the project equivalent | `EDD` | Engineering-facing summary |
+| Document | Issue type                       | Label | Summary                    |
+| -------- | -------------------------------- | ----- | -------------------------- |
+| PRD      | Story, or the project equivalent | `PRD` | Product-facing summary     |
+| EDD      | Task, or the project equivalent  | `EDD` | Engineering-facing summary |
 
 Do not add a `[PRD]` or `[EDD]` prefix to the summary. Use a domain tag only
 when the repository defines one.

@@ -10,16 +10,16 @@ provider.
 
 The consumer records these values in `.agents/context/forge.md`:
 
-| Key | Meaning |
-|---|---|
-| `provider` | Provider name, for display |
-| `reference` | Provider reference path, for example `.agents/references/<provider>.reference.md` |
-| `host` | Provider host |
-| `project` | Project path or owner/repository |
-| `default_branch` | Default branch |
-| `protected_branches` | Branches that reject direct pushes |
-| `change_request_template` | Repository template path, or `N/A` |
-| `dependency_installer` | Command that refreshes local dependencies, or `N/A` |
+| Key                       | Meaning                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `provider`                | Provider name, for display                                                        |
+| `reference`               | Provider reference path, for example `.agents/references/<provider>.reference.md` |
+| `host`                    | Provider host                                                                     |
+| `project`                 | Project path or owner/repository                                                  |
+| `default_branch`          | Default branch                                                                    |
+| `protected_branches`      | Branches that reject direct pushes                                                |
+| `change_request_template` | Repository template path, or `N/A`                                                |
+| `dependency_installer`    | Command that refreshes local dependencies, or `N/A`                               |
 
 ## Required sections
 

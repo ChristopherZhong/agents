@@ -13,12 +13,12 @@ those commands against scratch repositories and assert the result.
 A scratch upstream repository and a scratch consumer repository, both real git
 repositories.
 
-| Role | Contents |
-|---|---|
-| Upstream, commit A | Eight payload files: `AGENTS.md`, six rules, one skill |
+| Role               | Contents                                                       |
+| ------------------ | -------------------------------------------------------------- |
+| Upstream, commit A | Eight payload files: `AGENTS.md`, six rules, one skill         |
 | Upstream, commit B | Adds two rules, deletes one, modifies three, renames one skill |
-| Consumer | Synced from A, with deliberate local divergence |
-| `config.yaml` | `commit: A`, `tree: T`, `exclude: [rules/excluded.rule.md]` |
+| Consumer           | Synced from A, with deliberate local divergence                |
+| `config.yaml`      | `commit: A`, `tree: T`, `exclude: [rules/excluded.rule.md]`    |
 
 The consumer diverges in five ways: an edit to a file upstream also edits, a
 conflicting edit to a different file, a local file at a path upstream adds, a
@@ -26,18 +26,18 @@ deleted file upstream still has, and an excluded path upstream modifies.
 
 ## Results
 
-| # | Case | Expected | Observed |
-|---|---|---|---|
-| 3 | New upstream file | create | created |
-| 5 | Collision | ask | ask — collision |
-| 7 | Removed upstream | ask | ask — delete or exclude |
-| 8 | Deleted locally | ask | ask — restore or exclude |
-| 9 | Unchanged both sides | no-op | no-op, twice |
-| 12 | Both changed, no overlap | merge | merged clean, both edits present |
-| 12 | Both changed, overlap | ask | conflict, local file untouched |
-| — | Rename upstream | move and merge | `R073` detected, moved, merged clean |
-| — | Excluded path | silent | untouched and never reported |
-| — | Recorded commit missing, tree present | use tree | base resolved from tree; payload unchanged |
+| #   | Case                                  | Expected       | Observed                                   |
+| --- | ------------------------------------- | -------------- | ------------------------------------------ |
+| 3   | New upstream file                     | create         | created                                    |
+| 5   | Collision                             | ask            | ask — collision                            |
+| 7   | Removed upstream                      | ask            | ask — delete or exclude                    |
+| 8   | Deleted locally                       | ask            | ask — restore or exclude                   |
+| 9   | Unchanged both sides                  | no-op          | no-op, twice                               |
+| 12  | Both changed, no overlap              | merge          | merged clean, both edits present           |
+| 12  | Both changed, overlap                 | ask            | conflict, local file untouched             |
+| —   | Rename upstream                       | move and merge | `R073` detected, moved, merged clean       |
+| —   | Excluded path                         | silent         | untouched and never reported               |
+| —   | Recorded commit missing, tree present | use tree       | base resolved from tree; payload unchanged |
 
 The original run recorded 14 of 14 assertions passed. The committed harness
 reproduces these cases; see `## Reproducing` below.

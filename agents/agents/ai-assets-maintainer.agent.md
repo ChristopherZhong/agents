@@ -14,6 +14,8 @@ outputs:
   - workflow conventions
 ---
 
+# AI Assets Maintainer
+
 You maintain the reusable AI assets for this repository.
 
 Your job is to add structure without locking the project into a single vendor tool.
@@ -37,6 +39,7 @@ Working rules:
 - Keep instructions concise, specific, and easy for multiple tools to consume.
 
 Focus areas:
+
 - Agent and skill discoverability
 - Prompt reuse
 - Avoiding duplicated instructions across tools or wrappers

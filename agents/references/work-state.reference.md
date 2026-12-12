@@ -2,11 +2,11 @@
 
 Use three layers. Keep each layer for one purpose.
 
-| Layer | Path | Lifecycle | Tracked |
-|---|---|---|---|
-| Session | `.agents/sessions/` | Active task only | No; ignored by git |
-| Context | `.agents/context/` | Durable facts and decisions | Yes |
-| Plans | `.agents/docs/` | Plans for non-trivial work | Yes when useful |
+| Layer   | Path                | Lifecycle                   | Tracked            |
+| ------- | ------------------- | --------------------------- | ------------------ |
+| Session | `.agents/sessions/` | Active task only            | No; ignored by git |
+| Context | `.agents/context/`  | Durable facts and decisions | Yes                |
+| Plans   | `.agents/docs/`     | Plans for non-trivial work  | Yes when useful    |
 
 ## Session notes
 

@@ -11,16 +11,16 @@ The provider reference and the repository project profile supply those values.
 Read the repository project profile from `.agents/context/` when it exists. Ask
 the user when a value is missing. Do not guess.
 
-| Value | Used for |
-|---|---|
-| Provider name | Selects the provider reference |
+| Value                   | Used for                                    |
+| ----------------------- | ------------------------------------------- |
+| Provider name           | Selects the provider reference              |
 | Provider reference path | Command syntax, terminology, and auth steps |
-| Host | Authentication and browse links |
-| Project path | API calls and change-request links |
-| Default branch | Branch checks and fallback diff base |
-| Protected branches | Push and merge guards |
-| Change-request template | Body structure |
-| Dependency installer | Local dependency refresh after checkout |
+| Host                    | Authentication and browse links             |
+| Project path            | API calls and change-request links          |
+| Default branch          | Branch checks and fallback diff base        |
+| Protected branches      | Push and merge guards                       |
+| Change-request template | Body structure                              |
+| Dependency installer    | Local dependency refresh after checkout     |
 
 Record these values once in a durable context note. Do not repeat them in every
 skill.

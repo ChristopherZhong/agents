@@ -1,3 +1,5 @@
+# api-gateway `.agents` comparison
+
 > **Historical analysis:** This document analyzes one named consumer
 > repository at a point in time. The analysis date is 2026-11-25. The
 > document was updated on 2026-12-06. It was moved to `docs/history/` on
@@ -11,8 +13,6 @@
 > [ADR 0018](../adr/0018-optional-bundle-tracking.md), and
 > [ADR 0019](../adr/0019-decoupled-self-sync.md).
 > Do not treat this document as current guidance.
-
-# api-gateway `.agents` comparison
 
 **Date:** 2026-11-25
 
@@ -57,35 +57,35 @@ opt-in bundles under `optional/`.
 
 ## Snapshot at analysis time
 
-| Measure | This repository | api-gateway |
-|---|---|---|
-| Canonical rules | `AGENTS.md` plus 5 rule files | `AGENTS.md` (12 KB) |
-| Skills | 11 | 23 |
-| Agent definitions | 5 | 12 |
-| Prompts | 9 | 0 |
-| Rules | 5 | 0 |
-| Context notes | 0 | 4 |
-| Reference standards | 0 | 5 |
-| Harness runner | none | 37 files under `.harness/` |
-| Compatibility links | none | `.claude`, `.cursor`, `CLAUDE.md` |
-| Validator | `.agents/scripts/validate.py` | none under `.agents/` |
-| Distribution model | Commit-pinned three-way sync | None |
-| Genericity enforcement | Validator denylist and review | None |
+| Measure                | This repository               | api-gateway                       |
+| ---------------------- | ----------------------------- | --------------------------------- |
+| Canonical rules        | `AGENTS.md` plus 5 rule files | `AGENTS.md` (12 KB)               |
+| Skills                 | 11                            | 23                                |
+| Agent definitions      | 5                             | 12                                |
+| Prompts                | 9                             | 0                                 |
+| Rules                  | 5                             | 0                                 |
+| Context notes          | 0                             | 4                                 |
+| Reference standards    | 0                             | 5                                 |
+| Harness runner         | none                          | 37 files under `.harness/`        |
+| Compatibility links    | none                          | `.claude`, `.cursor`, `CLAUDE.md` |
+| Validator              | `.agents/scripts/validate.py` | none under `.agents/`             |
+| Distribution model     | Commit-pinned three-way sync  | None                              |
+| Genericity enforcement | Validator denylist and review | None                              |
 
 ## Structural differences
 
-| Dimension | This repository | api-gateway | Consequence |
-|---|---|---|---|
-| Product boundary | `agents/` is the core product; `optional/` holds opt-in bundles. `.agents/` is a self-synced copy. | `.agents/` is the product. No distributable copy. | A feature can move here only when it is generic or belongs in an explicit optional bundle. |
-| Rule location | `.agents/rules/`, one topic per file. `AGENTS.md` is a short router. | Most rules live in `AGENTS.md`. No rule directory. | api-gateway rules are prose-heavy and consumer-specific. |
-| Prompt layer | First-class `.agents/prompts/` invocations. | No prompt directory. Skills and `AGENTS.md` carry triggers. | api-gateway has no reusable user-facing prompt pattern. |
-| Agent schema | YAML frontmatter with `name`, `description`, `scope`, `inputs`, `outputs`. File suffix `.agent.md`. | YAML frontmatter with `name`, `description`, `tools`. File suffix `.md`. | api-gateway agents fail this repository's naming and frontmatter checks as written. |
-| Standards depth | Short standards inside `markdown.rule.md`. | Dedicated `reference/ears.md`, `reference/asd-ste100.md`, and review workflows. | This repository has a stub; api-gateway has the full operating model. |
-| Durable knowledge | None. | `context/` for durable notes and `reference/` for standards. | api-gateway separates always-read rules from on-demand reference. |
-| Work state | None. | `sessions/` for scratch (gitignored) and `docs/` for plans. | api-gateway has an explicit plan and session lifecycle. |
-| Harness support | Neutral. `AGENTS.md` only. | Symlinks and a Cursor adapter. | api-gateway is optimized for Claude Code and Cursor. |
-| Validation | Layout, naming, references, secrets, config, self-sync, genericity, optional layout. | None in `.agents/`. Quality gates are project commands. | This repository can enforce imports mechanically. |
-| Automation | No execution. Sync reads and writes files only. | Python flow runner executes agent sessions. | The runner conflicts with two non-goals. |
+| Dimension         | This repository                                                                                     | api-gateway                                                                     | Consequence                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Product boundary  | `agents/` is the core product; `optional/` holds opt-in bundles. `.agents/` is a self-synced copy.  | `.agents/` is the product. No distributable copy.                               | A feature can move here only when it is generic or belongs in an explicit optional bundle. |
+| Rule location     | `.agents/rules/`, one topic per file. `AGENTS.md` is a short router.                                | Most rules live in `AGENTS.md`. No rule directory.                              | api-gateway rules are prose-heavy and consumer-specific.                                   |
+| Prompt layer      | First-class `.agents/prompts/` invocations.                                                         | No prompt directory. Skills and `AGENTS.md` carry triggers.                     | api-gateway has no reusable user-facing prompt pattern.                                    |
+| Agent schema      | YAML frontmatter with `name`, `description`, `scope`, `inputs`, `outputs`. File suffix `.agent.md`. | YAML frontmatter with `name`, `description`, `tools`. File suffix `.md`.        | api-gateway agents fail this repository's naming and frontmatter checks as written.        |
+| Standards depth   | Short standards inside `markdown.rule.md`.                                                          | Dedicated `reference/ears.md`, `reference/asd-ste100.md`, and review workflows. | This repository has a stub; api-gateway has the full operating model.                      |
+| Durable knowledge | None.                                                                                               | `context/` for durable notes and `reference/` for standards.                    | api-gateway separates always-read rules from on-demand reference.                          |
+| Work state        | None.                                                                                               | `sessions/` for scratch (gitignored) and `docs/` for plans.                     | api-gateway has an explicit plan and session lifecycle.                                    |
+| Harness support   | Neutral. `AGENTS.md` only.                                                                          | Symlinks and a Cursor adapter.                                                  | api-gateway is optimized for Claude Code and Cursor.                                       |
+| Validation        | Layout, naming, references, secrets, config, self-sync, genericity, optional layout.                | None in `.agents/`. Quality gates are project commands.                         | This repository can enforce imports mechanically.                                          |
+| Automation        | No execution. Sync reads and writes files only.                                                     | Python flow runner executes agent sessions.                                     | The runner conflicts with two non-goals.                                                   |
 
 ## Feature assessment
 
@@ -98,33 +98,33 @@ Fit labels:
 - **Optional bundle** — reusable after de-branding, but kept out of the core
   payload under `optional/`.
 
-| Feature | api-gateway implementation | Fit | Assessment |
-|---|---|---|---|
-| Skill quality gate | `review-skill` skill, mandatory after skill edits | Direct | Fills a real gap. Layout validation does not judge quality. |
-| Interview workflow | `grill-me` skill with one-question turns and a fixed template | Adapt | `conduct-interview` already covers the core. Merge the missing parts; do not add a duplicate. |
-| PRD authoring | `create-prd` skill and `prd-template.md` | Adapt | Useful generic workflow. Strip Jira conventions and explicit numbering. |
-| EDD authoring | `create-edd` skill and `edd-template.md` | Adapt | Useful generic workflow. Strip stack and Jira specifics. |
-| EARS standard | `reference/ears.md`, `review-ears`, `ears-specialist` | Adapt | This repository mentions EARS in one rule but ships no canonical syntax or audit workflow. |
-| ASD-STE100 standard | `reference/asd-ste100.md`, `review-ste100`, `ste100-specialist` | Adapt | Same gap as EARS. Needs a generic reference file, not a project guide. |
-| ADR authoring | Trigger criteria and format inside `grill-me` support files | Direct | This repository has ADRs but no workflow that creates them. |
-| Context-note format | `context-format.md` and four context notes | Adopt | The format is generic. The notes are consumer-owned and must not ship. |
-| Plan and session layers | `.agents/docs/` plans and `.agents/sessions/` scratch | Adopt | Ships a convention, an ignore requirement, and ADR 0014. The payload does not ship the directories. |
-| Compatibility symlinks | `.claude` to `.agents`, `.cursor` to adapter, `CLAUDE.md` to `AGENTS.md` | Reject | ADR 0006 and `docs/non-goals.md` reject harness-specific files. Confirmed by decision. |
-| Cursor adapter rule | `.agents/adapters/cursor/rules/agents.mdc` | Reject | Same conflict. Also vendor-specific. Confirmed by decision. |
-| Specialist agent set | Orchestrator, architecture, implementation, health, docs keeper | Adapt | The role pattern is reusable. The bodies are api-gateway-specific. |
-| Platform I/O specialists | `jira-specialist`, `gitlab-specialist` | Optional bundle | The role is reusable after de-branding. `forge-specialist` is neutral; GitLab and GitHub are provider bundles. |
-| Judgment versus I/O split | Review skills judge; specialists fetch and post | Optional bundle | Valuable generic delegation rule. Shipped as `forge-specialist` and the forge skills. Providers supply the commands. |
-| Worktree workflow | `create-git-worktree` plus protected-branch rule | Adopt | Generic git skill. The consumer provides `.env` and dependency setup. |
-| Autonomous flow runner | `.harness/agent-flows/` with 10 categories | Decision | Conflicts with "Not an agent runtime", "No automatic execution", and "No CI workflow shipped". |
-| Jira and GitLab skills | 11 create, review, verify, and triage skills | Optional bundle | Jira, GitLab, and GitHub bundles ship under `optional/` as bundle-first directories. The change-request workflow splits into `forge` plus a provider bundle under ADR 0017. Dependency-update triage (`snyk-renovate`) is Group C and kept out. |
-| Stack skills | `nestjs-module`, `prisma-repository`, startup and e2e checks | Consumer-only | Depends on project commands and framework versions. Stays consumer-owned. |
-| Database architect | `prisma-database-architect` | Optional bundle | The plan-only role generalizes. Ships as `schema-architect` with project values from context. |
-| Validation evidence rule | `reference/validation-standards.md` | Adapt | The principle is generic. The commands are consumer-specific. |
-| PLAN and EXECUTE modes | Explicit mode contract in `AGENTS.md` | Adapt | Routing guidance ships as `rules/orchestration.rule.md`. No runtime or mode contract is added. |
-| Hard prohibitions | Data, services, git, Jira, GitLab, worktrees | Adapt | Generic safety rules exist. Service and platform rules are consumer-specific. |
-| Templates as support files | `prd-template.md`, `edd-template.md`, `adr-format.md` | Direct | The one-level support-file pattern already fits the payload. |
-| Frontmatter `tools` field | Agent tool allowlists | Consumer-only | This repository is tool-agnostic. Do not add a vendor field, even under `optional/`. |
-| Branch policy file | `.harness/branching.yaml` | Consumer-only | Runner configuration. |
+| Feature                    | api-gateway implementation                                               | Fit             | Assessment                                                                                                                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skill quality gate         | `review-skill` skill, mandatory after skill edits                        | Direct          | Fills a real gap. Layout validation does not judge quality.                                                                                                                                                                                     |
+| Interview workflow         | `grill-me` skill with one-question turns and a fixed template            | Adapt           | `conduct-interview` already covers the core. Merge the missing parts; do not add a duplicate.                                                                                                                                                   |
+| PRD authoring              | `create-prd` skill and `prd-template.md`                                 | Adapt           | Useful generic workflow. Strip Jira conventions and explicit numbering.                                                                                                                                                                         |
+| EDD authoring              | `create-edd` skill and `edd-template.md`                                 | Adapt           | Useful generic workflow. Strip stack and Jira specifics.                                                                                                                                                                                        |
+| EARS standard              | `reference/ears.md`, `review-ears`, `ears-specialist`                    | Adapt           | This repository mentions EARS in one rule but ships no canonical syntax or audit workflow.                                                                                                                                                      |
+| ASD-STE100 standard        | `reference/asd-ste100.md`, `review-ste100`, `ste100-specialist`          | Adapt           | Same gap as EARS. Needs a generic reference file, not a project guide.                                                                                                                                                                          |
+| ADR authoring              | Trigger criteria and format inside `grill-me` support files              | Direct          | This repository has ADRs but no workflow that creates them.                                                                                                                                                                                     |
+| Context-note format        | `context-format.md` and four context notes                               | Adopt           | The format is generic. The notes are consumer-owned and must not ship.                                                                                                                                                                          |
+| Plan and session layers    | `.agents/docs/` plans and `.agents/sessions/` scratch                    | Adopt           | Ships a convention, an ignore requirement, and ADR 0014. The payload does not ship the directories.                                                                                                                                             |
+| Compatibility symlinks     | `.claude` to `.agents`, `.cursor` to adapter, `CLAUDE.md` to `AGENTS.md` | Reject          | ADR 0006 and `docs/non-goals.md` reject harness-specific files. Confirmed by decision.                                                                                                                                                          |
+| Cursor adapter rule        | `.agents/adapters/cursor/rules/agents.mdc`                               | Reject          | Same conflict. Also vendor-specific. Confirmed by decision.                                                                                                                                                                                     |
+| Specialist agent set       | Orchestrator, architecture, implementation, health, docs keeper          | Adapt           | The role pattern is reusable. The bodies are api-gateway-specific.                                                                                                                                                                              |
+| Platform I/O specialists   | `jira-specialist`, `gitlab-specialist`                                   | Optional bundle | The role is reusable after de-branding. `forge-specialist` is neutral; GitLab and GitHub are provider bundles.                                                                                                                                  |
+| Judgment versus I/O split  | Review skills judge; specialists fetch and post                          | Optional bundle | Valuable generic delegation rule. Shipped as `forge-specialist` and the forge skills. Providers supply the commands.                                                                                                                            |
+| Worktree workflow          | `create-git-worktree` plus protected-branch rule                         | Adopt           | Generic git skill. The consumer provides `.env` and dependency setup.                                                                                                                                                                           |
+| Autonomous flow runner     | `.harness/agent-flows/` with 10 categories                               | Decision        | Conflicts with "Not an agent runtime", "No automatic execution", and "No CI workflow shipped".                                                                                                                                                  |
+| Jira and GitLab skills     | 11 create, review, verify, and triage skills                             | Optional bundle | Jira, GitLab, and GitHub bundles ship under `optional/` as bundle-first directories. The change-request workflow splits into `forge` plus a provider bundle under ADR 0017. Dependency-update triage (`snyk-renovate`) is Group C and kept out. |
+| Stack skills               | `nestjs-module`, `prisma-repository`, startup and e2e checks             | Consumer-only   | Depends on project commands and framework versions. Stays consumer-owned.                                                                                                                                                                       |
+| Database architect         | `prisma-database-architect`                                              | Optional bundle | The plan-only role generalizes. Ships as `schema-architect` with project values from context.                                                                                                                                                   |
+| Validation evidence rule   | `reference/validation-standards.md`                                      | Adapt           | The principle is generic. The commands are consumer-specific.                                                                                                                                                                                   |
+| PLAN and EXECUTE modes     | Explicit mode contract in `AGENTS.md`                                    | Adapt           | Routing guidance ships as `rules/orchestration.rule.md`. No runtime or mode contract is added.                                                                                                                                                  |
+| Hard prohibitions          | Data, services, git, Jira, GitLab, worktrees                             | Adapt           | Generic safety rules exist. Service and platform rules are consumer-specific.                                                                                                                                                                   |
+| Templates as support files | `prd-template.md`, `edd-template.md`, `adr-format.md`                    | Direct          | The one-level support-file pattern already fits the payload.                                                                                                                                                                                    |
+| Frontmatter `tools` field  | Agent tool allowlists                                                    | Consumer-only   | This repository is tool-agnostic. Do not add a vendor field, even under `optional/`.                                                                                                                                                            |
+| Branch policy file         | `.harness/branching.yaml`                                                | Consumer-only   | Runner configuration.                                                                                                                                                                                                                           |
 
 ## What api-gateway exposes as gaps here
 
@@ -167,19 +167,19 @@ value.
 
 Any adopted feature must pass these checks.
 
-| Constraint | Source | Effect on api-gateway assets |
-|---|---|---|
-| Agent suffix is `.agent.md` | Validator `check_naming` | Rename every imported agent file. |
-| Agent frontmatter needs `name`, `description`, `scope`, `inputs`, `outputs` | Validator `check_frontmatter` | Add the missing keys and drop `tools`. |
-| Skill directory must be `<verb>-<noun>` | Validator `check_naming` | `grill-me` fails. Reuse `conduct-interview`. |
-| Ordered lists use `1.` for every item | `markdown.rule.md` and validator | Convert numbered templates such as `prd-template.md`. |
-| References must resolve | Validator `check_references` | Rewrite `.agents/agents/*.md` references to `.agent.md`. |
-| Payload text must be generic | `CONTRIBUTING.md`, ADR 0005, validator `check_genericity` | Remove Jira, GitLab, NestJS, Prisma, and repository names from `agents/`. Optional bundles are exempt from genericity, but not from consumer names. |
-| No placeholders | ADR 0005 | Templates cannot contain project-name tokens. |
-| `AGENTS.md` only | ADR 0006 and non-goals | Reject symlinks, adapters, and `CLAUDE.md`. |
-| No execution of fetched content | ADR 0007 and non-goals | Reject the flow runner and any post-sync hook. |
-| One shipped validator | ADR 0012 | Do not ship per-skill scripts. |
-| No declared state | `CONTRIBUTING.md` | Do not add `mode` or status fields to frontmatter. |
+| Constraint                                                                  | Source                                                    | Effect on api-gateway assets                                                                                                                        |
+| --------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent suffix is `.agent.md`                                                 | Validator `check_naming`                                  | Rename every imported agent file.                                                                                                                   |
+| Agent frontmatter needs `name`, `description`, `scope`, `inputs`, `outputs` | Validator `check_frontmatter`                             | Add the missing keys and drop `tools`.                                                                                                              |
+| Skill directory must be `<verb>-<noun>`                                     | Validator `check_naming`                                  | `grill-me` fails. Reuse `conduct-interview`.                                                                                                        |
+| Ordered lists use `1.` for every item                                       | `markdown.rule.md` and validator                          | Convert numbered templates such as `prd-template.md`.                                                                                               |
+| References must resolve                                                     | Validator `check_references`                              | Rewrite `.agents/agents/*.md` references to `.agent.md`.                                                                                            |
+| Payload text must be generic                                                | `CONTRIBUTING.md`, ADR 0005, validator `check_genericity` | Remove Jira, GitLab, NestJS, Prisma, and repository names from `agents/`. Optional bundles are exempt from genericity, but not from consumer names. |
+| No placeholders                                                             | ADR 0005                                                  | Templates cannot contain project-name tokens.                                                                                                       |
+| `AGENTS.md` only                                                            | ADR 0006 and non-goals                                    | Reject symlinks, adapters, and `CLAUDE.md`.                                                                                                         |
+| No execution of fetched content                                             | ADR 0007 and non-goals                                    | Reject the flow runner and any post-sync hook.                                                                                                      |
+| One shipped validator                                                       | ADR 0012                                                  | Do not ship per-skill scripts.                                                                                                                      |
+| No declared state                                                           | `CONTRIBUTING.md`                                         | Do not add `mode` or status fields to frontmatter.                                                                                                  |
 
 Two structural notes:
 

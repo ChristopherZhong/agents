@@ -33,5 +33,4 @@ base stays usable after a rebase merge.
 ## Addendum — 2026-12-09
 
 This repository now lands payload and self-sync changes in separate pull
-requests. A self-sync records only a payload commit already on `main`. See ADR
-0019. The generic consumer sync contract above is unchanged.
+requests. A self-sync records only a payload commit already on `main`. See ADR 0019. The generic consumer sync contract above is unchanged.
