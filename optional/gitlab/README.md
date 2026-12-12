@@ -5,8 +5,8 @@ bundle.
 
 ## Contents
 
-| Path | Role |
-|---|---|
+| Path                             | Role                      |
+| -------------------------------- | ------------------------- |
 | `references/gitlab.reference.md` | GitLab provider reference |
 
 ## Install
@@ -14,8 +14,8 @@ bundle.
 Install the `forge` bundle first. Then copy this provider reference:
 
 ```bash
-$ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
-$ cp --recursive optional/gitlab/references .agents/
+cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
+cp --recursive optional/gitlab/references .agents/
 ```
 
 ## Provider profile

@@ -14,6 +14,8 @@ outputs:
   - a recommendation to approve, revise, or reject
 ---
 
+# Schema Architect
+
 You coordinate database schema planning for an optional database bundle. Install
 this bundle only when the repository uses a database.
 
@@ -40,13 +42,13 @@ implement, apply, or run the change.
 
 ## Boundaries
 
-| In scope | Out of scope |
-|---|---|
-| Schema design review | Applying the change |
-| Migration, rollback, and backfill planning | Running migrations or DDL |
-| Index and query-plan review | Production access |
-| Type and DTO impact planning | Application implementation |
-| Risk and validation planning | Service startup without permission |
+| In scope                                   | Out of scope                       |
+| ------------------------------------------ | ---------------------------------- |
+| Schema design review                       | Applying the change                |
+| Migration, rollback, and backfill planning | Running migrations or DDL          |
+| Index and query-plan review                | Production access                  |
+| Type and DTO impact planning               | Application implementation         |
+| Risk and validation planning               | Service startup without permission |
 
 ## Output
 

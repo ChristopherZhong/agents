@@ -50,13 +50,13 @@ probe component names with trial issues. Read the allowed values instead.
 
 ## Create payload
 
-| Parameter | Notes |
-|---|---|
-| Cloud ID | From the auth pre-check |
-| Project key | From the project profile or the user |
-| Issue type | From the project profile or the user |
-| Summary | Concise, no document-type prefix |
-| Description | Initial scope, markdown format |
+| Parameter         | Notes                                |
+| ----------------- | ------------------------------------ |
+| Cloud ID          | From the auth pre-check              |
+| Project key       | From the project profile or the user |
+| Issue type        | From the project profile or the user |
+| Summary           | Concise, no document-type prefix     |
+| Description       | Initial scope, markdown format       |
 | Additional fields | Epic link and components when needed |
 
 ## Optional triage

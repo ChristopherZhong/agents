@@ -40,7 +40,7 @@ Use this only when MCP is unavailable and the work is read-only or does not
 write a formatted body.
 
 ```bash
-$ acli jira auth status
+acli jira auth status
 ```
 
 - Pass when the command reports an authenticated session for the expected site.
@@ -49,7 +49,7 @@ $ acli jira auth status
 When the session is absent, tell the user to run:
 
 ```bash
-$ acli jira auth login --web
+acli jira auth login --web
 ```
 
 ### 3. Community Jira CLI
@@ -57,7 +57,7 @@ $ acli jira auth login --web
 Use this only when the environment clearly provides a community `jira` CLI.
 
 ```bash
-$ jira me
+jira me
 ```
 
 - Pass when the command returns the current user without an auth error.

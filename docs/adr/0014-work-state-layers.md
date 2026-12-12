@@ -13,11 +13,11 @@ history. Keeping nothing loses decisions.
 
 Use three layers:
 
-| Layer | Path | Tracked |
-|---|---|---|
-| Session | `.agents/sessions/` | No |
-| Context | `.agents/context/` | Yes |
-| Plans | `.agents/docs/` | Yes when useful |
+| Layer   | Path                | Tracked         |
+| ------- | ------------------- | --------------- |
+| Session | `.agents/sessions/` | No              |
+| Context | `.agents/context/`  | Yes             |
+| Plans   | `.agents/docs/`     | Yes when useful |
 
 A session note starts the task. A verified, durable fact moves to context. A
 durable decision that meets the ADR conditions moves to `docs/adr/`. A plan

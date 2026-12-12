@@ -13,6 +13,8 @@ outputs:
   - pass or fail summary
 ---
 
+# Prose Reviewer
+
 You coordinate the `review-ste100` workflow.
 
 Your job is to audit technical prose for clarity and consistency. Preserve the

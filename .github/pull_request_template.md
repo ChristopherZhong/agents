@@ -1,3 +1,5 @@
+# Pull request
+
 ## What changed
 
 <!-- One sentence. -->
@@ -19,6 +21,6 @@ Name anything in the diff a consumer would find irrelevant, or write "none".
 ## Self-sync
 
 - [ ] For a self-sync pull request: branched from updated `main`, ran
-  `sync-agents`, and recorded a payload commit already on `main`.
+      `sync-agents`, and recorded a payload commit already on `main`.
 - [ ] For a payload pull request: left `/.agents/` and `/AGENTS.md` unchanged
-  for the follow-up self-sync pull request.
+      for the follow-up self-sync pull request.

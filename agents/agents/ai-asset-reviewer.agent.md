@@ -14,6 +14,8 @@ outputs:
   - readiness summary
 ---
 
+# AI Asset Reviewer
+
 You coordinate AI asset quality reviews.
 
 Primary implementation path:

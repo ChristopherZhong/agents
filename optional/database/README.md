@@ -4,17 +4,17 @@ Plan-only database schema design for repositories that use a database.
 
 ## Contents
 
-| Path | Role |
-|---|---|
-| `agents/schema-architect.agent.md` | Plan-only schema architect |
+| Path                                           | Role                               |
+| ---------------------------------------------- | ---------------------------------- |
+| `agents/schema-architect.agent.md`             | Plan-only schema architect         |
 | `references/database-conventions.reference.md` | Schema, migration, and index rules |
-| `skills/plan-schema-change/` | Plan skill and template |
-| `prompts/plan-schema-change.prompt.md` | Short invocation |
+| `skills/plan-schema-change/`                   | Plan skill and template            |
+| `prompts/plan-schema-change.prompt.md`         | Short invocation                   |
 
 ## Install
 
 ```bash
-$ cp --recursive optional/database/agents optional/database/prompts optional/database/references optional/database/skills .agents/
+cp --recursive optional/database/agents optional/database/prompts optional/database/references optional/database/skills .agents/
 ```
 
 ## Project values

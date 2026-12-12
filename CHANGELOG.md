@@ -35,6 +35,10 @@ stable points. Each snapshot records the payload commit and tree to pin.
   `node_modules/` as an advisory check, because installed copies lag
   the payload until the follow-up self-sync. The Husky pre-commit hook
   runs lint-staged on staged files.
+- Payload Markdown now conforms to the lint defaults (with MD013 off):
+  core and optional-bundle agents carry an H1 title, fenced blocks are
+  labeled, template placeholders render literally, and tables and
+  command prompt formatting follow Prettier and markdownlint.
 
 ### Changed
 

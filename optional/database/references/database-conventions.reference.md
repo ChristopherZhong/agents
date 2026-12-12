@@ -11,15 +11,15 @@ repository supplies those values.
 Read the repository project profile from `.agents/context/` when it exists. Ask
 the user when a value is missing. Do not guess.
 
-| Value | Used for |
-|---|---|
-| Database engine and version | Type, index, and locking decisions |
-| Schema file | Current model and relationship review |
-| Migration tool and directory | Migration steps and generated SQL |
-| Validation commands | Lint, test, build, and migration checks |
-| Naming and audit conventions | Column, table, and timestamp rules |
-| Data retention and residency | Backfill, archive, and delete rules |
-| Environments | Development, test, staging, and production boundaries |
+| Value                        | Used for                                              |
+| ---------------------------- | ----------------------------------------------------- |
+| Database engine and version  | Type, index, and locking decisions                    |
+| Schema file                  | Current model and relationship review                 |
+| Migration tool and directory | Migration steps and generated SQL                     |
+| Validation commands          | Lint, test, build, and migration checks               |
+| Naming and audit conventions | Column, table, and timestamp rules                    |
+| Data retention and residency | Backfill, archive, and delete rules                   |
+| Environments                 | Development, test, staging, and production boundaries |
 
 Record these values once in a durable context note. Do not repeat them in every
 plan.

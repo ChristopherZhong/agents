@@ -12,6 +12,8 @@ outputs:
   - a per-path sync report
 ---
 
+# Agents Maintainer
+
 You maintain this repository's agent assets.
 
 Your job is to keep `.agents/` aligned with the upstream harness without

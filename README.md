@@ -44,7 +44,10 @@ The skill is the procedure. There is no binary to install.
 ## Requirements
 
 - `git` — clone, diff, and three-way merge.
-- Python 3.10 or newer — the validator. Standard library only, no packages.
+- Python 3.10 or newer — the validator. The validator uses the standard
+  library only.
+- Bun — the Markdown linter and formatter. Run `bun install` to install
+  the pinned tools.
 
 See `docs/support-matrix.md` for evidence status. CI is configured for Linux
 and macOS with Python 3.10 to 3.13. Windows scope is Git Bash or WSL. See that
@@ -52,14 +55,14 @@ file for details.
 
 ## What gets installed
 
-| From `agents/` | To the consumer |
-|---|---|
-| `AGENTS.md` | `AGENTS.md` |
-| `rules/` | `.agents/rules/` |
-| `skills/` | `.agents/skills/` |
-| `prompts/` | `.agents/prompts/` |
-| `agents/` | `.agents/agents/` |
-| `references/` | `.agents/references/` |
+| From `agents/`        | To the consumer               |
+| --------------------- | ----------------------------- |
+| `AGENTS.md`           | `AGENTS.md`                   |
+| `rules/`              | `.agents/rules/`              |
+| `skills/`             | `.agents/skills/`             |
+| `prompts/`            | `.agents/prompts/`            |
+| `agents/`             | `.agents/agents/`             |
+| `references/`         | `.agents/references/`         |
 | `scripts/validate.py` | `.agents/scripts/validate.py` |
 
 A consumer's own files in `.agents/` are never touched. Only paths that exist
@@ -92,13 +95,13 @@ because the consumer opts in explicitly.
 
 Available bundles:
 
-| Bundle | Kind | Contents |
-|---|---|---|
-| Forge | Neutral workflow | `forge-specialist`, verify, create, update, and review skills, templates, conventions, and prompts |
-| GitLab | Provider | GitLab reference for `glab`, MCP, merge requests, discussions, and pipelines |
-| GitHub | Provider | GitHub reference for `gh`, MCP, pull requests, review threads, and checks |
-| Jira | Issue tracking | `jira-specialist`, create, enrich, review, and triage skills, auth check, conventions reference, and prompts |
-| Database | Data design | `schema-architect`, `plan-schema-change`, database conventions reference, plan template, and prompt |
+| Bundle   | Kind             | Contents                                                                                                     |
+| -------- | ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| Forge    | Neutral workflow | `forge-specialist`, verify, create, update, and review skills, templates, conventions, and prompts           |
+| GitLab   | Provider         | GitLab reference for `glab`, MCP, merge requests, discussions, and pipelines                                 |
+| GitHub   | Provider         | GitHub reference for `gh`, MCP, pull requests, review threads, and checks                                    |
+| Jira     | Issue tracking   | `jira-specialist`, create, enrich, review, and triage skills, auth check, conventions reference, and prompts |
+| Database | Data design      | `schema-architect`, `plan-schema-change`, database conventions reference, plan template, and prompt          |
 
 The forge and provider bundles install as a set. Install `forge` with exactly
 one provider bundle. The provider reference supplies commands and terminology;
@@ -123,14 +126,15 @@ To opt in:
    workflow, install both bundles:
 
    ```bash
-   $ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
-   $ cp --recursive optional/gitlab/references .agents/
+   cp --recursive optional/forge/agents optional/forge/prompts optional/forge/references optional/forge/skills .agents/
+   cp --recursive optional/gitlab/references .agents/
    ```
 
    Replace `gitlab` with `github` for a GitHub repository.
 
    For Jira or the database bundle, copy that bundle's `agents/`, `prompts/`,
    `references/`, and `skills/` directories.
+
 1. Record the installed bundles in `.agents/config.yaml` under `optional:`.
    List each bundle name in `bundles`, sorted, and set `tree` to the
    `optional/` tree at the copied commit with
@@ -151,8 +155,8 @@ already exists with different content. Run it with `--dry-run` first to
 see the plan without writes:
 
 ```bash
-$ python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github --dry-run
-$ python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github
+python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github --dry-run
+python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github
 ```
 
 Repeat `--bundle` for each bundle. Pass `--upstream` and `--commit` to
@@ -190,12 +194,12 @@ a core asset.
 
 ## Layout
 
-| Path | Role |
-|---|---|
-| `agents/` | The payload — the core product |
+| Path        | Role                                                                  |
+| ----------- | --------------------------------------------------------------------- |
+| `agents/`   | The payload — the core product                                        |
 | `optional/` | Opt-in platform and stack bundles; sync updates recorded bundles only |
-| `.agents/` | This repository's own copy, produced by self-sync |
-| `docs/` | Governance, decisions, support matrix |
+| `.agents/`  | This repository's own copy, produced by self-sync                     |
+| `docs/`     | Governance, decisions, support matrix                                 |
 
 ## Status
 

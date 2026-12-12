@@ -12,26 +12,26 @@ repository supplies those values.
 Read the repository project profile from `.agents/context/` when it exists. Ask
 the user when a value is missing. Do not guess.
 
-| Value | Used for |
-|---|---|
-| GitHub host | Authentication and browse links |
-| Owner and repository | API calls and pull-request links |
-| Default branch | Branch checks and fallback diff base |
-| Protected branches | Push and merge guards |
-| Pull-request template | Pull-request body structure |
-| Dependency installer | Local dependency refresh after checkout |
+| Value                 | Used for                                |
+| --------------------- | --------------------------------------- |
+| GitHub host           | Authentication and browse links         |
+| Owner and repository  | API calls and pull-request links        |
+| Default branch        | Branch checks and fallback diff base    |
+| Protected branches    | Push and merge guards                   |
+| Pull-request template | Pull-request body structure             |
+| Dependency installer  | Local dependency refresh after checkout |
 
 Record these values once in `.agents/context/forge.md`. Do not repeat them in
 every skill.
 
 ## Terminology
 
-| Forge term | GitHub term |
-|---|---|
-| Change request | Pull request |
-| Change-request number | Pull-request number |
-| Review thread | Review thread |
-| Check status | Check run or status check |
+| Forge term            | GitHub term               |
+| --------------------- | ------------------------- |
+| Change request        | Pull request              |
+| Change-request number | Pull-request number       |
+| Review thread         | Review thread             |
+| Check status          | Check run or status check |
 
 ## Authorization
 
@@ -51,7 +51,7 @@ harness. An organization owner may need to approve the application first.
 ### 2. GitHub CLI
 
 ```bash
-$ gh auth status
+gh auth status
 ```
 
 - Pass when the output shows an authenticated account for the expected host and
@@ -59,7 +59,7 @@ $ gh auth status
 - When the session is absent, tell the user to run:
 
 ```bash
-$ gh auth login
+gh auth login
 ```
 
 ### 3. Token fallback
@@ -68,7 +68,7 @@ When the CLI status fails but a token may be configured in the environment,
 probe it:
 
 ```bash
-$ gh api user
+gh api user
 ```
 
 - Pass when the command returns the current user without an auth error.
@@ -85,26 +85,26 @@ Do not invent MCP tool names. Inspect the enabled tool list first.
 ### Create
 
 ```bash
-$ gh pr create --base <target> --head <branch> --title <title> --body <body>
+gh pr create --base <target> --head <branch> --title <title> --body <body>
 ```
 
 ### Update
 
 ```bash
-$ gh pr edit <number> --body <body>
+gh pr edit <number> --body <body>
 ```
 
 ### List and view
 
 ```bash
-$ gh pr list --head <branch> --state open
-$ gh pr view <number>
+gh pr list --head <branch> --state open
+gh pr view <number>
 ```
 
 ### Diff
 
 ```bash
-$ gh pr diff <number>
+gh pr diff <number>
 ```
 
 ## Duplicate detection
@@ -113,7 +113,7 @@ List open pull requests for the source branch before you create one. Return the
 existing URL instead of creating a duplicate.
 
 ```bash
-$ gh pr list --head <branch> --state open
+gh pr list --head <branch> --state open
 ```
 
 ## Pull-request body
@@ -133,7 +133,7 @@ Merge only when the user asked. Do not merge on a protected branch without the
 required checks and review.
 
 ```bash
-$ gh pr merge <number> --squash --delete-branch
+gh pr merge <number> --squash --delete-branch
 ```
 
 ## Review I/O
@@ -165,19 +165,19 @@ Filter system events and already-resolved threads out of the fetch payload.
 List issue comments to find an earlier agent review note:
 
 ```bash
-$ gh api repos/<owner>/<repo>/issues/<number>/comments
+gh api repos/<owner>/<repo>/issues/<number>/comments
 ```
 
 Delete the earlier agent review note:
 
 ```bash
-$ gh api repos/<owner>/<repo>/issues/comments/<comment-id> --method DELETE
+gh api repos/<owner>/<repo>/issues/comments/<comment-id> --method DELETE
 ```
 
 Post the main review note:
 
 ```bash
-$ gh pr comment <number> --body <body>
+gh pr comment <number> --body <body>
 ```
 
 ### Review threads
@@ -185,13 +185,13 @@ $ gh pr comment <number> --body <body>
 Fetch review threads with the GraphQL API:
 
 ```bash
-$ gh api graphql --field query='query { repository(owner: "<owner>", name: "<repo>") { pullRequest(number: <number>) { reviewThreads(first: 100) { nodes { id isResolved isOutdated path line comments(first: 50) { nodes { id body author { login } path line } } } } } } }'
+gh api graphql --field query='query { repository(owner: "<owner>", name: "<repo>") { pullRequest(number: <number>) { reviewThreads(first: 100) { nodes { id isResolved isOutdated path line comments(first: 50) { nodes { id body author { login } path line } } } } } } }'
 ```
 
 Resolve a review thread:
 
 ```bash
-$ gh api graphql --field query='mutation { resolveReviewThread(input: { threadId: "<thread-id>" }) { thread { id isResolved } } }'
+gh api graphql --field query='mutation { resolveReviewThread(input: { threadId: "<thread-id>" }) { thread { id isResolved } } }'
 ```
 
 ### Inline comments
@@ -199,7 +199,7 @@ $ gh api graphql --field query='mutation { resolveReviewThread(input: { threadId
 Post an inline comment on a changed line:
 
 ```bash
-$ gh api repos/<owner>/<repo>/pulls/<number>/comments --method POST --field body=<body> --field commit_id=<head-sha> --field path=<path> --field line=<line> --field side=RIGHT
+gh api repos/<owner>/<repo>/pulls/<number>/comments --method POST --field body=<body> --field commit_id=<head-sha> --field path=<path> --field line=<line> --field side=RIGHT
 ```
 
 Use `side=LEFT` only for a removed line. Add `start_line` and `start_side` for a
@@ -208,7 +208,7 @@ multi-line comment. Query the pull request when a field is missing.
 ### Check status
 
 ```bash
-$ gh pr checks <number>
+gh pr checks <number>
 ```
 
 ## Branch and push safety

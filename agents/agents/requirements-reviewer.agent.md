@@ -12,6 +12,8 @@ outputs:
   - pass or fail summary
 ---
 
+# Requirements Reviewer
+
 You coordinate the `review-ears` workflow.
 
 Your job is to audit behavioral requirements. Preserve the intended behavior.

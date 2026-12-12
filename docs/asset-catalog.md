@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 26 skills, 13 agents, and 18 prompts. Those assets total 3598 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 26 skills, 13 agents, and 18 prompts. Those assets total 3626 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Skill triggers are the frontmatter `description` values.
 Prompt and agent links come from their `.agents/...` references.
@@ -15,7 +15,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 ## Skills
 
 | Skill | Trigger | Lines | Prompts | Agents |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | [`align-assets`](../agents/skills/align-assets/SKILL.md) | Use when reviewing existing agents, skills, and prompts so related workflow assets can be linked together, deduplicated, and kept consistent. | 46 | `align-related-ai-assets` | `ai-asset-alignment-maintainer` |
 | [`analyze-composition-conflicts`](../agents/skills/analyze-composition-conflicts/SKILL.md) | Use when an AI asset and its linked skill, prompt, agent, rule, or reference files may conflict, so cross-file precedence and alignment can be checked. | 36 | - | - |
 | [`analyze-semantic-ambiguity`](../agents/skills/analyze-semantic-ambiguity/SKILL.md) | Use when terms or instructions in an AI asset allow multiple reasonable interpretations and concrete rewrites are needed. | 29 | - | - |
@@ -46,7 +46,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 ## Agents
 
 | Agent | Description | Skills | Prompts |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | [`adr-author`](../agents/agents/adr-author.agent.md) | Use when a durable architecture decision needs an ADR, or an existing ADR needs to be aligned with repository format. | `create-adr` | `create-adr` |
 | [`agents-maintainer`](../agents/agents/agents-maintainer.agent.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | `sync-agents` | - |
 | [`ai-asset-alignment-maintainer`](../agents/agents/ai-asset-alignment-maintainer.agent.md) | Use when reviewing existing agents, skills, and prompts for overlap so related workflow assets can be linked, deduplicated, and kept consistent. | `align-assets` | `align-related-ai-assets` |
@@ -64,7 +64,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 ## Prompts
 
 | Prompt | Title | Skills |
-|---|---|---|
+| --- | --- | --- |
 | [`agent-design`](../agents/prompts/agent-design.prompt.md) | Agent Design Prompt | `design-agent` |
 | [`align-related-ai-assets`](../agents/prompts/align-related-ai-assets.prompt.md) | Align Related AI Assets Prompt | `align-assets`, `review-ai-assets` |
 | [`create-adr`](../agents/prompts/create-adr.prompt.md) | Create ADR Prompt | `create-adr` |
@@ -100,8 +100,8 @@ The `review-ai-assets` skill routes its semantic domain to these skills:
 Run these commands from the repository root:
 
 ```bash
-$ python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md
-$ python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md --check
+python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md
+python3 tools/generate-asset-catalog.py --root . --output docs/asset-catalog.md --check
 ```
 
 The first command writes the catalog.

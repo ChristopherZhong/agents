@@ -1,4 +1,4 @@
-# Schema Change Plan: <title>
+# Schema Change Plan: `<title>`
 
 Use this template to write a plan. Do not apply the change from this file.
 
@@ -47,8 +47,8 @@ Use this template to write a plan. Do not apply the change from this file.
 ## Indexes
 
 | Index | Query or constraint | Type | Write cost |
-|---|---|---|---|
-| | | | |
+| ----- | ------------------- | ---- | ---------- |
+|       |                     |      |            |
 
 ## Type and DTO updates
 
