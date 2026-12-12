@@ -20,14 +20,32 @@ stable points. Each snapshot records the payload commit and tree to pin.
 - `.github/workflows/self-sync.yml` opens a self-sync follow-up issue after a
   payload change lands on `main`. The workflow is specific to this repository
   and merges nothing (see `docs/adr/0019-decoupled-self-sync.md`).
-- `scripts/install-optional-bundle.py` installs a named optional bundle into a
-  consumer `.agents/` tree and records it in `.agents/config.yaml`. It
-  supports `--dry-run` and refuses unknown bundles and a forge bundle without
-  exactly one provider bundle.
-- Reproducible `sync-agents` fixture tests under `tests/`, with a
-  repository-only classification prototype in `tests/sync_classify.py`.
-  The tests reproduce the cases in `docs/sync-cases.md` against scratch
-  repositories. They do not ship in the payload.
+- The `manage-optional-bundles` skill installs and removes named optional
+  bundles in a consumer `.agents/` tree and records them in
+  `.agents/config.yaml`. It supports `--dry-run` and refuses unknown bundles
+  and any file that differs from the recorded snapshot.
+- Standard Python layout (ADR 0020). The root `scripts/` directory is gone;
+  checkout-only Python lives in `tools/`, and workflow glue lives in
+  `tools/ci/`. The workflows no longer carry inline Python.
+  `tools/ci/recorded-config.py` replaces the three duplicated config parsers,
+  and `tools/ci/render-self-sync-issue.py` renders the self-sync issue body
+  from `tools/ci/self-sync-issue.template.md`. Bundle install and remove
+  live in one shipped `manage-optional-bundles` skill, which fetches the
+  recorded upstream automatically; removal deletes only
+  recorded-snapshot files. Installs auto-include dependencies and
+  removals refuse while dependents remain. Forge also accepts a
+  bring-your-own provider reference, so an unshipped provider needs no
+  upstream bundle. Forge needs no provider bundle at all: review works
+  on local git alone (ADR 0021). Tests were added for the
+  catalog generator,
+  the bundle manager helper, the CI scripts, and the
+  rename-files reference replacer. The validator tests moved to the
+  mirrored path `tests/agents/scripts/test_validate.py`.
+- Reproducible `sync-agents` fixture tests under
+  `tests/agents/skills/sync-agents/`, with a repository-only classification
+  prototype beside them. The tests reproduce the cases in
+  `docs/sync-cases.md` against scratch repositories. They do not ship in
+  the payload.
 - Markdown lint and format tooling as pinned Bun dev dependencies:
   `markdownlint-cli2`, Prettier, lint-staged, and Husky. Configuration
   lives in `.markdownlint-cli2.jsonc`, `prettier.config.ts`, and
@@ -52,7 +70,7 @@ stable points. Each snapshot records the payload commit and tree to pin.
   document is a dated analysis of one named consumer repository. Its durable
   implementation outcomes are recorded in ADR 0013 through ADR 0019. The
   archive is indexed in `docs/history/README.md`.
-- CI now validates on Ubuntu and macOS with Python 3.10 through 3.13 and
+- CI now validates on Ubuntu and macOS with Python 3.11 through 3.15 and
   records portability evidence in `docs/support-matrix.md`.
 - Payload text no longer assumes this repository's decoupled self-sync
   workflow or the presence of `QUESTIONS.md`/`SUGGESTIONS.md`. `sync-agents`,

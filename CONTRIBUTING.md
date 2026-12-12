@@ -11,7 +11,7 @@ A change that does not affect `agents/` or `optional/` does not reach consumers.
 ## Prerequisites
 
 - `git`
-- Python 3.10 or newer for the validator. The validator uses the standard library only.
+- Python 3.11 or newer for the validator. The validator uses the standard library only.
 - Bun for the Markdown linter. Run `bun install` to install the pinned tools and the Husky pre-commit hook. The hook runs Prettier and markdownlint on staged files.
 
 ## Rules that cannot be broken
@@ -58,6 +58,44 @@ bundle-relative path when a consumer copies the bundle's asset directories into
 Do not add a `mode` field, an id, or any other state marker to frontmatter. A
 file's state is derived from presence at the recorded commit, at HEAD, and on
 disk. The validator rejects `mode`.
+
+### Python code layout and tests
+
+Python lives in three places, by ownership (see
+`docs/adr/0020-python-code-layout.md`):
+
+- `agents/scripts/` — shipped shared code; consumers install it to
+  `.agents/scripts/`.
+- `agents/skills/<skill>/` — shipped helpers that travel with their skill
+  (the optional-bundle manager lives with its skill).
+- `tools/` — checkout-only code that runs from a clone of this repository
+  and never installs into a consumer tree. Workflow glue lives in
+  `tools/ci/`. There is no root `scripts/` directory.
+
+Workflow files contain no inline Python. Call a script under `tools/ci/`
+instead, and keep its data template beside the script.
+
+Place each test by the same rule:
+
+- Code under `tools/` is tested by a co-located `test_<name>.py` in the
+  same directory.
+- Shipped code under `agents/` is tested from the mirrored path
+  `tests/agents/<path>/test_<name>.py`, so the test does not ship inside
+  the payload.
+
+Run both suites from the repository root:
+
+```bash
+python3 -m unittest discover --start-directory tests --verbose
+python3 -m unittest discover --start-directory tools --verbose
+```
+
+Workflow files contain no inline Python. Workflow glue lives in
+`tools/ci/` with a co-located test. A machine-substituted workflow template
+is a `<name>.template.md` file beside its renderer (see the Templates
+section in `.agents/rules/markdown.rule.md`). The renderer fails closed: a
+leftover `$NAME` token with a required name stops the run instead of
+posting a half-rendered body.
 
 ## Adding or changing an asset
 
@@ -198,5 +236,5 @@ error.
 
 GitHub Actions also runs the strict validator on pushes to `main` and pull
 requests targeting `main`. The CI matrix is configured for `ubuntu-latest` and
-`macos-latest` with Python 3.10 to 3.13. See `docs/support-matrix.md` for the
+`macos-latest` with Python 3.11 to 3.15. See `docs/support-matrix.md` for the
 evidence status and the Windows scope (Git Bash or WSL).

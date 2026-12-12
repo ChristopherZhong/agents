@@ -1,7 +1,10 @@
 # Forge Bundle
 
-The provider-neutral change-request workflow. Install this bundle with exactly
-one provider bundle, such as `gitlab`, `github`, or another provider.
+The provider-neutral change-request workflow. This bundle installs alone.
+Add a provider bundle, such as `gitlab` or `github`, or your own provider
+reference file (bring your own provider) when you want provider commands
+ready in the tree. Without either, review uses the local git path and the
+create and update skills ask the user for provider commands in the session.
 
 ## Contents
 
@@ -23,7 +26,9 @@ cp --recursive optional/forge/agents optional/forge/prompts optional/forge/refer
 cp --recursive optional/gitlab/references .agents/
 ```
 
-Replace `gitlab` with the provider bundle that the repository uses.
+Replace `gitlab` with the provider bundle that the repository uses, when the
+repository uses a shipped provider. Skip that copy for a bring-your-own
+provider or for no provider.
 
 ## Provider profile
 

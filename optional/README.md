@@ -21,7 +21,7 @@ supplies the commands, terminology, and authorization for one platform.
 
 | Bundle     | Kind            | Install with | Contents                                                    |
 | ---------- | --------------- | ------------ | ----------------------------------------------------------- |
-| `forge`    | Change requests | one provider | Neutral workflow, specialist, templates, and conventions    |
+| `forge`    | Change requests | —            | Neutral workflow, specialist, templates, and conventions    |
 | `gitlab`   | Provider        | `forge`      | GitLab commands, terminology, authentication, and MCP notes |
 | `github`   | Provider        | `forge`      | GitHub commands, terminology, authentication, and MCP notes |
 | `jira`     | Issue tracking  | —            | Jira specialist, skills, conventions, and prompts           |
@@ -67,7 +67,11 @@ sync. Sync never installs a bundle that is not recorded.
 ## Provider profile
 
 The `forge` skills read the provider reference from the project profile. Record
-these values once in `.agents/context/forge.md`:
+these values once in `.agents/context/forge.md`. `forge` installs alone —
+no provider bundle is required. Add a provider bundle, or bring your own
+provider (write a reference file that covers the contract sections and point
+the profile `reference:` value at it), when you want provider commands ready
+in the tree:
 
 | Key                       | Meaning                                                                       |
 | ------------------------- | ----------------------------------------------------------------------------- |
