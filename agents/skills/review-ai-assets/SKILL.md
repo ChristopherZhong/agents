@@ -32,7 +32,7 @@ copy or restate that workflow in this skill.
 
 ### Structural
 
-Check names, metadata, Markdown structure, repository references, and layout.
+Check names, metadata, Markdown structure, repository references, layout, and duplicate prose.
 
 - Run `.agents/scripts/validate.py --strict`.
 - Use `.agents/skills/validate-ai-assets/SKILL.md` for
@@ -75,7 +75,8 @@ Check voice, terminology, redundancy, alignment, and token efficiency:
 - Use `.agents/skills/review-prompts/SKILL.md` for prompt voice,
   duplication, and coverage.
 - Use `.agents/skills/align-assets/SKILL.md` for cross-asset
-  alignment and duplication.
+  alignment, whole-repository information duplication, and canonical
+  ownership.
 
 ### Automation opportunities
 

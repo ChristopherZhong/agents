@@ -13,8 +13,9 @@ User-facing prompt reference:
 
 ## Scope
 
-This skill checks asset layout and naming conventions. It does not review asset
-content or semantics.
+This skill checks asset layout, naming conventions, and verbatim duplicate
+prose. It does not judge semantic duplication; the `align-assets` skill owns
+that judgment.
 
 ## Inputs to inspect
 
@@ -37,6 +38,9 @@ content or semantics.
 1. If `optional/` exists, confirm each bundle has a `README.md` and at least
    one asset directory. The validator scans each bundle for naming,
    frontmatter, and references. Optional bundles are exempt from genericity.
+1. Duplicate-prose findings are warnings. Report each warning with both
+   locations. Do not delete a copy automatically; semantic triage belongs
+   to `.agents/skills/align-assets/SKILL.md`.
 1. If validation reports an error, fix the reported issue before reporting
    completion.
 1. Re-run the validator and confirm it passes.

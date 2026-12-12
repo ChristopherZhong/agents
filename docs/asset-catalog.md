@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 28 skills, 13 agents, and 19 prompts. Those assets total 4506 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 28 skills, 13 agents, and 19 prompts. Those assets total 4549 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Skill triggers are the frontmatter `description` values.
 Prompt and agent links come from their `.agents/...` references.
@@ -16,7 +16,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 
 | Skill | Trigger | Lines | Prompts | Agents |
 | --- | --- | --- | --- | --- |
-| [`align-assets`](../agents/skills/align-assets/SKILL.md) | Use when reviewing existing agents, skills, and prompts so related workflow assets can be linked together, deduplicated, and kept consistent. | 46 | `align-related-ai-assets` | `ai-asset-alignment-maintainer` |
+| [`align-assets`](../agents/skills/align-assets/SKILL.md) | Use when agents, skills, prompts, rules, references, or docs may maintain the same information in more than one place, so each topic gets one canonical owner and the rest link to it. | 75 | `align-related-ai-assets` | `ai-asset-alignment-maintainer` |
 | [`analyze-composition-conflicts`](../agents/skills/analyze-composition-conflicts/SKILL.md) | Use when an AI asset and its linked skill, prompt, agent, rule, or reference files may conflict, so cross-file precedence and alignment can be checked. | 36 | - | - |
 | [`analyze-semantic-ambiguity`](../agents/skills/analyze-semantic-ambiguity/SKILL.md) | Use when terms or instructions in an AI asset allow multiple reasonable interpretations and concrete rewrites are needed. | 29 | - | - |
 | [`assess-cognitive-load`](../agents/skills/assess-cognitive-load/SKILL.md) | Use when AI asset instructions may be too complex, contain excessive nested conditions, or are likely to be misapplied. | 29 | - | - |
@@ -36,14 +36,14 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`onboard-contributor`](../agents/skills/onboard-contributor/SKILL.md) | Use when explaining this repository to a new contributor, producing an accurate overview of what exists today, how it is organized, and where to start. | 67 | `repo-onboarding` | - |
 | [`rename-files`](../agents/skills/rename-files/SKILL.md) | Use when renaming repository files or directories and updating related references across the repo. | 42 | - | - |
 | [`resolve-questions`](../agents/skills/resolve-questions/SKILL.md) | Use when QUESTIONS.md or SUGGESTIONS.md contains explicit answers or accepted decisions that should be applied to repository files and removed from the open backlog. | 45 | `resolve-answered-questions` | `question-resolution-maintainer` |
-| [`review-ai-assets`](../agents/skills/review-ai-assets/SKILL.md) | Use when a combined quality review of agents, skills, prompts, and their composition is needed across structural, semantic, behavioral, and maintainability domains. | 109 | `align-related-ai-assets`, `review-ai-assets` | `ai-asset-reviewer` |
+| [`review-ai-assets`](../agents/skills/review-ai-assets/SKILL.md) | Use when a combined quality review of agents, skills, prompts, and their composition is needed across structural, semantic, behavioral, and maintainability domains. | 110 | `align-related-ai-assets`, `review-ai-assets` | `ai-asset-reviewer` |
 | [`review-ears`](../agents/skills/review-ears/SKILL.md) | Use when a specification or design document needs an EARS audit of behavioral requirements for syntax, testable obligations, and correct SHALL statements. | 73 | `review-ears` | `requirements-reviewer` |
 | [`review-prompts`](../agents/skills/review-prompts/SKILL.md) | Use when reusable prompts in `.agents/prompts` need analysis for contradictions, inconsistencies, and gaps. | 105 | `review-prompts` | - |
 | [`review-skill`](../agents/skills/review-skill/SKILL.md) | Use when a skill is new or changed and needs a review of naming, scope, workflow, safety, and token load before it is kept. | 106 | `review-skill` | `skill-reviewer` |
 | [`review-ste100`](../agents/skills/review-ste100/SKILL.md) | Use when a document needs an ASD-STE100 prose audit for clarity, short sentences, active voice, and consistent terms. | 73 | `review-ste100` | `prose-reviewer` |
 | [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 476 | - | `agents-maintainer` |
 | [`sync-docs`](../agents/skills/sync-docs/SKILL.md) | Use when updating or reviewing documentation in this repository so README, AGENTS, prompts, suggestions, and questions stay consistent with the actual files and workflows. | 42 | `documentation-review` | `docs-auditor` |
-| [`validate-ai-assets`](../agents/skills/validate-ai-assets/SKILL.md) | Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation. | 47 | `validate-ai-assets` | `ai-assets-maintainer` |
+| [`validate-ai-assets`](../agents/skills/validate-ai-assets/SKILL.md) | Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation. | 51 | `validate-ai-assets` | `ai-assets-maintainer` |
 
 ## Agents
 
@@ -51,7 +51,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | --- | --- | --- | --- |
 | [`adr-author`](../agents/agents/adr-author.agent.md) | Use when a durable architecture decision needs an ADR, or an existing ADR needs to be aligned with repository format. | `create-adr` | `create-adr` |
 | [`agents-maintainer`](../agents/agents/agents-maintainer.agent.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | `sync-agents` | - |
-| [`ai-asset-alignment-maintainer`](../agents/agents/ai-asset-alignment-maintainer.agent.md) | Use when reviewing existing agents, skills, and prompts for overlap so related workflow assets can be linked, deduplicated, and kept consistent. | `align-assets` | `align-related-ai-assets` |
+| [`ai-asset-alignment-maintainer`](../agents/agents/ai-asset-alignment-maintainer.agent.md) | Use when reviewing agents, skills, prompts, rules, and references for overlap so related assets can be linked, deduplicated, and kept consistent. | `align-assets` | `align-related-ai-assets` |
 | [`ai-asset-reviewer`](../agents/agents/ai-asset-reviewer.agent.md) | Use to run structural, semantic, behavioral, and editorial quality reviews across agents, skills, prompts, rules, and references. | `review-ai-assets` | `review-ai-assets` |
 | [`ai-assets-maintainer`](../agents/agents/ai-assets-maintainer.agent.md) | Use when creating or updating prompts, agents, skills, or shared AI workflow conventions for this repository. | `design-agent`, `validate-ai-assets` | - |
 | [`docs-auditor`](../agents/agents/docs-auditor.agent.md) | Use for documentation drift, README and AGENTS consistency checks, prompt catalog maintenance, and updates that should stay aligned with the actual repository contents. | `sync-docs` | `documentation-review` |
