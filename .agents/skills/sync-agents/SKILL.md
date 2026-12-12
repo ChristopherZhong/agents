@@ -231,11 +231,9 @@ conflict. Apply the same presentation to optional bundle files. For an optional
 file, name the bundle and the bundle-relative path first, then the installed
 `.agents/` path.
 
-When `forge` is recorded, verify that exactly one provider bundle is also
-recorded. Read the provider list from the optional index in the clone: the
-bundles whose manifest row says `Install with` is `forge`. When the recorded
-set has no provider or more than one provider, stop and ask before writing any
-optional file. Do not guess which provider applies.
+No bundle pairing is required. `forge` may be recorded alone, with one
+provider bundle, or with several. Do not stop to verify a provider for
+`forge`; the recorded set is the user's choice.
 
 For each, present:
 
