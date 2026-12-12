@@ -40,6 +40,27 @@ jobs:
       - name: Run validator tests
         run: python3 -m unittest discover --start-directory tests --verbose
 
+  # Advisory for now: installed copies (.agents/, root AGENTS.md) lag
+  # the payload between a payload PR and its follow-up self-sync
+  # (ADR 0019), so lint findings there correct themselves at the next
+  # sync. Once that sync has landed and the copies are lint-clean
+  # mirrors, remove continue-on-error and add this job to the gate
+  # job's needs. The blocking check until then is lint-staged at
+  # commit time, on staged files only.
+  markdownlint:
+    name: Markdown lint
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install markdownlint-cli2
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Lint all Markdown
+        run: bun run markdownlint-cli2 "**/*.md"
+
   # Gate job: the stable required check. Branch rules require the
   # exact context "Validate AI assets"; a matrix job can never
   # provide it because GitHub appends the matrix values to matrix

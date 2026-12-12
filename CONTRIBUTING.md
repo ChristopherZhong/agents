@@ -12,6 +12,7 @@ A change that does not affect `agents/` or `optional/` does not reach consumers.
 
 - `git`
 - Python 3.10 or newer for the validator. The validator uses the standard library only.
+- Bun for the Markdown linter. Run `bun install` to install the pinned tools and the Husky pre-commit hook. The hook runs Prettier and markdownlint on staged files.
 
 ## Rules that cannot be broken
 
@@ -64,6 +65,7 @@ For a core asset:
 
 1. Edit or add files under `agents/`.
 1. Run `python3 .agents/scripts/validate.py --strict`.
+1. Run `bun run markdownlint-cli2 "**/*.md"`.
 1. Commit only the payload change in a payload pull request. Do not update
    `/.agents/` or `/AGENTS.md` in that pull request.
 1. Merge the payload pull request into `main`.
