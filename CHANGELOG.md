@@ -28,6 +28,13 @@ stable points. Each snapshot records the payload commit and tree to pin.
   repository-only classification prototype in `tests/sync_classify.py`.
   The tests reproduce the cases in `docs/sync-cases.md` against scratch
   repositories. They do not ship in the payload.
+- Markdown lint and format tooling as pinned Bun dev dependencies:
+  `markdownlint-cli2`, Prettier, lint-staged, and Husky. Configuration
+  lives in `.markdownlint-cli2.jsonc`, `prettier.config.ts`, and
+  `lint-staged.config.ts`. CI lints all Markdown except
+  `node_modules/` as an advisory check, because installed copies lag
+  the payload until the follow-up self-sync. The Husky pre-commit hook
+  runs lint-staged on staged files.
 
 ### Changed
 

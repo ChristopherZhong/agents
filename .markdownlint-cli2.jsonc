@@ -1,0 +1,18 @@
+{
+  "config": {
+    // MD013 stays disabled: line length is left to prose wrapping.
+    "MD013": false,
+    // MD024 allows duplicate headings under different parents, as
+    // CHANGELOG.md repeats Added/Changed per dated snapshot.
+    "MD024": {
+      "siblings_only": true,
+    },
+  },
+  // node_modules is third-party. docs/asset-catalog.md is generated:
+  // its generator owns its format (see .prettierignore), so lint the
+  // generator's source output rules there, not the generated file.
+  // Installed copies (.agents/, root AGENTS.md) are linted too; CI
+  // treats findings as advisory while they lag the payload between a
+  // payload PR and its self-sync.
+  "ignores": ["node_modules/**", "docs/asset-catalog.md"],
+}

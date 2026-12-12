@@ -10,3 +10,8 @@ updates:
     schedule:
       cronjob: "0 1 * * *"
       interval: "cron"
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      cronjob: "0 1 * * *"
+      interval: "cron"
