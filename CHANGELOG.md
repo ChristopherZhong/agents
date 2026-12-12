@@ -14,6 +14,13 @@ stable points. Each snapshot records the payload commit and tree to pin.
 - The sync classification prototype now loads `.agents/config.yaml`, classifies
   a recorded optional bundle, and runs the Step 8 completeness heuristics.
   Fixture tests cover each part.
+- Duplicate-prose warnings in the validator. Verbatim Markdown paragraphs
+  of at least ten words that are maintained in more than one canonical
+  file are reported across the repository, as warnings. Self-sync mirrors,
+  the generated asset catalog, the changelog, optional-bundle
+  self-containment, and recorded boilerplate are exempt. The `align-assets`
+  skill now covers the same information in different words, across rules,
+  references, and docs, and assigns one canonical owner per topic.
 - Validator tests under `tests/` that exercise the validator on temporary
   fixture trees and temporary git repositories. CI runs them on pushes to
   `main` and pull requests targeting `main`.

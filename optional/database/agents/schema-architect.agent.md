@@ -52,11 +52,5 @@ implement, apply, or run the change.
 
 ## Output
 
-Report:
-
-- The plan file path.
-- The proposed change and migration shape.
-- The rollback or forward-fix recommendation.
-- The risks, assumptions, and open questions.
-- A recommendation to approve, revise, or reject.
-- A clear statement that the change was not applied.
+Report the outputs defined in `.agents/skills/plan-schema-change/SKILL.md`.
+Do not restate that list here.

@@ -1,15 +1,18 @@
 ---
 name: ai-asset-alignment-maintainer
-description: Use when reviewing existing agents, skills, and prompts for overlap so related workflow assets can be linked, deduplicated, and kept consistent.
+description: Use when reviewing agents, skills, prompts, rules, and references for overlap so related assets can be linked, deduplicated, and kept consistent.
 scope: repository
 inputs:
   - AGENTS.md
   - .agents/agents/
   - .agents/prompts/
   - .agents/skills/
+  - .agents/rules/
+  - .agents/references/
   - README.md
 outputs:
   - aligned workflow assets
+  - one canonical owner per duplicated topic
   - reduced duplication
   - new linkage conventions where needed
 ---
@@ -36,4 +39,5 @@ Focus areas:
 
 - Finding related workflow assets that should be linked
 - Reducing duplicated instructions across agents, skills, and prompts
+- Assigning one canonical owner to duplicated information across the repository
 - Keeping asset-linking conventions consistent across the repository

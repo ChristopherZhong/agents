@@ -1070,6 +1070,123 @@ class CheckPayloadTests(FixtureTestCase):
         self.assertEqual(validate.check_payload(self.root, True), [])
 
 
+class CheckDuplicateProseTests(FixtureTestCase):
+    PARAGRAPH = (
+        "Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo.\n"
+    )
+
+    def test_happy_payload_has_no_findings(self):
+        self.build_happy_payload()
+        self.assertEqual(validate.check_duplicate_prose(self.root, True), [])
+
+    def test_duplicate_paragraph_across_files_warns(self):
+        self.build_happy_payload()
+        self.write_payload("references/topic.reference.md", "# Topic\n\n" + self.PARAGRAPH)
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + self.PARAGRAPH)
+        findings = validate.check_duplicate_prose(self.root, True)
+        self.assertEqual(len(findings), 1, findings)
+        path, severity, message = findings[0]
+        self.assertEqual(severity, "warning")
+        self.assertTrue(path.as_posix().endswith("rules/example.rule.md"), path)
+        self.assertIn("duplicate prose (11 words)", message)
+        self.assertIn("agents/references/topic.reference.md:3", message)
+
+    def test_formatting_differences_still_count_as_duplicate(self):
+        self.build_happy_payload()
+        self.write_payload("references/topic.reference.md", "# Topic\n\n" + self.PARAGRAPH)
+        formatted = (
+            "**ALPHA** bravo [charlie](https://example.com/charlie) delta\n"
+            "echo foxtrot golf hotel india juliet kilo.\n"
+        )
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + formatted)
+        findings = validate.check_duplicate_prose(self.root, True)
+        self.assertEqual(len(findings), 1, findings)
+
+    def test_duplicate_paragraph_within_one_file_warns(self):
+        self.build_happy_payload()
+        self.write_payload(
+            "rules/example.rule.md",
+            "# Rule\n\n" + self.PARAGRAPH + "\n" + self.PARAGRAPH,
+        )
+        findings = validate.check_duplicate_prose(self.root, True)
+        self.assertEqual(len(findings), 1, findings)
+        self.assertIn("also at agents/rules/example.rule.md:3", findings[0][2])
+
+    def test_short_duplicate_is_ignored(self):
+        self.build_happy_payload()
+        short = "Alpha bravo charlie delta echo.\n"
+        self.write_payload("references/topic.reference.md", "# Topic\n\n" + short)
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + short)
+        self.assertEqual(validate.check_duplicate_prose(self.root, True), [])
+
+    def test_installed_mirror_copy_is_not_a_duplicate(self):
+        self.build_happy_payload()
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + self.PARAGRAPH)
+        self.assertEqual(validate.check_duplicate_prose(self.root, True), [])
+
+    def test_changelog_and_generated_catalog_are_skipped(self):
+        self.build_happy_payload()
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + self.PARAGRAPH)
+        self.write("CHANGELOG.md", "# Changelog\n\n" + self.PARAGRAPH)
+        self.write("docs/asset-catalog.md", "# Catalog\n\n" + self.PARAGRAPH)
+        self.assertEqual(validate.check_duplicate_prose(self.root, True), [])
+
+    def test_duplicate_only_inside_optional_bundles_is_skipped(self):
+        self.build_happy_payload()
+        self.write(
+            "optional/demo/references/topic.reference.md",
+            "# Topic\n\n" + self.PARAGRAPH,
+        )
+        self.write(
+            "optional/other/references/topic.reference.md",
+            "# Topic\n\n" + self.PARAGRAPH,
+        )
+        self.assertEqual(validate.check_duplicate_prose(self.root, True), [])
+
+    def test_duplicate_between_core_and_optional_bundle_warns(self):
+        self.build_happy_payload()
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + self.PARAGRAPH)
+        self.write(
+            "optional/demo/references/topic.reference.md",
+            "# Topic\n\n" + self.PARAGRAPH,
+        )
+        findings = validate.check_duplicate_prose(self.root, True)
+        self.assertEqual(len(findings), 1, findings)
+        self.assertEqual(findings[0][1], "warning")
+        self.assertIn("agents/rules/example.rule.md", findings[0][2])
+
+    def test_exempt_boilerplate_is_skipped(self):
+        self.build_happy_payload()
+        boilerplate = (
+            "Use that prompt when you want a short reusable invocation for "
+            "this workflow. Treat this skill as the procedural source of "
+            "truth and keep the prompt concise.\n"
+        )
+        self.write_payload("references/topic.reference.md", "# Topic\n\n" + boilerplate)
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + boilerplate)
+        self.assertEqual(validate.check_duplicate_prose(self.root, True), [])
+
+    def test_installed_mode_scans_root_agents_file(self):
+        self.build_happy_installed()
+        self.write("AGENTS.md", "# Agents\n\n" + self.PARAGRAPH)
+        self.write(".agents/rules/example.rule.md", "# Rule\n\n" + self.PARAGRAPH)
+        findings = validate.check_duplicate_prose(self.root, False)
+        self.assertEqual(len(findings), 1, findings)
+        self.assertEqual(findings[0][1], "warning")
+
+    def test_warning_passes_without_strict_and_fails_with_strict(self):
+        self.build_happy_payload()
+        self.write_payload("references/topic.reference.md", "# Topic\n\n" + self.PARAGRAPH)
+        self.write_payload("rules/example.rule.md", "# Rule\n\n" + self.PARAGRAPH)
+        relaxed = self.run_validator()
+        self.assertEqual(relaxed.returncode, 0, relaxed.stdout)
+        self.assertIn("duplicate prose", relaxed.stdout)
+        self.assertIn("0 error(s), 1 warning(s)", relaxed.stdout)
+        strict = self.run_validator("--strict")
+        self.assertEqual(strict.returncode, 1)
+        self.assertIn("duplicate prose", strict.stdout)
+
+
 class OptionalBundleTests(FixtureTestCase):
     def test_asset_bases_include_bundles_only_in_payload_mode(self):
         self.build_happy_payload()

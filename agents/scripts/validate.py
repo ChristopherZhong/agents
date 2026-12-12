@@ -899,6 +899,176 @@ def check_payload(root: Path, payload_mode: bool):
     return findings
 
 
+# --- duplicate prose -------------------------------------------------------
+#
+# The same paragraph maintained in two files is a second source of truth:
+# the copies drift when only one changes. This check reports normalized
+# Markdown paragraphs of at least DUPLICATE_PROSE_MIN_WORDS words that occur
+# more than once anywhere in the repository, as warnings. Warning-first:
+# trees that predate the check stay usable, and each hit is triaged by
+# keeping one canonical copy and linking to it, or by recording an
+# intentional variant in the exemption set below.
+#
+# The check is exact after normalization, so it catches verbatim copies
+# only. The same information in different words is a semantic judgment;
+# the align-assets skill owns that pass.
+
+DUPLICATE_PROSE_MIN_WORDS = 10
+
+# Files the scan never reads. The changelog is a historical record, not
+# maintained prose. The asset catalog is generated from the payload, so
+# its repeated triggers are derived copies, not a second source.
+DUPLICATE_PROSE_SKIP_FILES = {"CHANGELOG.md", "docs/asset-catalog.md"}
+
+# Intentional verbatim boilerplate, with the reason each text may repeat.
+# Keep this set small: a new entry needs a reason the copies cannot drift
+# into conflicting information.
+_DUPLICATE_PROSE_EXEMPT_TEXTS = (
+    # Required prompt-linkage boilerplate in every skill that has a prompt.
+    "Use that prompt when you want a short reusable invocation for this "
+    "workflow. Treat this skill as the procedural source of truth and keep "
+    "the prompt concise.",
+    # Shared routing line in the two written-audit skills.
+    "For a conversational gap review, use "
+    "`.agents/skills/conduct-interview/SKILL.md` instead. "
+    "This skill is a written audit.",
+    # Shared output-format sentences in the sibling spec skills.
+    "A consolidated findings list is allowed only when the user asks for a "
+    "full audit or a written review.",
+    "Report the document path or draft, the open questions, and the "
+    "standards that were applied.",
+    # Shared template guidance in the sibling spec templates.
+    "Adapt the sections to the topic. Omit a section only when it is "
+    "clearly not applicable.",
+    "Number the decisions that are still open. Remove this section when no "
+    "question remains.",
+)
+
+
+def _normalize_prose(text: str) -> str:
+    """Normalize Markdown prose so verbatim copies compare equal.
+
+    Links collapse to their text, list and heading markers are dropped,
+    and case, emphasis, and line wrapping are ignored.
+    """
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    lines = []
+    for line in text.splitlines():
+        line = re.sub(r"^\s{0,3}(?:#{1,6}\s+|[-*+]\s+|\d+\.\s+)", "", line)
+        lines.append(line)
+    text = " ".join(lines).replace("`", " ").replace("*", " ").replace("_", " ")
+    return re.sub(r"\s+", " ", text).strip().lower().strip(" .")
+
+
+def _prose_blocks(text: str) -> list[tuple[int, str]]:
+    """Yield (first line, normalized text) for each prose paragraph.
+
+    Frontmatter and fenced code blocks are skipped. Table blocks are
+    skipped: generated and parallel tables repeat row text by design.
+    """
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":
+        for index in range(1, len(lines)):
+            if lines[index].strip() == "---":
+                start = index + 1
+                break
+
+    blocks: list[tuple[int, str]] = []
+    buffer: list[str] = []
+    buffer_start = 0
+    in_fence = False
+
+    def flush() -> None:
+        if buffer and not buffer[0].lstrip().startswith("|"):
+            blocks.append((buffer_start, _normalize_prose("\n".join(buffer))))
+        buffer.clear()
+
+    for offset in range(start, len(lines)):
+        line = lines[offset]
+        if line.lstrip().startswith("```"):
+            flush()
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if not line.strip():
+            flush()
+            continue
+        if not buffer:
+            buffer_start = offset + 1
+        buffer.append(line)
+    flush()
+    return blocks
+
+
+def _scan_display(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def check_duplicate_prose(root: Path, payload_mode: bool):
+    """Report verbatim paragraphs maintained in more than one place.
+
+    The scan covers every canonical Markdown file in the repository. In
+    payload mode the installed `.agents/` mirror and the root `AGENTS.md`
+    mirror are skipped, because `check_self_sync` already requires those
+    copies to be identical. Session notes are scratch state, not
+    maintained prose, and are skipped in both modes.
+    """
+    findings = []
+    occurrences: dict[str, list[tuple[Path, int]]] = {}
+    exempt = {_normalize_prose(text) for text in _DUPLICATE_PROSE_EXEMPT_TEXTS}
+
+    for path in walk_dir(root):
+        if path.suffix != ".md":
+            continue
+        relative = path.relative_to(root).as_posix()
+        if relative in DUPLICATE_PROSE_SKIP_FILES:
+            continue
+        if relative.startswith(".agents/sessions/"):
+            continue
+        if payload_mode and (
+            relative.startswith(".agents/") or relative == "AGENTS.md"
+        ):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for lineno, normalized in _prose_blocks(text):
+            if len(normalized.split()) < DUPLICATE_PROSE_MIN_WORDS:
+                continue
+            occurrences.setdefault(normalized, []).append((path, lineno))
+
+    for normalized, found in occurrences.items():
+        if len(found) < 2 or normalized in exempt:
+            continue
+        # Optional bundles install on their own, so a paragraph repeated
+        # only inside optional/ is bundle self-containment, not a second
+        # repository source of truth. Mixed core/bundle copies still warn.
+        if all(
+            _scan_display(root, path).startswith("optional/")
+            for path, _ in found
+        ):
+            continue
+        first_path, first_line = found[0]
+        for path, lineno in found[1:]:
+            findings.append(
+                (
+                    path,
+                    "warning",
+                    f"duplicate prose ({len(normalized.split())} words) "
+                    f"also at {_scan_display(root, first_path)}:{first_line}; "
+                    "keep one canonical copy and link to it",
+                )
+            )
+    return findings
+
+
 # --- entry point -----------------------------------------------------------
 
 
@@ -920,6 +1090,7 @@ def main() -> int:
         check_references,
         check_secrets,
         check_config,
+        check_duplicate_prose,
     ]
     if payload_mode:
         checks += [check_self_sync, check_genericity, check_payload]

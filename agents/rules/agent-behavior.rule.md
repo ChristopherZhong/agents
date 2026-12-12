@@ -15,6 +15,9 @@ operations.
 
 - **Canonical-first:** prefer updating canonical documents (for example, files
   under `.agents/rules/`) rather than adding near-duplicate files elsewhere.
+  Assign each topic one canonical owner and link other files to it instead
+  of restating it. The validator reports verbatim duplicated paragraphs
+  across the repository as warnings.
 
 - **Rule-first:** before taking action or promising future compliance, read the
   canonical rules in `.agents/rules/` and follow them immediately in the
