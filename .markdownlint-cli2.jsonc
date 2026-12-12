@@ -11,8 +11,8 @@
   // node_modules is third-party. docs/asset-catalog.md is generated:
   // its generator owns its format (see .prettierignore), so lint the
   // generator's source output rules there, not the generated file.
-  // Installed copies (.agents/, root AGENTS.md) are linted too; CI
-  // treats findings as advisory while they lag the payload between a
-  // payload PR and its self-sync.
+  // Installed copies (.agents/, root AGENTS.md) are linted too. They
+  // are lint-clean mirrors of the payload since the self-sync that
+  // followed the conformance PRs, so CI lint is a required gate check.
   "ignores": ["node_modules/**", "docs/asset-catalog.md"],
 }
