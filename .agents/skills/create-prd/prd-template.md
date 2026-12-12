@@ -1,4 +1,4 @@
-# <Short product title>
+# `<Short product title>`
 
 Use a short product title. Do not add a document-type prefix.
 

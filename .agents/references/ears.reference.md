@@ -32,14 +32,14 @@ is genuinely unnamed.
 
 ## Patterns
 
-| Pattern | Form | When to use |
-|---|---|---|
-| Ubiquitous | The \<system\> SHALL \<response\>. | Always active; no trigger. |
-| Event-driven | WHEN \<trigger\>, the \<system\> SHALL \<response\>. | Response to a discrete event. |
-| State-driven | WHILE \<precondition\>, the \<system\> SHALL \<response\>. | Active while a state holds. |
-| Optional feature | WHERE \<feature is included\>, the \<system\> SHALL \<response\>. | Only for a product or variant that has the feature. |
-| Unwanted behavior | IF \<unwanted condition\>, THEN the \<system\> SHALL \<response\>. | Faults, invalid input, failures, errors. |
-| Complex | Combine keywords in one sentence. | Richer behavior; keep one obligation. |
+| Pattern           | Form                                                               | When to use                                         |
+| ----------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
+| Ubiquitous        | The \<system\> SHALL \<response\>.                                 | Always active; no trigger.                          |
+| Event-driven      | WHEN \<trigger\>, the \<system\> SHALL \<response\>.               | Response to a discrete event.                       |
+| State-driven      | WHILE \<precondition\>, the \<system\> SHALL \<response\>.         | Active while a state holds.                         |
+| Optional feature  | WHERE \<feature is included\>, the \<system\> SHALL \<response\>.  | Only for a product or variant that has the feature. |
+| Unwanted behavior | IF \<unwanted condition\>, THEN the \<system\> SHALL \<response\>. | Faults, invalid input, failures, errors.            |
+| Complex           | Combine keywords in one sentence.                                  | Richer behavior; keep one obligation.               |
 
 Examples:
 
@@ -61,7 +61,7 @@ Examples:
 - Number each requirement so a review can cite it. Use `FR-1`, `AC-1`, or a
   numbered list.
 - One behavior per requirement. Split compound sentences that contain `and
-  then`.
+then`.
 - Prefer EARS for behavior. Use a table for attributes such as limits,
   retention periods, or service targets that are not a system response.
 

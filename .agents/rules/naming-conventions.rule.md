@@ -6,7 +6,7 @@ This document standardizes naming patterns for agents, skills, and prompts in th
 
 Skills use the `<verb>-<noun>` pattern:
 
-```
+```text
 <verb>-<noun>
 ```
 
@@ -33,7 +33,7 @@ Skills use the `<verb>-<noun>` pattern:
 
 **Directory structure:**
 
-```
+```text
 .agents/skills/<verb>-<noun>/SKILL.md
 ```
 
@@ -41,7 +41,7 @@ Skills use the `<verb>-<noun>` pattern:
 
 Agents use the `<workflow>-<actor>` pattern:
 
-```
+```text
 <workflow>-<actor>.agent.md
 ```
 
@@ -62,7 +62,7 @@ Agents use the `<workflow>-<actor>` pattern:
 
 **Directory structure:**
 
-```
+```text
 .agents/agents/<workflow>-<actor>.agent.md
 ```
 
@@ -78,7 +78,7 @@ Prompts use a descriptive name and link to their skill or agent:
 
 **Pattern:**
 
-```
+```text
 .agents/prompts/<descriptive-name>.prompt.md
 
 # Prompt Title
@@ -122,16 +122,16 @@ the grouping boundary, not part of the installed path.
 
 ## Examples
 
-| Asset Type | Name | Pattern |
-| --- | --- | --- |
-| Skill | `align-assets` | `<verb>-<noun>` |
-| Skill | `design-agent` | `<verb>-<noun>` |
-| Skill | `sync-agents` | `<verb>-<noun>` |
-| Agent | `docs-auditor.agent.md` | `<workflow>-<actor>` |
-| Agent | `ai-assets-maintainer.agent.md` | `<workflow>-<actor>` |
-| Prompt | `documentation-review.prompt.md` | Descriptive phrase |
-| Rule | `markdown.rule.md` | `<topic>.rule.md` |
-| Reference | `ears.reference.md` | `<topic>.reference.md` |
+| Asset Type | Name                             | Pattern                |
+| ---------- | -------------------------------- | ---------------------- |
+| Skill      | `align-assets`                   | `<verb>-<noun>`        |
+| Skill      | `design-agent`                   | `<verb>-<noun>`        |
+| Skill      | `sync-agents`                    | `<verb>-<noun>`        |
+| Agent      | `docs-auditor.agent.md`          | `<workflow>-<actor>`   |
+| Agent      | `ai-assets-maintainer.agent.md`  | `<workflow>-<actor>`   |
+| Prompt     | `documentation-review.prompt.md` | Descriptive phrase     |
+| Rule       | `markdown.rule.md`               | `<topic>.rule.md`      |
+| Reference  | `ears.reference.md`              | `<topic>.reference.md` |
 
 The directory itself is the authoritative list. Do not enumerate every asset
 in this rule.

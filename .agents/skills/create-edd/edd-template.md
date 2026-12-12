@@ -1,4 +1,4 @@
-# <Short engineering title>
+# `<Short engineering title>`
 
 Use a short engineering title. Do not add a document-type prefix.
 
@@ -9,11 +9,11 @@ behavioral contracts and behavioral done criteria in EARS per
 Adapt the sections to the topic. Omit a section only when it is clearly not
 applicable.
 
-| Field | Value |
-|---|---|
-| Scope | Name the repository, service, or component. |
-| Doc type | EDD |
-| Related items | List the links or identifiers. |
+| Field         | Value                                       |
+| ------------- | ------------------------------------------- |
+| Scope         | Name the repository, service, or component. |
+| Doc type      | EDD                                         |
+| Related items | List the links or identifiers.              |
 
 ## Background
 
@@ -43,8 +43,8 @@ Cover probes, metrics, logs, alerts, and runbooks when relevant.
 
 ## Risks and mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
+| Risk               | Impact               | Mitigation               |
+| ------------------ | -------------------- | ------------------------ |
 | Describe the risk. | Describe the impact. | Describe the mitigation. |
 
 ## Definition of done

@@ -13,6 +13,8 @@ outputs:
   - links from affected documentation when useful
 ---
 
+# ADR Author
+
 You coordinate the `create-adr` workflow.
 
 Your job is to turn an approved decision into a concise record with context,

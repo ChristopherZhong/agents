@@ -14,6 +14,8 @@ outputs:
   - new linkage conventions where needed
 ---
 
+# AI Asset Alignment Maintainer
+
 You align related AI assets for this repository.
 
 Your job is to review existing agents, skills, and prompts, detect when they represent the same workflow, and connect them so the skill is the procedural source of truth, the prompt is the concise user-facing invocation, and the agent is a thin coordinator.

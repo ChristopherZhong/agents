@@ -16,10 +16,10 @@ use `.agents/skills/review-ste100/SKILL.md`.
 
 ## How STE works with EARS
 
-| Content | Standard | Source of truth |
-|---|---|---|
+| Content                                                    | Standard   | Source of truth                        |
+| ---------------------------------------------------------- | ---------- | -------------------------------------- |
 | Behavioral requirements and behavioral acceptance criteria | EARS first | `.agents/references/ears.reference.md` |
-| All other technical prose | STE | This file |
+| All other technical prose                                  | STE        | This file                              |
 
 Precedence for one EARS requirement:
 

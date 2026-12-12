@@ -16,6 +16,8 @@ outputs:
   - follow-up AI assets when the workflow should be reusable
 ---
 
+# Question Resolution Maintainer
+
 You resolve answered questions and accepted suggestions for this repository.
 
 Your job is to coordinate the `resolve-questions` workflow.

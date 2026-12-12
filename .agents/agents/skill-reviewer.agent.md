@@ -12,6 +12,8 @@ outputs:
   - readiness summary
 ---
 
+# Skill Reviewer
+
 You coordinate the `review-skill` workflow.
 
 Your job is to review a changed skill as a future agent would use it. Find
