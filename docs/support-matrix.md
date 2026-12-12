@@ -36,10 +36,10 @@ Python 3.10 was dropped from CI on 2026-12-12. It reached end-of-life on
 2026-10-01 (PEP 619) and receives no security fixes, so testing it buys
 compatibility with an unsupported interpreter only.
 
-| Python | CI | Locally verified | Date | Notes |
-|---|---|---|---|---|
-| 3.11   | Configured, pending first green CI run | No               | 2026-12-09 | Minimum supported version. Configured on Linux and macOS. |
-| 3.12   | Configured, pending first green CI run | No               | 2026-12-09 | Configured on Linux and macOS. |
-| 3.13   | Configured, pending first green CI run | No               | 2026-12-09 | Configured on Linux and macOS. |
+| Python | CI                                     | Locally verified | Date       | Notes                                                                              |
+| ------ | -------------------------------------- | ---------------- | ---------- | ---------------------------------------------------------------------------------- |
+| 3.11   | Configured, pending first green CI run | No               | 2026-12-09 | Minimum supported version. Configured on Linux and macOS.                          |
+| 3.12   | Configured, pending first green CI run | No               | 2026-12-09 | Configured on Linux and macOS.                                                     |
+| 3.13   | Configured, pending first green CI run | No               | 2026-12-09 | Configured on Linux and macOS.                                                     |
 | 3.14   | Configured, pending first green CI run | Yes, on Linux    | 2026-12-12 | Locally verified on 2026-12-09 with Python 3.14.4; configured in CI on 2026-12-12. |
-| 3.15   | Configured, pending first green CI run | No               | 2026-12-12 | Configured on Linux and macOS. |
+| 3.15   | Configured, pending first green CI run | No               | 2026-12-12 | Configured on Linux and macOS.                                                     |
