@@ -28,6 +28,7 @@ A payload change landed on `main`. The installed copy in `.agents/` still matche
    ```shell
    python3 .agents/scripts/validate.py --strict
    ```
+
 1. Stage only the paths the sync created or changed (`.agents/` and `AGENTS.md`). List the staged paths and wait for approval before you commit.
 1. Open a pull request against `main` titled `chore: self-sync agents to $SHORT`, with the staged-path list and the validator output in the body.
 1. Merge only after CI passes, including the step that proves the recorded commit is an ancestor of `main`.
