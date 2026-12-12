@@ -9,18 +9,24 @@ A payload change landed on `main`. The installed copy in `.agents/` still matche
 
 ## Manual steps
 
-1. ```shell
-   $ git fetch origin
+1.
+
+   ```shell
+   git fetch origin
    ```
 
-1. ```shell
+1.
+
+   ```shell
    git switch --create chore/self-sync-$SHORT origin/main
    ```
 
 1. Run the `sync-agents` skill from `agents/skills/sync-agents/SKILL.md` in an agent session. Follow Steps 3, 6, and 10 exactly. Stop and present each ambiguous case; do not guess.
 1. Confirm `.agents/config.yaml` records `commit: $HEAD_SHA` and `tree: $HEAD_TREE`. In this repository, `$ git rev-parse $HEAD_SHA:agents` prints the recorded tree. Never record a commit that exists only on the feature branch.
-1. ```shell
-   $ python3 .agents/scripts/validate.py --strict
+1.
+
+   ```shell
+   python3 .agents/scripts/validate.py --strict
    ```
 1. Stage only the paths the sync created or changed (`.agents/` and `AGENTS.md`). List the staged paths and wait for approval before you commit.
 1. Open a pull request against `main` titled `chore: self-sync agents to $SHORT`, with the staged-path list and the validator output in the body.
