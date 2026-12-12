@@ -66,6 +66,9 @@ stable points. Each snapshot records the payload commit and tree to pin.
   `check-semantic-coverage`, `conduct-interview`, `create-worktree`,
   `design-agent`, `detect-contradictions`, `review-ai-assets`,
   `review-prompts`, and `validate-ai-assets`.
+- CI Markdown lint is now a required gate check. It was advisory while
+  the installed copies lagged the conformance payload and became
+  blocking after the follow-up self-sync made them lint-clean mirrors.
 
 ### Deprecated
 

@@ -40,16 +40,11 @@ jobs:
       - name: Run validator tests
         run: python3 -m unittest discover --start-directory tests --verbose
 
-  # Advisory for now: installed copies (.agents/, root AGENTS.md) lag
-  # the payload between a payload PR and its follow-up self-sync
-  # (ADR 0019), so lint findings there correct themselves at the next
-  # sync. Once that sync has landed and the copies are lint-clean
-  # mirrors, remove continue-on-error and add this job to the gate
-  # job's needs. The blocking check until then is lint-staged at
-  # commit time, on staged files only.
+  # Installed copies (.agents/, root AGENTS.md) are lint-clean mirrors
+  # of the payload since the self-sync that followed the conformance
+  # PRs, so this job is part of the required gate below.
   markdownlint:
     name: Markdown lint
-    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -66,11 +61,11 @@ jobs:
   # provide it because GitHub appends the matrix values to matrix
   # job names. This job has no matrix, so its name never changes
   # when the matrix above changes. It always runs (if: always())
-  # and fails unless every matrix leg succeeded.
+  # and fails unless every needed job succeeded.
   validate:
     name: Validate AI assets
     if: always()
-    needs: [validate-matrix]
+    needs: [validate-matrix, markdownlint]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -118,3 +113,12 @@ jobs:
             exit 1
           fi
           echo "validate-matrix succeeded"
+      - name: Check markdownlint result
+        env:
+          MARKDOWNLINT_RESULT: ${{ needs.markdownlint.result }}
+        run: |
+          if [ "$MARKDOWNLINT_RESULT" != "success" ]; then
+            echo "markdownlint result: $MARKDOWNLINT_RESULT"
+            exit 1
+          fi
+          echo "markdownlint succeeded"
