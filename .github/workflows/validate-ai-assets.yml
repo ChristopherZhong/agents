@@ -22,10 +22,11 @@ jobs:
           - ubuntu-latest
           - macos-latest
         python-version:
-          - "3.10"
           - "3.11"
           - "3.12"
           - "3.13"
+          - "3.14"
+          - "3.15"
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -37,8 +38,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Validate assets
         run: python3 .agents/scripts/validate.py --strict
-      - name: Run validator tests
-        run: python3 -m unittest discover --start-directory tests --verbose
+      - name: Run Python tests
+        run: |
+          python3 -m unittest discover --start-directory tests --verbose
+          python3 -m unittest discover --start-directory tools --verbose
 
   # Installed copies (.agents/, root AGENTS.md) are lint-clean mirrors
   # of the payload since the self-sync that followed the conformance
@@ -73,37 +76,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Recorded commit is on main
-        run: |
-          python3 <<'PY'
-          import pathlib
-          import re
-          import subprocess
-          import sys
-
-          text = pathlib.Path(".agents/config.yaml").read_text(encoding="utf-8")
-          commit = None
-          in_agents = False
-          for raw in text.splitlines():
-              stripped = raw.strip()
-              if not stripped or stripped.startswith("#"):
-                  continue
-              indent = len(raw) - len(raw.lstrip())
-              if indent == 0:
-                  in_agents = stripped == "agents:"
-                  continue
-              if in_agents:
-                  key, separator, value = stripped.partition(":")
-                  if separator and key.strip() == "commit":
-                      commit = value.strip().strip("\"'")
-                      break
-          if commit is None or re.fullmatch(r"[0-9a-f]{40}", commit) is None:
-              sys.exit(f"agents.commit not found or invalid in .agents/config.yaml: {commit!r}")
-          print(f"recorded commit: {commit}")
-          subprocess.run(
-              ["git", "merge-base", "--is-ancestor", commit, "origin/main"],
-              check=True,
-          )
-          PY
+        run: python3 tools/ci/recorded-config.py check-commit
       - name: Check matrix result
         env:
           MATRIX_RESULT: ${{ needs.validate-matrix.result }}

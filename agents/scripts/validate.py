@@ -77,7 +77,7 @@ REFERENCE_EXEMPT_PREFIXES = (
 # know is an error, not a warning: a typo would otherwise make sync
 # silently skip a bundle the user meant to install and update.
 KNOWN_OPTIONAL_BUNDLES = {"database", "forge", "github", "gitlab", "jira"}
-FORGE_PROVIDER_BUNDLES = {"github", "gitlab"}
+# No forge/provider pairing set: forge needs no provider bundle to record.
 
 
 # --- parsing ---------------------------------------------------------------
@@ -684,25 +684,12 @@ def check_config(root: Path, payload_mode: bool):
                         findings.append(
                             (path, "error", "optional.bundles is not sorted")
                         )
-                    if seen:
-                        providers = seen & FORGE_PROVIDER_BUNDLES
-                        if "forge" in seen and len(providers) != 1:
-                            findings.append(
-                                (
-                                    path,
-                                    "error",
-                                    "forge bundle requires exactly one provider "
-                                    "bundle (github or gitlab)",
-                                )
-                            )
-                        if providers and "forge" not in seen:
-                            findings.append(
-                                (
-                                    path,
-                                    "error",
-                                    "provider bundle requires the forge bundle",
-                                )
-                            )
+                    # No pairing invariant: forge installs alone (its skills
+                    # degrade to the local path or ask the user), and a
+                    # provider bundle may be recorded without forge. Bundle
+                    # dependencies are resolved at install time and guarded
+                    # at removal time; the recorded set itself is shape-
+                    # checked only (known, sorted, tree present).
 
             optional_tree = optional.get("tree") or None
             if optional_tree is not None and not COMMIT.match(str(optional_tree)):

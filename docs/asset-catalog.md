@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 26 skills, 13 agents, and 18 prompts. Those assets total 3626 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 27 skills, 13 agents, and 19 prompts. Those assets total 3788 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Skill triggers are the frontmatter `description` values.
 Prompt and agent links come from their `.agents/...` references.
@@ -31,6 +31,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`detect-contradictions`](../agents/skills/detect-contradictions/SKILL.md) | Use when agents, skills, prompts, or related AI assets may contain logical, behavioral, or format contradictions. | 32 | - | - |
 | [`harden-scripts`](../agents/skills/harden-scripts/SKILL.md) | Use when reviewing or editing the repository shell scripts so they stay clear, safe, and idempotent. | 51 | `script-hardening-review` | - |
 | [`maintain-work-state`](../agents/skills/maintain-work-state/SKILL.md) | Maintains session notes, durable context notes, and plans across a task. Use when starting, updating, or closing non-trivial work, or when a task needs working memory. | 55 | `maintain-work-state` | `work-state-maintainer` |
+| [`manage-optional-bundles`](../agents/skills/manage-optional-bundles/SKILL.md) | Use when the user asks to install or remove an optional bundle (forge, github, gitlab, jira, database) in this repository's .agents/ tree. | 114 | `manage-optional-bundles` | - |
 | [`onboard-contributor`](../agents/skills/onboard-contributor/SKILL.md) | Use when explaining this repository to a new contributor, producing an accurate overview of what exists today, how it is organized, and where to start. | 67 | `repo-onboarding` | - |
 | [`rename-files`](../agents/skills/rename-files/SKILL.md) | Use when renaming repository files or directories and updating related references across the repo. | 42 | - | - |
 | [`resolve-questions`](../agents/skills/resolve-questions/SKILL.md) | Use when QUESTIONS.md or SUGGESTIONS.md contains explicit answers or accepted decisions that should be applied to repository files and removed from the open backlog. | 45 | `resolve-answered-questions` | `question-resolution-maintainer` |
@@ -39,7 +40,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`review-prompts`](../agents/skills/review-prompts/SKILL.md) | Use when reusable prompts in `.agents/prompts` need analysis for contradictions, inconsistencies, and gaps. | 105 | `review-prompts` | - |
 | [`review-skill`](../agents/skills/review-skill/SKILL.md) | Reviews a skill for naming, scope, workflow, safety, and token load before it is kept. Use when creating, changing, or reviewing a skill. | 106 | `review-skill` | `skill-reviewer` |
 | [`review-ste100`](../agents/skills/review-ste100/SKILL.md) | Audits technical prose for ASD-STE100 clarity, short sentences, active voice, and consistent terms. Use when reviewing a document for Simplified Technical English. | 73 | `review-ste100` | `prose-reviewer` |
-| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 389 | - | `agents-maintainer` |
+| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 387 | - | `agents-maintainer` |
 | [`sync-docs`](../agents/skills/sync-docs/SKILL.md) | Use when updating or reviewing documentation in this repository so README, AGENTS, prompts, suggestions, and questions stay consistent with the actual files and workflows. | 42 | `documentation-review` | `docs-auditor` |
 | [`validate-ai-assets`](../agents/skills/validate-ai-assets/SKILL.md) | Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation. | 47 | `validate-ai-assets` | `ai-assets-maintainer` |
 
@@ -73,6 +74,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`create-worktree`](../agents/prompts/create-worktree.prompt.md) | Create Worktree Prompt | `create-worktree` |
 | [`documentation-review`](../agents/prompts/documentation-review.prompt.md) | Documentation Review Prompt | `sync-docs` |
 | [`maintain-work-state`](../agents/prompts/maintain-work-state.prompt.md) | Maintain Work State Prompt | `maintain-work-state` |
+| [`manage-optional-bundles`](../agents/prompts/manage-optional-bundles.prompt.md) | Manage Optional Bundles Prompt | `manage-optional-bundles` |
 | [`relentless-interview`](../agents/prompts/relentless-interview.prompt.md) | Relentless Interview Prompt | `conduct-interview` |
 | [`repo-onboarding`](../agents/prompts/repo-onboarding.prompt.md) | Repository Onboarding Prompt | `onboard-contributor` |
 | [`resolve-answered-questions`](../agents/prompts/resolve-answered-questions.prompt.md) | Resolve Answered Questions Prompt | `resolve-questions` |

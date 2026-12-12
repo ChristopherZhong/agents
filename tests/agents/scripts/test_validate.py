@@ -20,7 +20,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 VALIDATOR_PATH = REPO_ROOT / "agents" / "scripts" / "validate.py"
 
 spec = importlib.util.spec_from_file_location("agents_validate", VALIDATOR_PATH)
@@ -711,6 +711,32 @@ class CheckConfigShapeTests(FixtureTestCase):
         self.assertIn(
             "optional.tree must be 40 lowercase hex characters", messages(self.check())
         )
+
+    def test_forge_alone_without_provider_passes(self):
+        self.write_config(
+            "agents:\n"
+            "  upstream: https://example.com/agents\n"
+            f"  commit: {FAKE_COMMIT}\n"
+            "optional:\n"
+            "  bundles:\n"
+            "    - forge\n"
+            f"  tree: {FAKE_TREE}\n"
+        )
+        self.assertEqual(self.check(), [])
+
+    def test_forge_with_two_providers_passes(self):
+        self.write_config(
+            "agents:\n"
+            "  upstream: https://example.com/agents\n"
+            f"  commit: {FAKE_COMMIT}\n"
+            "optional:\n"
+            "  bundles:\n"
+            "    - forge\n"
+            "    - github\n"
+            "    - gitlab\n"
+            f"  tree: {FAKE_TREE}\n"
+        )
+        self.assertEqual(self.check(), [])
 
     def test_bundles_without_optional_tree_warns(self):
         self.write_config(

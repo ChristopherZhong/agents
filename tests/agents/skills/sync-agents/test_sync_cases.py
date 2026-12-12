@@ -9,7 +9,7 @@ written outside the temporary directory.
 
 Run with either command from the repository root:
 
-    python3 tests/test_sync_cases.py
+    python3 tests/agents/skills/sync-agents/test_sync_cases.py
     python3 -m unittest discover --start-directory tests --pattern "test_*.py"
 
 Standard library only. This file is repository-only test code; it does

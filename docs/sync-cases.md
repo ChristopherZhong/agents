@@ -123,7 +123,7 @@ and does not ship in the `agents/` payload. Run it from the repository
 root:
 
 ```bash
-python3 tests/test_sync_cases.py
+python3 tests/agents/skills/sync-agents/test_sync_cases.py
 ```
 
 Or run it through `unittest` discovery:
@@ -139,7 +139,7 @@ consumer locally, and then runs the commands from
 `.agents/skills/sync-agents/SKILL.md` against that pair. The tests use
 only the Python standard library and `git`.
 
-`tests/sync_classify.py` holds a deterministic prototype of the
+`tests/agents/skills/sync-agents/sync_classify.py` holds a deterministic prototype of the
 deterministic parts of the procedure. It resolves the base tree, emits
 one B/H/L action per path, detects renames, and merges into a scratch
 copy as Step 7 prescribes. Every ambiguous outcome keeps an `ask-`
@@ -148,7 +148,7 @@ nothing.
 
 Placement is deliberate. ADR 0012 ships one validator,
 `agents/scripts/validate.py`; a second shipped script would expand the
-consumer surface. `docs/non-goals.md` defers a CLI. A root-level
-`tests/` directory reaches no consumer, because `sync-agents` maps only
+consumer surface. `docs/non-goals.md` defers a CLI. The root `tests/`
+directory reaches no consumer, because `sync-agents` maps only
 `agents/` and recorded optional bundles. The script
-`tests/test_sync_cases.py` is executable.
+`tests/agents/skills/sync-agents/test_sync_cases.py` is executable.

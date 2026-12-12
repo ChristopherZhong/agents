@@ -2,7 +2,7 @@
 
 [![License](https://img.shields.io/github/license/ChristopherZhong/agents)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/ChristopherZhong/agents)](https://github.com/ChristopherZhong/agents/commits/main)
-[![Requires](https://img.shields.io/badge/requires-git%20%2B%20python%203.10%2B-informational)](#requirements)
+[![Requires](https://img.shields.io/badge/requires-git%20%2B%20python%203.11%2B-informational)](#requirements)
 [![Sync](https://img.shields.io/badge/sync-three--way%20merge-blue)](#how-sync-behaves)
 
 A harness of agent conventions that any repository can sync.
@@ -44,13 +44,13 @@ The skill is the procedure. There is no binary to install.
 ## Requirements
 
 - `git` — clone, diff, and three-way merge.
-- Python 3.10 or newer — the validator. The validator uses the standard
+- Python 3.11 or newer — the validator. The validator uses the standard
   library only.
 - Bun — the Markdown linter and formatter. Run `bun install` to install
   the pinned tools.
 
 See `docs/support-matrix.md` for evidence status. CI is configured for Linux
-and macOS with Python 3.10 to 3.13. Windows scope is Git Bash or WSL. See that
+and macOS with Python 3.11 to 3.15. Windows scope is Git Bash or WSL. See that
 file for details.
 
 ## What gets installed
@@ -145,25 +145,48 @@ To opt in:
    provider reference from `.agents/context/forge.md`.
 1. Run `.agents/scripts/validate.py` and confirm the installed tree is valid.
 
-A repo-local helper performs the copy and recording steps for you. Run it
-from a clone of this repository, with your own repository as `--target`.
-It copies only the bundle asset directories, never a bundle `README.md`.
-It records the sorted bundle names and the `optional/` tree from
-`git rev-parse <commit>:optional`. It refuses an unknown bundle, a forge
-bundle without exactly one provider bundle, and a destination file that
-already exists with different content. Run it with `--dry-run` first to
-see the plan without writes:
+The `manage-optional-bundles` skill performs install and remove
+operations for you. Ask your agent to install or remove the named bundles.
+The skill runs the shipped helper in
+`.agents/skills/manage-optional-bundles/` with an `install` or `remove`
+subcommand. The helper fetches the upstream recorded in your
+`.agents/config.yaml` into a temporary clone itself — you never clone this
+repository by hand. Install copies only the bundle asset directories,
+never a bundle `README.md`, and records the sorted bundle names and the
+`optional/` tree from `git rev-parse <commit>:optional`. It refuses an
+unknown bundle and a destination file that already exists with different
+content. The skill runs it with `--dry-run` first and waits for your
+approval before any write. The helper adds bundle dependencies
+automatically: naming `github` also installs `forge`. It never chooses a
+provider for you, and none is required: `forge` installs alone, a provider
+bundle or a bring-your-own provider reference (ADR 0021) only adds
+ready-made provider commands, so a provider with no shipped bundle needs
+no upstream support.
+
+Without an agent, run the installed helper directly after the core sync:
 
 ```bash
-python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github --dry-run
-python3 scripts/install-optional-bundle.py --target /path/to/consumer --bundle forge --bundle github
+python3 .agents/skills/manage-optional-bundles/manage-optional-bundles.py install --bundle forge --bundle github --dry-run
+python3 .agents/skills/manage-optional-bundles/manage-optional-bundles.py install --bundle forge --bundle github
 ```
 
-Repeat `--bundle` for each bundle. Pass `--upstream` and `--commit` to
-install from a specific clone and commit; `--commit` defaults to `HEAD`
-in the clone that holds `scripts/install-optional-bundle.py`. The helper
-is not installed into your `.agents/` tree. Later updates to a recorded
-bundle still go through the `sync-agents` skill.
+Repeat `--bundle` for each bundle. By default the helper reads
+`agents.upstream` and `agents.commit` from your `.agents/config.yaml`.
+Pass `--upstream` with a clone path or URL and `--commit` with a full SHA
+to install from a different source. Later updates to a recorded bundle
+still go through the `sync-agents` skill.
+
+To opt out again, ask your agent to run the same skill's `remove`
+operation. It deletes only files that are byte-identical to the recorded
+bundle snapshot, keeps paths that the core payload or a remaining bundle
+also provides, and refuses a file that differs. It refuses to remove a
+bundle while a remaining bundle depends on it. It then unrecords the
+bundle. Removing `forge` also removes its provider in the same run:
+
+```bash
+python3 .agents/skills/manage-optional-bundles/manage-optional-bundles.py remove --bundle forge --bundle github --dry-run
+python3 .agents/skills/manage-optional-bundles/manage-optional-bundles.py remove --bundle forge --bundle github
+```
 
 Core assets never reference an optional bundle. An optional asset may reference
 a core asset.

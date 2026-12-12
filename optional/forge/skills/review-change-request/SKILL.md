@@ -9,8 +9,9 @@ Perform an initial review. Confirm that the core logic is not broken, the change
 is coherent, and the tests are adequate. This does not replace human review for
 domain judgment or approval.
 
-This skill is part of an optional forge bundle. Install the bundle with one
-provider bundle.
+This skill is part of an optional forge bundle. The bundle installs alone
+or with a provider bundle. Without a provider reference, use the local
+git path below; judgment and the review body need no provider.
 
 ## Role split
 
@@ -51,7 +52,8 @@ steps yourself after authorization.
 - Work from the repository root.
 - Read `.agents/references/forge-conventions.reference.md` for the shared rules.
 - Read the provider reference path from the project profile, and read that
-  reference for the commands and terminology.
+  reference for the commands and terminology. When no provider reference
+  is recorded, skip provider fetch and post and use the local git path.
 - Read the project path and default branch from the project profile or the user.
   Use the change-request target branch as the diff base; use the default branch
   when the target is unknown.

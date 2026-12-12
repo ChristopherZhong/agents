@@ -8,8 +8,9 @@ description: Verifies provider authorization through the provider MCP or CLI bef
 Run this before any provider API call, including a change-request command or an
 MCP tool. Do not continue until authorization passes.
 
-This skill is part of an optional forge bundle. Install the bundle with one
-provider bundle.
+This skill is part of an optional forge bundle. The bundle installs alone
+or with a provider bundle. This skill itself always needs a provider
+reference or provider commands from the user in this session.
 
 ## When to run
 
@@ -23,6 +24,10 @@ provider bundle.
 
 Read the provider reference path from the project profile in `.agents/context/`.
 The reference supplies the exact commands, auth status output, and MCP notes.
+When no provider reference exists, ask the user for the auth commands in
+this session. When the user cannot supply them, stop and report that
+authorization cannot be verified. The parent may continue only on the
+local git path.
 
 ## Pre-check paths
 

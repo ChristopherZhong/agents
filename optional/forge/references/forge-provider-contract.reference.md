@@ -1,7 +1,10 @@
 # Forge Provider Contract
 
 A provider bundle supplies one reference file. The forge skills read it to get
-command syntax, terminology, and authorization steps.
+command syntax, terminology, and authorization steps. When no reference file
+exists, the skills ask the user for provider commands in the session, or use
+the local git path where one is defined. A missing reference narrows the
+skills; it does not block the bundle.
 
 This file defines what the provider reference must contain. It does not name a
 provider.
@@ -20,6 +23,18 @@ The consumer records these values in `.agents/context/forge.md`:
 | `protected_branches`      | Branches that reject direct pushes                                                |
 | `change_request_template` | Repository template path, or `N/A`                                                |
 | `dependency_installer`    | Command that refreshes local dependencies, or `N/A`                               |
+
+Record the `reference:` value as a line in the profile file. The value is the
+path of the provider reference file in the consumer repository.
+
+## Bring your own provider
+
+A provider with no shipped bundle needs no upstream support. Write the
+reference file in the consumer repository, cover the required sections below,
+and point the profile `reference:` value at that file. Install the forge
+bundle alone. The skills read the consumer-written file exactly as they read
+a shipped provider reference. No bundle records it; sync never overwrites it,
+because sync manages only files its trees name.
 
 ## Required sections
 
