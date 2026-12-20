@@ -145,6 +145,11 @@ class CommandLineTests(unittest.TestCase):
             body,
         )
         self.assertIn(f"{'a' * 40}:agents", body)
+        # The issue is the entry point: the maintainer starts from it, and
+        # the self-sync pull request addresses it with a closing keyword.
+        self.assertIn("Start from this issue.", body)
+        self.assertIn("Closes #<this-issue-number>", body)
+        self.assertNotIn("\n1. Close this issue.", body)
 
 
 if __name__ == "__main__":

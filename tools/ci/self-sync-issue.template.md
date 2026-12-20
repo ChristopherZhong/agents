@@ -9,6 +9,11 @@ A payload change landed on `main`. The installed copy in `.agents/` still matche
 
 ## Manual steps
 
+1. Start from this issue. Confirm that this issue is open. Write down its
+   number. Do not create the branch or the pull request before you do this
+   step. If you reached this self-sync from the merged commit alone, stop
+   and find this issue first.
+
 1.
 
    ```shell
@@ -30,17 +35,19 @@ A payload change landed on `main`. The installed copy in `.agents/` still matche
    ```
 
 1. Stage only the paths the sync created or changed (`.agents/` and `AGENTS.md`). List the staged paths and wait for approval before you commit.
-1. Open a pull request against `main` titled `chore: self-sync agents to $SHORT`, with the staged-path list and the validator output in the body.
+1. Open a pull request against `main` titled `chore: self-sync agents to $SHORT`, with the staged-path list and the validator output in the body. Put `Closes #<this-issue-number>` in the pull request body. The pull request addresses this issue. Do not close this issue by hand.
 1. Merge only after CI passes, including the step that proves the recorded commit is an ancestor of `main`.
-1. Close this issue.
+1. Confirm that the merge closed this issue automatically. If it did not, close this issue and reference the pull request.
 
 ## Checklist
 
+- [ ] Started from this open follow-up issue, before any branch was created
 - [ ] Branch created from updated `main`
 - [ ] `sync-agents` Steps 3, 6, and 10 followed; ambiguous cases resolved by a human
 - [ ] `.agents/config.yaml` records the payload commit already on `main`
 - [ ] `python3 .agents/scripts/validate.py --strict` passes
 - [ ] Only sync-created paths are staged
 - [ ] Self-sync pull request merged separately from the payload pull request
+- [ ] Pull request body contains `Closes #<this-issue-number>`, and the merge closed this issue
 
 This issue is opened by `.github/workflows/self-sync.yml`. The workflow does not run the sync and does not merge: sync needs agent judgement for collisions and merge completeness (sync-agents Steps 6 and 8), and SECURITY.md keeps sync write-only with no execution of fetched content.
