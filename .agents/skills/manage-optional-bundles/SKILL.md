@@ -31,14 +31,23 @@ User-facing prompt reference:
   reads it with git only. It never executes fetched content.
 - Run the helper with `--dry-run` first. Present the plan and wait for
   the user's approval. Then run the same command without `--dry-run`.
+  Exception: during onboarding, the sync agent applies the plan without
+  a separate approval. The onboarding prompt is the approval. The plan
+  still goes into the end-of-sync preflight.
 - Run `.agents/scripts/validate.py --strict` at the end. Fix every
   reported error before you report completion.
+- During onboarding, the sync agent selects the bundles. A git target
+  selects `forge`. It also selects the provider bundle when the origin
+  provider has one. With no origin, it selects no provider bundle. The
+  `sync-agents` skill owns this selection.
 
 ## Install workflow
 
 1. Confirm each bundle name with the user. Name only the bundles the user
-   wants. The helper adds hard dependencies automatically and prints each
-   auto-included bundle: naming `github` also installs `forge`.
+   wants. During onboarding, the sync agent selects the bundles and already
+   has approval. Do not ask again. The helper adds hard dependencies
+   automatically and prints each auto-included bundle: naming `github` also
+   installs `forge`.
    Dependencies never choose a provider, and no bundle requires one:
    `forge` installs alone. Name a provider bundle, or record a
    bring-your-own provider (next step), only when the user wants provider
@@ -81,6 +90,7 @@ User-facing prompt reference:
    The helper deletes only files byte-identical to the recorded bundle
    snapshot. It never deletes a path that the core payload or a
    remaining bundle also provides.
+
 1. Check `.agents/context/` for project values that only the removed
    bundle needed — for example `.agents/context/forge.md` when both
    `forge` and its provider are gone. Present each such file and remove
