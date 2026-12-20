@@ -227,8 +227,11 @@ Give the specialist:
 1. The complete review markdown.
 1. The inline comment list.
 1. The thread IDs to resolve.
-1. The instruction to delete an earlier agent review note first, resolve only
-   the listed threads, post the inline comments, then post the main note.
+1. The instruction to replace an earlier agent review note first: delete only
+   a note from the authenticated account that starts with the
+   `# Change Request Review` heading and contains the
+   `<!-- review-change-request:agent-review -->` marker. Then resolve only the
+   listed threads, post the inline comments, and post the main note.
 
 Skip the post step on the local path when provider I/O is unavailable. Still
 give the user the full review.

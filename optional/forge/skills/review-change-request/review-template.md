@@ -3,6 +3,8 @@
 ```markdown
 # Change Request Review: [change request number or title]
 
+<!-- review-change-request:agent-review -->
+
 ## Traffic light (merge risk)
 
 **[RED | AMBER | GREEN]** - [One sentence: why this level and what to do.]
