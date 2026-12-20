@@ -152,8 +152,12 @@ Fetch:
 
 Post:
 
-- Delete an earlier agent review note before posting a replacement. Match the
-  `# Change Request Review` heading prefix, not an arbitrary note.
+- Replace an earlier agent review note before posting a new one. Delete only a
+  note that the authenticated account wrote, that starts with the
+  `# Change Request Review` heading, and that contains the
+  `<!-- review-change-request:agent-review -->` marker. List the matches
+  first. Stop and ask when more than one matches or the account is unknown.
+  Never delete another user's, a bot's, or a system note.
 - Resolve only the review-thread IDs that the reviewer listed.
 - Post inline comments that the reviewer wrote. Do not rewrite them.
 - Post the reviewer's complete markdown as one comment.
@@ -162,13 +166,25 @@ Filter system events and already-resolved threads out of the fetch payload.
 
 ### Comments
 
-List issue comments to find an earlier agent review note:
+Determine the authenticated account first:
 
 ```bash
-gh api repos/<owner>/<repo>/issues/<number>/comments
+gh api user --jq .login
 ```
 
-Delete the earlier agent review note:
+List the issue comments and filter to replaceable agent review notes. Use the
+login from the command above for `<login>`:
+
+```bash
+gh api --paginate repos/<owner>/<repo>/issues/<number>/comments \
+  | jq --arg user "<login>" \
+    '.[] | select(.user.login == $user)
+         | select(.body | startswith("# Change Request Review"))
+         | select(.body | contains("<!-- review-change-request:agent-review -->"))
+         | {id, user: .user.login, first_line: (.body | split("\n")[0])}'
+```
+
+Delete only a comment ID from that list, after you report it:
 
 ```bash
 gh api repos/<owner>/<repo>/issues/comments/<comment-id> --method DELETE
@@ -179,6 +195,9 @@ Post the main review note:
 ```bash
 gh pr comment <number> --body <body>
 ```
+
+Do not delete a comment that the filter did not return. Stop when the filter
+returns more than one ID.
 
 ### Review threads
 

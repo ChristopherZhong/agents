@@ -131,8 +131,12 @@ Fetch:
 
 Post:
 
-- Delete an earlier agent review note before posting a replacement. Match the
-  `# Change Request Review` heading prefix, not an arbitrary note.
+- Replace an earlier agent review note before posting a new one. Delete only a
+  note that the authenticated account wrote, that starts with the
+  `# Change Request Review` heading, and that contains the
+  `<!-- review-change-request:agent-review -->` marker. List the matches
+  first. Stop and ask when more than one matches or the account is unknown.
+  Never delete another user's, a bot's, or a system note.
 - Resolve only the discussion IDs that the reviewer listed.
 - Post inline comments that the reviewer wrote. Do not rewrite them.
 - Post the reviewer's complete markdown as one note.
@@ -141,11 +145,40 @@ Filter system notes and already-resolved threads out of the fetch payload.
 
 ### Notes and discussions
 
+Determine the authenticated account first:
+
+```bash
+glab api user | jq --raw-output .username
+```
+
+List the merge-request notes and filter to replaceable agent review notes. Use
+the username from the command above for `<username>`:
+
+```bash
+glab api --paginate projects/<project-id>/merge_requests/<iid>/notes \
+  | jq --arg user "<username>" \
+    '.[] | select(.author.username == $user)
+         | select(.system == false)
+         | select(.body | startswith("# Change Request Review"))
+         | select(.body | contains("<!-- review-change-request:agent-review -->"))
+         | {id, author: .author.username, first_line: (.body | split("\n")[0])}'
+```
+
+Delete only a note ID from that list, after you report it:
+
+```bash
+glab api projects/<project-id>/merge_requests/<iid>/notes/<note-id> --method DELETE
+```
+
+Post the main review note and resolve a discussion:
+
 ```bash
 glab mr note <iid> --message <body>
-glab api projects/<project-id>/merge_requests/<iid>/discussions
 glab api projects/<project-id>/merge_requests/<iid>/discussions/<discussion-id> --method PUT --field resolved=true
 ```
+
+Do not delete a note that the filter did not return. Stop when the filter
+returns more than one ID.
 
 ### Inline comments
 

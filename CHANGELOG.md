@@ -113,6 +113,12 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Fixed
 
+- The forge review cleanup deletes only the agent's own earlier review note.
+  It matches the authenticated author, the `# Change Request Review` heading at
+  the start of the body, and the `<!-- review-change-request:agent-review -->`
+  marker. It lists matches first and stops when more than one matches or the
+  account is unknown. Unrelated user, bot, and system notes are never deleted.
+
 ## Snapshot 2026-12-09
 
 Snapshot cut at base commit `4cb2031` on `main`. Payload commit
