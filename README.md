@@ -25,9 +25,22 @@ Onboard this repository using the agents harness.
 
 Upstream: https://github.com/ChristopherZhong/agents
 
-1. Clone the upstream repository into a temporary directory outside this one.
-2. Read agents/skills/sync-agents/SKILL.md and follow it exactly.
-3. Ask me before writing any file. Stop if any step is ambiguous.
+1. First run only (no .agents/skills/sync-agents/SKILL.md here): fetch
+   upstream objects into a bare temporary repository outside this one.
+   Do not clone it and do not check out a working tree:
+
+   git ls-remote <upstream> HEAD
+   git init --bare <tmpdir>
+   git --git-dir=<tmpdir> fetch --depth=1 <upstream> <head-sha>
+
+   Read the skill from that fetch:
+   git --git-dir=<tmpdir> show <head-sha>:agents/skills/sync-agents/SKILL.md
+
+   On an existing sync, read the local .agents/skills/sync-agents/SKILL.md
+   instead and skip this step.
+1. Follow the sync skill exactly. Reuse the bare repository from step 1 as
+   the skill's <tmpdir>. Do not fetch the same commit twice.
+1. Ask me before writing any file. Stop if any step is ambiguous.
 
 Do not commit anything.
 
@@ -43,7 +56,7 @@ The skill is the procedure. There is no binary to install.
 
 ## Requirements
 
-- `git` — clone, diff, and three-way merge.
+- `git` — fetch, diff, and three-way merge.
 - Python 3.11 or newer — the validator. The validator uses the standard
   library only.
 - Bun — the Markdown linter and formatter. Run `bun install` to install

@@ -70,18 +70,45 @@ and ask. Do not guess.
 
 ## Step 2 — Fetch upstream
 
-Clone into a temporary directory outside this repository. Do not pass
-`--depth`; the recorded tree must be reachable.
+Fetch objects into a bare temporary repository outside this repository.
+Do not clone it and do not check out a working tree. Every later step
+compares two trees or reads a blob at a path in a tree. No step uses
+history, so a `--depth=1` fetch by SHA gives each needed tree in full.
+All later `git -C <tmpdir>` commands work unchanged in a bare repository.
+
+If the onboarding step already fetched `<head>` into `<tmpdir>`, reuse
+that repository. Do not fetch the same commit twice.
+
+Resolve `<head>` and fetch it:
+
+```shell
+git ls-remote <upstream> <ref>
+git init --bare <tmpdir>
+git --git-dir=<tmpdir> fetch --depth=1 <upstream> <head>
+```
+
+When the config records a `commit`, also fetch it by SHA:
+
+```shell
+git --git-dir=<tmpdir> fetch --depth=1 <upstream> <commit>
+```
+
+If that fetch fails, fetch the recorded `tree` (and `optional.tree`)
+by SHA instead. A tree fetch gives the same fallback the base
+resolution below uses when the commit is unreachable.
+
+If a fetch by SHA fails because the server refuses SHA wants, fall
+back to a full clone as before and use the clone path as `<tmpdir>`:
 
 ```shell
 git clone --quiet <upstream> <tmpdir>
 ```
 
-Resolve the target:
+Resolve the target. Use `<head>`, not `HEAD`:
 
 ```shell
-git -C <tmpdir> rev-parse HEAD
-git -C <tmpdir> rev-parse HEAD:agents
+git -C <tmpdir> rev-parse <head>
+git -C <tmpdir> rev-parse <head>:agents
 ```
 
 On a first run there is no base, so skip the base check. Otherwise resolve the
@@ -104,18 +131,21 @@ trees, not commits.
 Resolve the optional base the same way, when `optional.tree` exists and is not
 null:
 
-1. Prefer `commit` when it exists in the clone and
+1. Prefer `commit` when it exists in `<tmpdir>` and
    `git -C <tmpdir> rev-parse <commit>:optional` equals `optional.tree`, or
    `optional.tree` is absent.
 1. Otherwise use `optional.tree` when `git -C <tmpdir> cat-file -t <tree>`
    reports `tree`.
 
 Call the resolved base `<base_optional>` and the target `<new_optional>` (the
-target is `git -C <tmpdir> rev-parse HEAD:optional`, or empty when the clone
+target is `git -C <tmpdir> rev-parse <head>:optional`, or empty when `<head>`
 has no `optional/` tree). When `optional.tree` is absent or null, resolution
 fails and `<base_optional>` is empty; treat every optional file as a first
-run. When the clone has no `optional/` tree at all, `<new_optional>` is empty
+run. When `<head>` has no `optional/` tree at all, `<new_optional>` is empty
 and every recorded bundle was removed upstream.
+
+Delete `<tmpdir>` after Step 12. In the bare case it holds no working
+tree and no local decisions.
 
 ## Step 3 — Map the payload and recorded bundles
 
@@ -325,9 +355,9 @@ git -C <tmpdir> diff --quiet <base_tree> <new_tree>
 Exit status 0 means the payload tree is identical, so keep `commit` and `tree`
 unchanged. Otherwise record:
 
-- `commit`: the full 40-character SHA from `git -C <tmpdir> rev-parse HEAD`.
+- `commit`: the full 40-character SHA from `git -C <tmpdir> rev-parse <head>`.
 - `tree`: the full 40-character tree SHA from
-  `git -C <tmpdir> rev-parse HEAD:agents`.
+  `git -C <tmpdir> rev-parse <head>:agents`.
 
 An abbreviated SHA fails validation.
 
@@ -348,7 +378,7 @@ the same run:
 1. Compare the resolved optional base with the target:
    `git -C <tmpdir> diff --quiet <base_optional> <new_optional>`.
 1. When either tree is empty, or the trees differ, record
-   `git -C <tmpdir> rev-parse HEAD:optional` as `optional.tree` only when
+   `git -C <tmpdir> rev-parse <head>:optional` as `optional.tree` only when
    `<new_optional>` is non-empty. When `<new_optional>` is empty, keep the
    recorded tree and present the upstream removal of every recorded bundle as
    an ambiguous case.
