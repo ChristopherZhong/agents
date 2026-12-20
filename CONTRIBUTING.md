@@ -107,10 +107,18 @@ For a core asset:
 1. Commit only the payload change in a payload pull request. Do not update
    `/.agents/` or `/AGENTS.md` in that pull request.
 1. Merge the payload pull request into `main`.
+1. Find the open follow-up issue titled
+   `Self-sync needed: record payload <first-12-of-payload-commit>`. Start the
+   self-sync from that issue. Do not start from the merged commit alone. If
+   no such issue exists, stop. Wait for the workflow to open it, or dispatch
+   the workflow from `main`.
 1. From a new branch based on updated `main`, run the `sync-agents` skill to
    refresh `/.agents/` and `/AGENTS.md`. The self-sync records a payload commit
    that is already on `main`.
-1. Open and merge a separate self-sync pull request.
+1. Open and merge a separate self-sync pull request. Put
+   `Closes #<follow-up-issue-number>` in the pull request body. The pull
+   request addresses the issue. The merge closes the issue. Do not close the
+   issue by hand before the merge.
 
 For an optional bundle:
 
@@ -150,9 +158,12 @@ human review between the payload merge and the self-sync merge. The
 workflow therefore holds only `contents: read` and `issues: write`: no
 contents write permission and no pull-requests permission.
 
-A maintainer follows the issue checklist: create the follow-up branch from
-updated `main`, run `sync-agents`, run the validator, stage only the sync
-paths, and open the separate self-sync pull request.
+A maintainer starts from the follow-up issue and follows its checklist:
+create the follow-up branch from updated `main`, run `sync-agents`, run the
+validator, stage only the sync paths, and open the separate self-sync pull
+request. The pull request body contains `Closes #<issue-number>`. The merge
+then closes the issue. Do not create the branch or the pull request before
+you find the issue.
 
 ## Deprecating an asset
 
