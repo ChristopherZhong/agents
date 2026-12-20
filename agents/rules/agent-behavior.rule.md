@@ -45,3 +45,7 @@ operations.
   preflight summary before committing, including the proposed Conventional
   Commit message and list of files to be committed, and MUST wait for
   explicit user approval before performing the `git commit` operation.
+  Exception: in the dedicated sync worktree on the sync branch, the sync
+  agent presents the preflight and commits without a separate approval.
+  The onboarding prompt is the approval. See
+  `.agents/skills/sync-agents/SKILL.md`.

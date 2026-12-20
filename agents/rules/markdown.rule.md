@@ -40,3 +40,8 @@
   writing or reviewing requirements.
 - Every requirement names one system, contains one `SHALL`, and states one
   testable obligation.
+
+### Issues
+
+- Apply both standards to an issue body: ASD-STE100 prose, and EARS syntax for
+  each behavioral requirement.

@@ -40,9 +40,9 @@ Upstream: https://github.com/ChristopherZhong/agents
    instead and skip this step.
 1. Follow the sync skill exactly. Reuse the bare repository from step 1 as
    the skill's <tmpdir>. Do not fetch the same commit twice.
-1. Ask me before writing any file. Stop if any step is ambiguous.
-
-Do not commit anything.
+1. Stop if any step is ambiguous. The skill creates a dedicated worktree and
+   branch. This prompt is approval to commit there and to open a pull request.
+   It is not approval to merge.
 
 When you finish, run .agents/scripts/validate.py and report its output, the
 files you created or changed, and anything you had to infer.
@@ -50,7 +50,8 @@ files you created or changed, and anything you had to infer.
 
 On a repository with no `.agents/` directory, that is a first run: files are
 created. On a repository that already syncs, it is an update: changes are
-merged.
+merged. A run that finds the repository in sync does nothing and reports the
+recorded state.
 
 The skill is the procedure. There is no binary to install.
 

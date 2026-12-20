@@ -14,6 +14,9 @@ Team preferences and non-negotiable rules for contributors and automation:
 ## Rules
 
 - Do not automatically commit changes. Always stage and wait for user review before committing.
+  - Exception: the sync agent commits in its dedicated sync worktree on the
+    sync branch. The onboarding prompt is the approval. See
+    `.agents/skills/sync-agents/SKILL.md`.
 - When making automated edits, stage the changes and verify the resulting file
   contents before reporting completion.
 
@@ -24,6 +27,8 @@ Team preferences and non-negotiable rules for contributors and automation:
 - Keep the primary checkout on the repository's default branch. Never switch
   its branch. If it is not on the default branch, stop and ask before proceeding.
 - Do not edit task files in the primary checkout.
+  - Exception: an approved local merge of the sync branch runs in the primary
+    checkout. See `.agents/skills/sync-agents/SKILL.md`.
 - Before branch creation, ask the user to select whether the task has an issue.
   If there is no associated issue, use the description without an issue ID.
 - Use full-word conventional branch types, such as `feature`, `fix`, and

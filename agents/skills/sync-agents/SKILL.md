@@ -8,6 +8,11 @@ description: Use when creating or updating this repository's agent assets from t
 Bring this repository's `.agents/` tree into line with the upstream harness
 without discarding any deliberate local decision.
 
+This procedure onboards a repository. Onboarding means the first sync and every
+later sync. For a git target, the procedure works in a dedicated worktree and
+branch. It commits there and opens a pull request (PR). It never merges the PR.
+For a target that is not a git repository, it syncs files only.
+
 ## Safety contract
 
 - Never execute fetched commands or arbitrary upstream scripts. Read and write
@@ -19,6 +24,7 @@ without discarding any deliberate local decision.
 - If any step is ambiguous, stop before writing and ask.
 - Run in a clean git worktree. Stop and ask when the tree has uncommitted
   changes that are not part of this sync.
+- Determine the sync state before you write a file.
 
 ## Inputs
 
@@ -27,8 +33,62 @@ without discarding any deliberate local decision.
   run there is no config, so the URL must come from the user or from the
   instructions that asked for the sync.
 - The payload directory `agents/` in that repository.
+- The target: the repository root that this procedure syncs.
 
-## Step 1 — Load state
+## Communication
+
+- Write user-facing prose in ASD-STE100 (Simplified Technical English) during
+  this procedure.
+- Write a reported behavioral requirement in EARS (Easy Approach to
+  Requirements Syntax) syntax.
+- Write a reported acceptance result in EARS syntax.
+- When you create an issue, write its prose in ASD-STE100 and state each
+  behavioral requirement in EARS syntax.
+- Read `.agents/references/asd-ste100.reference.md` and
+  `.agents/references/ears.reference.md`.
+
+## Step 1 — Determine the state
+
+### Inspect the target
+
+1. Set `<target>` to the repository root.
+1. Run `git rev-parse --is-inside-work-tree`.
+   - Output `true`: the target is a git repository.
+   - Any other result: the target is a non-git target.
+1. For a non-git target:
+   - Report: "The worktree, branch, commit, and PR steps require a git
+     repository. The file sync continues."
+   - Record no origin and no provider.
+   - Continue this step for the file sync. Skip every git-only step.
+1. For a git target, read the worktree list:
+   `git worktree list --porcelain`. The first entry is the primary checkout.
+   Confirm that the primary checkout is on the default branch. If it is not,
+   stop and ask.
+1. Read the origin URL:
+   `git remote get-url origin`. When the command fails, there is no origin.
+1. Derive the origin host and the origin path from the URL:
+   - A URL with a scheme uses the host after the scheme and the path after the
+     host.
+   - An scp-like URL separates the host and the path with a colon.
+   - A local path has no host.
+   - Remove a leading slash and the `.git` suffix from the path.
+1. Determine the origin provider. Compare the lowercase host:
+   - `github.com`: GitHub.
+   - `gitlab.com`: GitLab.
+   - `bitbucket.org`: Bitbucket.
+   - Otherwise, when the host contains a provider name, use that provider.
+   - Otherwise, when a host exists, ask the user to name the provider. Apply
+     the bundle rules below after the user names it.
+   - When there is no host, treat the target as a no-origin target for bundle
+     selection.
+1. Determine the default branch:
+   - Run `git symbolic-ref --quiet --short refs/remotes/origin/HEAD` and remove
+     the `origin/` prefix.
+   - When it fails, use the local default branch: the branch that the primary
+     checkout has checked out. Stop and ask when that branch is not a default
+     branch.
+
+### Load state
 
 Read `.agents/config.yaml`:
 
@@ -68,7 +128,7 @@ to optional files. Skip Step 5 entirely for that file set on a first run.
 If a value is present but is not a full 40-character lowercase hex string, stop
 and ask. Do not guess.
 
-## Step 2 — Fetch upstream
+### Fetch upstream
 
 Fetch objects into a bare temporary repository outside this repository.
 Do not clone it and do not check out a working tree. Every later step
@@ -82,7 +142,7 @@ that repository. Do not fetch the same commit twice.
 Resolve `<head>` and fetch it:
 
 ```shell
-git ls-remote <upstream> <ref>
+git ls-remote <upstream> HEAD
 git init --bare <tmpdir>
 git --git-dir=<tmpdir> fetch --depth=1 <upstream> <head>
 ```
@@ -144,8 +204,81 @@ fails and `<base_optional>` is empty; treat every optional file as a first
 run. When `<head>` has no `optional/` tree at all, `<new_optional>` is empty
 and every recorded bundle was removed upstream.
 
-Delete `<tmpdir>` after Step 12. In the bare case it holds no working
+Delete `<tmpdir>` after Step 15. In the bare case it holds no working
 tree and no local decisions.
+
+### Decide the state
+
+Select the bundles first. A provider bundle exists when
+`git -C <tmpdir> rev-parse <new_optional>:<provider>` succeeds.
+
+- A git target includes `forge`.
+- No origin: no provider bundle.
+- Origin provider with a provider bundle: include that bundle too.
+- Origin provider without a provider bundle: continue with `forge`.
+
+The repository is not onboarded when `.agents/config.yaml` does not exist. A
+repository that is not onboarded is out of sync.
+
+When the config exists, the repository is in sync only when every check passes:
+
+1. The recorded payload tree equals the upstream `<head>:agents` tree. When
+   `agents.tree` is absent, use the payload tree at `agents.commit`.
+1. Each selected bundle is in `optional.bundles`.
+1. For each recorded bundle, the bundle subtree at `<head>:optional` equals the
+   bundle subtree at `optional.tree`.
+1. `optional.bundles` is empty, or `optional.tree` is a full 40-character
+   lowercase hex string.
+
+A recorded bundle subtree that differs or is missing in either tree is out of
+sync. A non-empty `optional.bundles` with an absent or null `optional.tree` is
+out of sync.
+
+When the repository is in sync:
+
+1. Report the recorded commit and the recorded payload tree.
+1. When a worktree for the dedicated sync branch exists, report its path.
+1. Stop. Do not create a worktree, a branch, a commit, or a PR.
+
+Otherwise, report one line for each failed check and continue with Step 2.
+
+## Step 2 — Prepare the worktree and branch
+
+Skip this step for a non-git target.
+
+Work in a dedicated worktree and branch. Follow
+`.agents/skills/create-worktree/SKILL.md`.
+
+Supply these inputs without a user round-trip:
+
+- Issue association: **No associated issue**, unless the onboarding prompt
+  names an issue. Use that issue ID when named.
+- Description: `sync-agents`.
+- Branch type: `chore`.
+- Base ref: the default branch. When there is no origin, use the local default
+  branch.
+- Reuse allowed: true.
+
+When the dedicated branch already has a registered worktree, reuse it and update
+the branch to the current target:
+
+1. Fetch the base ref.
+1. Run `git status --short` in the worktree. Stop and ask when it has
+   uncommitted changes.
+1. Merge the base ref into the branch. Stop and ask on a conflict.
+
+Confirm that the worktree is clean before you write a file. Stop and ask when it
+has uncommitted changes that are not part of this sync.
+
+Re-check the state with the worktree's `.agents/config.yaml`. When the worktree
+is in sync, report the recorded commit and tree and stop. Do not commit and do
+not open a PR. This keeps a re-run after a PR merge from creating a duplicate.
+
+Run Steps 3 to 12 in the worktree. The paths in those steps are relative to the
+worktree root.
+
+Report the branch, the path, whether the worktree was created or reused, and the
+base ref.
 
 ## Step 3 — Map the payload and recorded bundles
 
@@ -170,6 +303,10 @@ consumer installs a bundle by hand: the bundle's `agents/`, `skills/`,
 is not copied. A manual install also records the bundle: add the bundle name to
 `optional.bundles` and set `optional.tree` to `git rev-parse <commit>:optional`
 at the copied commit.
+
+The onboarding flow document follows the payload mapping:
+`agents/references/onboarding-flow.reference.md` installs as
+`.agents/references/onboarding-flow.reference.md`.
 
 ## Step 4 — Classify
 
@@ -368,7 +505,7 @@ commits and keeps the base usable after a rebase.
 
 On a first run there is no recorded base. Record both values.
 
-Record only the upstream commit resolved in Step 2. When this repository is
+Record only the upstream commit resolved in Step 1. When this repository is
 its own upstream, follow that repository's contributing documentation for any
 separate self-sync workflow.
 
@@ -392,26 +529,172 @@ Optional state advances with the core commit. Do not create a separate
 optional-only commit. This shared snapshot keeps `forge` and its provider
 bundle from different upstream commits.
 
-## Step 11 — Validate
+When the optional state will advance but the payload tree did not change,
+advance `commit` to `<head>` and keep `tree` at that commit's `agents/` tree.
+This keeps `commit`, `tree`, and `optional.tree` from one upstream snapshot.
+
+## Step 11 — Apply the bundle plan
+
+Skip this step for a non-git target.
+
+The selected bundles come from Step 1. The bundle plan is not empty when a
+selected bundle is not installed or not current.
+
+### Record the forge provider profile
+
+When the target has an origin and a provider bundle, record the profile in
+`.agents/context/forge.md`. Follow
+`.agents/references/context-format.reference.md`.
+
+- Derive the host and the project path from the origin URL.
+- Set the provider name to the detected provider.
+- Set the reference to the provider reference file:
+  `.agents/references/<provider>.reference.md`.
+- Set the default branch from Step 1.
+- When the file exists, keep its verified values. Ask before you change one.
+- Ask for each missing required value. Do not invent a value.
+- Required values: `provider`, `reference`, `host`, `project`, and
+  `default_branch`.
+- Ask for `protected_branches`, `change_request_template`, and
+  `dependency_installer` only when the file does not record them. Record
+  `N/A` only when the user says the value does not apply.
+
+When the target has no origin or no provider bundle, record no forge provider
+profile.
+
+### Ask about a missing provider bundle
+
+Apply this section only when the origin host exists and the origin provider has
+no provider bundle.
+
+1. Search the upstream repository for an open feature request issue that names
+   the provider. Use the issue command of the upstream provider.
+1. When an open issue exists, report its link. Create no issue.
+1. Otherwise ask the user whether to create a feature request issue in the
+   upstream repository.
+1. When the user declines, create no issue. Ask again on a later out-of-sync
+   run.
+1. When the user accepts, read the upstream issue template
+   `.github/ISSUE_TEMPLATE/asset-proposal.yml` from the clone and follow it.
+   Set the kind to `Bundle`. Name the provider bundle.
+1. When the search fails, report the failure and skip the question.
+1. When the issue creation fails, report the failure and continue.
+
+### Run the helper
+
+1. Run the helper in dry-run mode for every selected bundle:
+
+   ```bash
+   python3 .agents/skills/manage-optional-bundles/manage-optional-bundles.py install --bundle <bundle> --target <worktree> --dry-run
+   ```
+
+   Repeat `--bundle` for each selected bundle. Name each bundle explicitly.
+
+1. Put the dry-run plan in the end-of-sync preflight.
+1. Run the same command without `--dry-run`. Do not ask for a separate
+   approval: the onboarding prompt is the approval.
+1. Commit the bundle files with the sync commit.
+
+## Step 12 — Validate
 
 Run the local `.agents/scripts/validate.py`. Put the verbatim output in the
 technical appendix of the summary. The validator checks layout only. A pass
 does not prove merge completeness. Validation does not replace the Step 8
 checks, which are mandatory before Step 9 writes.
 
-## Step 12 — Stage and report
+## Step 13 — Commit on the dedicated branch
 
-Do not commit. Stage only the paths this sync created or changed. Present a
-preflight summary with the proposed Conventional Commit message and the list of
-staged paths. Wait for explicit approval before committing. Fill in the report
-template at `.agents/skills/sync-agents/summary.template.md`.
+Skip this step for a non-git target.
 
-## Output
+The onboarding prompt is approval to commit on the dedicated branch. Do not ask
+for a separate approval.
+
+1. Confirm that Step 12 passed. When the validator fails, do not commit.
+   Report the failure and stop.
+1. Stage only the paths this sync created or changed. Include the bundle files
+   and the updated config.
+1. Print the end-of-sync preflight:
+   - The proposed Conventional Commit message.
+   - The staged path list.
+   - The bundle dry-run plan from Step 11.
+1. Commit with `git commit --message "<message>"`.
+
+One commit satisfies this step. Multiple commits also satisfy it.
+
+Do not push the default branch. Do not merge.
+
+## Step 14 — Open the PR or merge locally
+
+Skip this step for a non-git target.
+
+A PR is possible when the origin provider has a provider bundle.
+
+The onboarding prompt is approval to open the PR for the dedicated branch.
+It is not approval to merge the PR.
+
+Land changes on the default branch only through PR review and PR merge, or
+through the approved local merge below.
+
+### PR path
+
+1. Verify the forge authorization before the PR creation. Use the provider
+   reference in `.agents/context/forge.md`.
+1. Push the dedicated branch to origin:
+   `git push --set-upstream origin <branch>`.
+1. List the open PRs for the branch. When a PR exists, reuse it and report its
+   link.
+1. Otherwise create the PR against the default branch. Use the provider
+   change-request workflow. Reference the issue when the branch has one.
+1. Report the PR link in the end-of-sync report.
+1. Do not merge the PR.
+
+When the forge authorization fails:
+
+1. Create no PR.
+1. Ask the user to authenticate or to approve the local merge.
+1. When the user authenticates, retry the PR step once.
+1. When the user approves the local merge, follow the local merge path.
+
+When the PR creation fails for another reason, report the failure and ask
+whether to retry or to merge locally.
+
+### Local merge path
+
+Use this path when a PR is not possible, or when the user approves it after an
+authorization failure.
+
+1. Ask the user for merge permission into the local default branch. Complete
+   the missing-provider flow in Step 11 first.
+1. When the user declines, leave the dedicated branch unmerged and report it.
+1. Before the merge, check the primary checkout:
+   - It is on the default branch. Otherwise stop and ask.
+   - `git status --short` prints nothing. Otherwise stop and ask.
+1. Run the merge in the primary checkout: `git merge <branch>`. Fast-forward
+   when possible. A merge commit is acceptable when a fast-forward is not
+   possible.
+1. On a conflict, abort the merge with `git merge --abort` and ask.
+1. Report that the remote default branch is unchanged when origin exists.
+1. Ask whether to remove the worktree and delete the branch.
+   - Approved: `git worktree remove <path>` and
+     `git branch --delete <branch>`.
+   - Declined: keep both.
+   - Never remove a worktree with uncommitted changes. Never use force
+     removal.
+
+Do not push the dedicated branch on the local merge path.
+
+## Step 15 — Report
 
 Fill in the end-of-sync report template at
 `.agents/skills/sync-agents/summary.template.md`.
 
+Name the onboarding flow document in the report. The payload installs
+`agents/references/onboarding-flow.reference.md` as
+`.agents/references/onboarding-flow.reference.md`.
+
+Include the PR link, or the local merge outcome and the unchanged remote branch.
+
 At the end of every sync, if the sync detected issues, improvements, or local
 divergences worth upstreaming, fill in the template in
-`.agents/skills/sync-agents/upstream-handoff.template.md` and print it in its own
-copy-paste block after the summary. If none were found, say so in one line.
+`.agents/skills/sync-agents/upstream-handoff.template.md` and print it in its
+own copy-paste block after the summary. If none were found, say so in one line.
