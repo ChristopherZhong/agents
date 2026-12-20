@@ -78,8 +78,21 @@ Fetch:
 
 Post:
 
-- Delete an earlier agent review note before posting a replacement. Match the
-  `# Change Request Review` heading prefix, not an arbitrary note.
+- Replace an earlier agent review note before posting a new one. A note is
+  replaceable only when all of these are true:
+  - The author is the account that is authenticated for this run.
+  - The body starts with the `# Change Request Review` heading.
+  - The body contains the `<!-- review-change-request:agent-review -->`
+    marker.
+  Match the heading at the start of the body. Do not match a heading that
+  another note quotes.
+- List the matching notes with their ID, author, and first line before you
+  delete anything. Delete only a note from that list.
+- Stop and ask the user when more than one note matches, or when the
+  authenticated account is unknown. Delete nothing in that case.
+- Never delete a note from another user, a bot, or a system event.
+  Irrelevance alone is not a reason to delete. A stale note from another
+  author is superseded by the new review, not removed.
 - Resolve only the thread IDs that the reviewer listed.
 - Post inline comments that the reviewer wrote. Do not rewrite them.
 - Post the reviewer's complete markdown as one note.
@@ -88,8 +101,9 @@ Filter system notes and already-resolved threads out of the fetch payload.
 
 ## Review note shape
 
-Use one stable heading prefix so a later run can find and replace its own note.
-Keep the traffic light, checklist, and recommendation sections.
+Use one stable heading prefix and the agent-review marker so a later run can
+find and replace its own note. Keep the traffic light, checklist, and
+recommendation sections.
 
 ## Related standards
 

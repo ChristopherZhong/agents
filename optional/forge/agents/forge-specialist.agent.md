@@ -77,7 +77,12 @@ add a traffic light, a checklist, or a recommendation.
 
 After authorization, post only what the parent wrote.
 
-1. Delete an earlier agent review note when one exists.
+1. Replace an earlier agent review note when one exists. Delete only a note
+   that the authenticated account wrote, that starts with the
+   `# Change Request Review` heading, and that contains the
+   `<!-- review-change-request:agent-review -->` marker. List the matches
+   first. Stop and ask when more than one matches or the account is unknown.
+   Never delete another user's, a bot's, or a system note.
 1. Resolve only the thread IDs that the parent listed.
 1. Post the parent's inline comments.
 1. Post the parent's full review markdown.
