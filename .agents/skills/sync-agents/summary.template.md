@@ -94,6 +94,16 @@ no problem.
 validator passes. State a failure in plain words when the validator
 fails.>`
 
+## Where the change went
+
+`<one to three short sentences: the PR link, or the local merge result.
+State that the remote default branch is unchanged after a local merge.
+State that the branch is unmerged when the user declined.>`
+
+- Pull request: `<link, or "none">`
+- Local merge: `<"merged into <branch>", "declined", or "not applicable">`
+- Remote default branch: `<"unchanged", or "not applicable">`
+
 ## Technical appendix
 
 Place the following items after the plain summary. Put one path on each
@@ -118,18 +128,22 @@ line under its category.
 - Previous payload tree: `<full previous payload tree identifier>`
 - New payload tree: `<full new payload tree identifier>`
 - `<a statement that both identifiers are unchanged when the payload
-  tree did not change>`
+tree did not change>`
 - Previous optional tree: `<full previous optional tree identifier, or "none recorded">`
 - New optional tree: `<full new optional tree identifier, or "unchanged">`
 - Recorded optional bundles: `<sorted bundle names, or "none recorded">`
 - `<for each recorded bundle, one line: bundle name and outcome>`
 - `<a statement that optional state is unchanged when neither the resolved
-  base nor the new optional tree changed>`
+base nor the new optional tree changed>`
 - `<for each merged file, a statement that the Step 8 completeness
-  check was performed>`
-- Validator output (Step 11), verbatim:
+check was performed>`
+- Onboarding flow document:
+  `.agents/references/onboarding-flow.reference.md`
+- Pull request: `<link, or "none">`
+- Validator output (Step 12), verbatim:
   - `<verbatim validator output in a code block>`
-- Step 12 commit preflight:
+- Step 13 commit preflight:
   - Proposed Conventional Commit message: `<message>`
   - Staged paths:
     - `<path>`
+  - Bundle plan (dry run): `<the plan from the bundle helper, or "no bundles">`
