@@ -57,6 +57,19 @@ stable points. Each snapshot records the payload commit and tree to pin.
   core and optional-bundle agents carry an H1 title, fenced blocks are
   labeled, template placeholders render literally, and tables and
   command prompt formatting follow Prettier and markdownlint.
+- `sync-agents` is idempotent and state-first. An in-sync repository reports
+  the recorded commit and payload tree and creates no worktree, branch,
+  commit, or PR. A git target onboards through a dedicated `chore/sync-agents`
+  worktree and branch, commits there without a separate approval round-trip,
+  and opens or reuses a pull request. When a pull request is not possible, the
+  flow falls back to an approved local merge. A non-git target syncs files
+  only. The procedure selects the `forge` bundle and the provider bundle for
+  the origin provider, records the forge provider profile, and asks about a
+  feature request issue when the provider has no bundle.
+- New `onboarding-flow` reference at
+  `agents/references/onboarding-flow.reference.md`. It explains the flow in
+  ASD-STE100 prose with EARS requirements for a non-technical reader. It
+  installs as `.agents/references/onboarding-flow.reference.md`.
 
 ### Changed
 
@@ -87,6 +100,12 @@ stable points. Each snapshot records the payload commit and tree to pin.
 - CI Markdown lint is now a required gate check. It was advisory while
   the installed copies lagged the conformance payload and became
   blocking after the follow-up self-sync made them lint-clean mirrors.
+- The `git-workflow` and `agent-behavior` rules state the dedicated
+  sync-worktree exception to the commit approval gate. The `git-workflow`
+  rule also states the approved local-merge exception for the primary
+  checkout. The `manage-optional-bundles` skill states the onboarding
+  exception for its approval rule. The `asset-proposal` issue template has a
+  `Bundle` kind.
 
 ### Deprecated
 
