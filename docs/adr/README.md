@@ -27,3 +27,4 @@ alternatives that were rejected.
 | 0020 | Python code layout and test placement          |
 | 0021 | Forge needs no provider bundle                 |
 | 0022 | Semantic review sub-skills stay separate       |
+| 0023 | Agents platform in the same repository         |

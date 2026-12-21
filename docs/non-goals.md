@@ -1,24 +1,27 @@
 # Non-Goals
 
-Explicit scope boundaries. A request outside these is out of scope until a
-decision changes them.
+Explicit scope boundaries for the `agents/` payload and its sync distribution.
+A request outside these is out of scope until a decision changes them. These
+boundaries do not limit the Agents platform, which lives outside the payload in
+this repository. See `docs/adr/0023-agents-platform-in-same-repository.md`.
 
-## Not an agent runtime
+## No agent runtime in the payload
 
-This repository does not run agents. It distributes instructions that agents
-read.
+The `agents/` payload does not run agents. It distributes instructions that
+agents read. The Agents platform outside the payload runs agents.
 
-## No CLI
+## No CLI in the payload
 
-There is no `agents` binary. Sync is a procedure executed by an agent. A CLI is
-deferred, not rejected.
+The payload ships no `agents` binary. Sync is a procedure executed by an agent.
+A CLI is deferred, not rejected. The platform can have its own CLI outside the
+payload.
 
-## No versions or release tags
+## No versions or release tags for the payload
 
 Consumers pin a commit. There is no semantic versioning, no release process, and
-no immutable-tag policy to maintain.
+no immutable-tag policy to maintain. The platform can release independently.
 
-## No harness-specific files
+## No harness-specific files in the payload
 
 No `CLAUDE.md`, no `.cursor/rules/`, no `copilot-instructions.md`. A user whose
 harness does not read `AGENTS.md` may add a pointer manually.
@@ -44,11 +47,11 @@ repository, host, organization, product, or project key.
 No dependency resolution, no transitive assets, and no lockfile beyond
 `.agents/config.yaml`.
 
-## No CI workflow shipped
+## No CI workflow shipped to consumers
 
 Consumers receive no workflow. Running an agent in CI needs a runner and
-credentials, which is out of scope until the CLI exists.
+credentials, which is out of scope for the payload until a payload CLI exists.
 
-## No automatic execution
+## No automatic execution of synced content
 
 Sync never runs fetched content.
