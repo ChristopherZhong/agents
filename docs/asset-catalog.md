@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 28 skills, 13 agents, and 19 prompts. Those assets total 4454 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 28 skills, 13 agents, and 19 prompts. Those assets total 4506 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Skill triggers are the frontmatter `description` values.
 Prompt and agent links come from their `.agents/...` references.
@@ -41,7 +41,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`review-prompts`](../agents/skills/review-prompts/SKILL.md) | Use when reusable prompts in `.agents/prompts` need analysis for contradictions, inconsistencies, and gaps. | 105 | `review-prompts` | - |
 | [`review-skill`](../agents/skills/review-skill/SKILL.md) | Reviews a skill for naming, scope, workflow, safety, and token load before it is kept. Use when creating, changing, or reviewing a skill. | 106 | `review-skill` | `skill-reviewer` |
 | [`review-ste100`](../agents/skills/review-ste100/SKILL.md) | Audits technical prose for ASD-STE100 clarity, short sentences, active voice, and consistent terms. Use when reviewing a document for Simplified Technical English. | 73 | `review-ste100` | `prose-reviewer` |
-| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 701 | - | `agents-maintainer` |
+| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 476 | - | `agents-maintainer` |
 | [`sync-docs`](../agents/skills/sync-docs/SKILL.md) | Use when updating or reviewing documentation in this repository so README, AGENTS, prompts, suggestions, and questions stay consistent with the actual files and workflows. | 42 | `documentation-review` | `docs-auditor` |
 | [`validate-ai-assets`](../agents/skills/validate-ai-assets/SKILL.md) | Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation. | 47 | `validate-ai-assets` | `ai-assets-maintainer` |
 

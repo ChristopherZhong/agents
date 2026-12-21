@@ -73,6 +73,9 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Changed
 
+- `sync-agents` is split into a shorter procedure plus three reference
+  documents: classification and rename detection, merge and completeness
+  checks, and optional bundles. Step numbers are unchanged.
 - The `Validate AI assets` workflow runs
   `tools/generate-asset-catalog.py --check`, so a stale asset catalog fails
   CI.
