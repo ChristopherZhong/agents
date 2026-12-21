@@ -135,6 +135,16 @@ tree did not change>`
 - `<for each recorded bundle, one line: bundle name and outcome>`
 - `<a statement that optional state is unchanged when neither the resolved
 base nor the new optional tree changed>`
+- Previous linting tree: `<full previous linting tree identifier, or "none recorded">`
+- New linting tree: `<full new linting tree identifier, or "unchanged">`
+- Recorded linting components: `<linting.ci and linting.pm values, or "none recorded">`
+- `<for each unsupported tooling component, one line: component, detected
+value, and the decision (proceeded without it, issue filed with its
+number or URL, or handoff printed)>`
+- `<a statement that linting state is unchanged when neither the resolved
+linting base nor the new linting tree changed>`
+- Next command for the user, when `package.json` or `bun.lock` changed:
+  `bun install`
 - `<for each merged file, a statement that the Step 8 completeness
 check was performed>`
 - Onboarding flow document:
