@@ -6,7 +6,10 @@ description: Use when creating or updating this repository's agent assets from t
 # Sync Agents
 
 Bring this repository's `.agents/` tree into line with the upstream harness
-without discarding any deliberate local decision.
+without discarding any deliberate local decision. The same pass installs
+or updates the upstream `linting/` templates at the repository root
+(Prettier, markdownlint, the Husky hook, and the GitHub Actions lint
+workflow), gated by the tooling detection in Step 1.
 
 This procedure onboards a repository. Onboarding means the first sync and every
 later sync. For a git target, the procedure works in a dedicated worktree and
@@ -25,6 +28,12 @@ For a target that is not a git repository, it syncs files only.
 - Run in a clean git worktree. Stop and ask when the tree has uncommitted
   changes that are not part of this sync.
 - Determine the sync state before you write a file.
+- Never run a package manager (`bun install` included) during sync.
+  When `package.json` changes, present the regeneration command in the
+  summary for the user to run.
+- Filing an upstream issue is an external write. Show the exact title
+  and body and wait for explicit approval before sending anything.
+  Never open a pull request during a sync.
 
 ## Inputs
 
@@ -34,6 +43,10 @@ For a target that is not a git repository, it syncs files only.
   instructions that asked for the sync.
 - The payload directory `agents/` in that repository.
 - The target: the repository root that this procedure syncs.
+- The linting directory `linting/` in that repository, when it exists.
+- The consumer repository's tooling evidence: CI config files,
+  lockfiles, hook files, an existing `package.json`, and the `origin`
+  remote URL.
 
 ## Communication
 
@@ -101,6 +114,10 @@ agents:
 optional:
   bundles: [<bundle>, ...]
   tree: <full 40-character tree sha of optional/ at commit>
+linting:
+  tree: <full 40-character tree sha of linting/ at commit>
+  ci: github | none
+  pm: bun | none
 ```
 
 `commit` names the last synced payload commit. `tree` names the payload tree at
@@ -115,10 +132,51 @@ unreachable. Older configs without the section behave as before.
 Validate the optional record before continuing; follow
 `.agents/references/sync-optional-bundles.reference.md`.
 
+The `linting:` section is optional. It appears after a sync resolves
+the consumer tooling (next paragraph) against an upstream that ships
+`linting/`. `ci` and `pm` record the resolved components. Only
+`github` and `bun` are supported values in this version; `none`
+records a component the consumer does not get from sync. Validate the
+record the same way: an unknown `ci` or `pm` value is an error, an
+unknown key is an error, and an empty section must be removed or
+completed. When either component is adopted (not `none`),
+`linting.tree` must be a full 40-character lowercase hex string.
+
+Detect the consumer tooling before fetching. Resolution is
+evidence-first; ask only when the evidence is missing or conflicts:
+
+1. **CI platform.** Exactly one kind of CI file present selects the
+   platform: `.github/workflows/` → `github`, `.gitlab-ci.yml` →
+   `gitlab`, `bitbucket-pipelines.yml` → `bitbucket`. Several kinds
+   present → ask which platform gets the lint workflow. None present
+   → read `git remote get-url origin` (read-only): a `github.com`
+   host resolves to `github`, a host containing `gitlab` resolves to
+   `gitlab`, and `bitbucket.org` resolves to `bitbucket`. A missing
+   remote, a local path, a custom self-hosted domain, or any other
+   host does not resolve → ask (GitHub, GitLab, Bitbucket, or none).
+1. **Package manager.** A `packageManager` field in `package.json`
+   wins. Otherwise the lockfile present decides: `bun.lock` or
+   `bun.lockb` → `bun`, `pnpm-lock.yaml` → `pnpm`, `yarn.lock` →
+   `yarn`, `package-lock.json` → `npm`. No evidence → ask.
+1. **Hook system.** `.husky/` → `husky`, `lefthook.yml` or
+   `.lefthook.yml` → `lefthook`, `.pre-commit-config.yaml` →
+   `pre-commit`, an executable `.git/hooks/pre-commit` → `custom`,
+   none of these → `none`.
+
+Keep the three resolutions in your working notes. Supported means
+`ci` is `github`, `pm` is `bun`, and the hook is `husky`. Every other
+resolution is unsupported in this version and takes the Step 6
+off-ramp; it never blocks the rest of the sync. Re-run detection on
+every sync. When recorded values exist and detection now resolves
+differently, present the change as a decision instead of silently
+rewriting the record. Note any existing root lint configuration
+(`prettier.config.*`, `.prettierrc*`, `.markdownlint*`) as Step 4
+collision input; detection does not overwrite it.
+
 If the file is missing, or both `commit` and `tree` cannot be read, this is a
 **first run**. A first run has no base: treat **B** as false for every path, so
 every payload file is either new or a collision. Apply the same no-base rule
-to optional files. Skip Step 5 entirely for that file set on a first run.
+to optional files and to linting files. Skip Step 5 entirely for that file set on a first run.
 
 If a value is present but is not a full 40-character lowercase hex string, stop
 and ask. Do not guess.
@@ -186,6 +244,17 @@ trees, not commits.
 Resolve the optional base as described in
 `.agents/references/sync-optional-bundles.reference.md`.
 
+Resolve the linting base the same way, when `linting.tree` exists and
+is not null: prefer `commit` when it exists in the clone and
+`git -C <tmpdir> rev-parse <commit>:linting` equals `linting.tree`,
+otherwise use `linting.tree` when it reports type `tree`. Call the
+resolved base `<base_linting>` and the target `<new_linting>` (the
+target is `git -C <tmpdir> rev-parse <head>:linting`, or empty when the
+clone has no `linting/` tree). When the clone has no `linting/` tree,
+`<new_linting>` is empty and linting sync is skipped for this run.
+When `linting.tree` is absent, resolution fails and `<base_linting>`
+is empty; treat every linting file as a first run.
+
 Delete `<tmpdir>` after Step 15. In the bare case it holds no working
 tree and no local decisions.
 
@@ -211,6 +280,9 @@ When the config exists, the repository is in sync only when every check passes:
    bundle subtree at `optional.tree`.
 1. `optional.bundles` is empty, or `optional.tree` is a full 40-character
    lowercase hex string.
+1. When `linting:` is recorded and upstream has a `linting/` tree,
+   `linting.tree` equals the `<head>:linting` tree, and the recorded
+   `linting.ci` and `linting.pm` match the Step 1 resolutions.
 
 A recorded bundle subtree that differs or is missing in either tree is out of
 sync. A non-empty `optional.bundles` with an absent or null `optional.tree` is
@@ -274,6 +346,10 @@ agents/<path>     -> .agents/<path>
 A recorded optional bundle maps into `.agents/` as described in
 `.agents/references/sync-optional-bundles.reference.md`.
 
+The linting tree maps to the repository root. Read
+`.agents/references/sync-linting.reference.md` and follow Step 3 there for
+the linting mapping and install sets.
+
 The onboarding flow document follows the payload mapping:
 `agents/references/onboarding-flow.reference.md` installs as
 `.agents/references/onboarding-flow.reference.md`.
@@ -281,22 +357,57 @@ The onboarding flow document follows the payload mapping:
 ## Step 4 — Classify
 
 Read `.agents/references/sync-classification.reference.md` and follow
-Step 4.
+Step 4. For the linting file set, follow the classification section of
+`.agents/references/sync-linting.reference.md` with the same table.
 
 ## Step 5 — Detect renames
 
 Follow Step 5 in `.agents/references/sync-classification.reference.md`.
+For the linting tree, follow the rename section of
+`.agents/references/sync-linting.reference.md`.
 
 ## Step 6 — Resolve ambiguous cases
 
 An ambiguous case is a collision, a delete, a local deletion, or a merge
 conflict. Apply the same presentation to optional bundle files. For an optional
 file, name the bundle and the bundle-relative path first, then the installed
-`.agents/` path.
+`.agents/` path. Apply the same presentation to linting files; name
+the `linting/<path>` template first, then its installed rootward path.
 
 No bundle pairing is required. `forge` may be recorded alone, with one
 provider bundle, or with several. Do not stop to verify a provider for
 `forge`; the recorded set is the user's choice.
+
+**Unsupported tooling components.** When Step 1 detection resolved a
+component this version does not support (a CI platform other than
+GitHub, a package manager other than Bun, a hook system other than
+Husky), present that component before the per-file decisions. Name
+the detected value and the evidence that resolved it (files present,
+`origin` host, or the user's answer). Offer one decision per
+component:
+
+- **proceed without it** — record `none` for that component, install
+  nothing for it, and state the three checks by name in the summary
+  (validator, Markdown lint, format check) with the consumer's own
+  tooling spelling, so the consumer can wire them into their CI by
+  hand.
+- **file an upstream issue** — fill the unsupported-tooling section
+  of `.agents/skills/sync-agents/upstream-handoff.template.md`, show
+  the exact title and body, and wait for explicit approval. Only
+  then, when `gh` is installed and authenticated, file it with
+  `gh issue create --repo <owner/repo parsed from agents.upstream>
+--title "<title>" --body-file <scratch file>`. When `gh` is
+  unavailable or unauthenticated, print the completed block for the
+  user to file. Never file silently.
+- **hand off a pull request** — do not open a PR during the sync.
+  Print the completed handoff block with the adapter checklist from
+  the upstream `CONTRIBUTING.md` ("Adding a linting adapter"). The
+  adapter lands upstream through the normal payload and self-sync
+  pull requests; a later sync then installs it.
+
+An unsupported component never blocks the rest of the sync. Supported
+components proceed through classification, merge, and state recording
+as usual.
 
 For each, present:
 
@@ -322,10 +433,15 @@ not default to either side.
 ## Step 7 — Merge
 
 Follow Step 7 in `.agents/references/sync-merge.reference.md`.
+For a linting file, follow the merge section of
+`.agents/references/sync-linting.reference.md` first: `package.json`
+merges as JSON and `bun.lock` is generated output.
 
 ## Step 8 — Check merged-file completeness
 
-Follow Step 8 in `.agents/references/sync-merge.reference.md`.
+Follow Step 8 in `.agents/references/sync-merge.reference.md`. For a
+merged `package.json`, also re-parse the merged JSON as the linting
+reference describes.
 
 ## Step 9 — Write
 
@@ -365,6 +481,23 @@ separate self-sync workflow.
 Advance optional state as described in
 `.agents/references/sync-optional-bundles.reference.md`.
 
+When the upstream clone ships a `linting/` tree, advance linting state
+in the same run, the same way:
+
+1. Compare `<base_linting>` with `<new_linting>`:
+   `git -C <tmpdir> diff --quiet <base_linting> <new_linting>`.
+1. When the trees differ (or there is no usable base), record
+   `git -C <tmpdir> rev-parse <head>:linting` as `linting.tree`. When
+   both trees are present and identical, keep the recorded value.
+1. Record `linting.ci` and `linting.pm` from the Step 1 resolutions:
+   the supported value (`github`, `bun`), or `none` when the component
+   is unsupported or the user chose to proceed without it. Change a
+   recorded value only through the Step 1 conflict presentation.
+
+Linting exclusion entries (`linting/<path>` in `agents.exclude`) do
+not block tree advancement; the tree records what upstream shipped,
+not what this consumer installed.
+
 ## Step 11 — Apply the bundle plan
 
 Follow `.agents/references/sync-optional-bundles.reference.md` for the
@@ -376,6 +509,12 @@ Run the local `.agents/scripts/validate.py`. Put the verbatim output in the
 technical appendix of the summary. The validator checks layout only. A pass
 does not prove merge completeness. Validation does not replace the Step 8
 checks, which are mandatory before Step 9 writes.
+
+When this sync wrote or merged `package.json` or `bun.lock`, the
+summary must present `bun install` as the next command for the user
+to run. Sync never runs it. When the workflow file was installed,
+name it in the summary so the user reviews it before the first push
+to the default branch.
 
 ## Step 13 — Commit on the dedicated branch
 
