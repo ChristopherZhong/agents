@@ -451,6 +451,28 @@ class CheckMarkdownListsTests(FixtureTestCase):
         found = messages(validate.check_markdown_lists(self.root, True))
         self.assertTrue(any("on line 3" in m for m in found), found)
 
+    def test_number_inside_fenced_code_block_is_ignored(self):
+        self.write_payload(
+            "rules/example.rule.md",
+            "# Rule\n\n```text\n2. Not a list\n```\n",
+        )
+        self.assertEqual(validate.check_markdown_lists(self.root, True), [])
+
+    def test_number_inside_tilde_fence_is_ignored(self):
+        self.write_payload(
+            "rules/example.rule.md",
+            "# Rule\n\n~~~text\n2. Not a list\n~~~\n",
+        )
+        self.assertEqual(validate.check_markdown_lists(self.root, True), [])
+
+    def test_number_after_fenced_code_block_is_an_error(self):
+        self.write_payload(
+            "rules/example.rule.md",
+            "# Rule\n\n```bash\n$ run\n```\n\n2. Second\n",
+        )
+        found = messages(validate.check_markdown_lists(self.root, True))
+        self.assertTrue(any("on line 7" in m for m in found), found)
+
     def test_number_without_space_is_not_a_list_item(self):
         self.write_payload("rules/example.rule.md", "# Rule\n\n2.item\n")
         self.assertEqual(validate.check_markdown_lists(self.root, True), [])
@@ -845,6 +867,26 @@ class CheckConfigProvenanceTests(GitFixtureTestCase):
         self.write_recorded_config(hashes["commit"], flipped(hashes["agents_tree"]))
         self.assertEqual(validate.check_config(self.root, False), [])
 
+    def test_commit_without_agents_tree_reports_missing_tree(self):
+        hashes = self.init_repo_with_payload(with_optional=False)
+        # git rm has no long form for recursive removal.
+        self.run_git("rm", "--quiet", "-r", "agents")
+        self.run_git(
+            "-c",
+            "user.name=Validator Tests",
+            "-c",
+            "user.email=validator-tests@example.com",
+            "commit",
+            "--quiet",
+            "--message",
+            "Remove agents tree",
+        )
+        commit = self.run_git("rev-parse", "HEAD").strip()
+        self.write_recorded_config(commit, hashes["agents_tree"])
+        found = messages(validate.check_config(self.root, True))
+        self.assertIn("agents.commit has no agents tree", found)
+        self.assertNotIn("agents.commit is not reachable in this repository", found)
+
     def test_mismatched_optional_tree_is_an_error(self):
         hashes = self.init_repo_with_payload(with_optional=True)
         self.write_recorded_config(
@@ -970,6 +1012,14 @@ class CheckGenericityTests(FixtureTestCase):
         self.write_payload("rules/example.rule.md", f"# Rule\n\nSee {path_text}.\n")
         found = messages(validate.check_genericity(self.root, True))
         self.assertTrue(any("absolute path on line 3" in m for m in found), found)
+
+    def test_absolute_windows_user_path_is_an_error(self):
+        self.write_payload(
+            "rules/example.rule.md", "# Rule\n\nSee C:\\Users\\someone.\n"
+        )
+        findings = validate.check_genericity(self.root, True)
+        self.assertEqual(len(findings), 1, findings)
+        self.assertIn("on line 3", findings[0][2])
 
     def test_validator_script_itself_is_exempt(self):
         self.write_payload("scripts/validate.py", "# Mentions kubernetes here.\n")
