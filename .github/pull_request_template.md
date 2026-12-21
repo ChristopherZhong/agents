@@ -2,9 +2,9 @@
 
 ## Issue
 
-Closes #<issue-number>
+Closes #N
 
-<!-- One line per issue, for example: Closes #12, closes #34 -->
+<!-- Replace N with the issue number. One line per issue, for example: Closes #12, closes #34 -->
 
 ## What changed
 
