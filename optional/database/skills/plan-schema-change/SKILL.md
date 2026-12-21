@@ -65,8 +65,9 @@ the work to `schema-architect`.
    - project lint, test, and build gates
    - startup or e2e checks when the project requires them
    - query plan before and after an index change
-1. Write the plan to `.agents/docs/schema-change-plan-YYYYMMDD-HHMMSS.md`
-   unless the user names another path. Use
+1. Write the plan to
+   `.agents/docs/plans/schema-change-YYYYMMDD-HHMMSS.plan.md` unless the user
+   names another path. Use
    `.agents/skills/plan-schema-change/schema-change-plan-template.md`.
 1. List the risks, assumptions, and open questions.
 1. Stop. Ask for approval before implementation.

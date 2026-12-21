@@ -73,6 +73,9 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Changed
 
+- The `Validate AI assets` workflow runs
+  `tools/generate-asset-catalog.py --check`, so a stale asset catalog fails
+  CI.
 - The validator reports malformed config and frontmatter lines as errors. It
   requires `optional.bundles` to be sorted and known, and requires a recorded
   `forge` bundle to record with exactly one provider bundle. It reports

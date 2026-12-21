@@ -2,11 +2,11 @@
 
 Use three layers. Keep each layer for one purpose.
 
-| Layer   | Path                | Lifecycle                   | Tracked            |
-| ------- | ------------------- | --------------------------- | ------------------ |
-| Session | `.agents/sessions/` | Active task only            | No; ignored by git |
-| Context | `.agents/context/`  | Durable facts and decisions | Yes                |
-| Plans   | `.agents/docs/`     | Plans for non-trivial work  | Yes when useful    |
+| Layer   | Path                  | Lifecycle                   | Tracked            |
+| ------- | --------------------- | --------------------------- | ------------------ |
+| Session | `.agents/sessions/`   | Active task only            | No; ignored by git |
+| Context | `.agents/context/`    | Durable facts and decisions | Yes                |
+| Plans   | `.agents/docs/plans/` | Plans for non-trivial work  | Yes when useful    |
 
 ## Session notes
 
@@ -35,7 +35,7 @@ Use three layers. Keep each layer for one purpose.
 ## Plans
 
 - Use a plan for non-trivial work that needs approval or multiple steps.
-- Name the file `plan-YYYYMMDD-HHMMSS.md` under `.agents/docs/`.
+- Name the file `<name>.plan.md` under `.agents/docs/plans/`.
 - Include the goal, scope, steps, validation, risks, and open decisions.
 - Update the plan when the scope changes.
 - Do not treat a plan as a contract. Put a durable decision in an ADR.
@@ -47,7 +47,7 @@ Use three layers. Keep each layer for one purpose.
 1. Promote a verified, durable fact to `.agents/context/`.
 1. Promote a decision that meets the three ADR conditions by following
    `.agents/skills/create-adr/SKILL.md`.
-1. Keep a plan in `.agents/docs/` when the work needs review or history.
+1. Keep a plan in `.agents/docs/plans/` when the work needs review or history.
 1. Remove or ignore the session note when the task ends.
 
 ## Boundaries
