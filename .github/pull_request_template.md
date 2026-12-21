@@ -1,5 +1,11 @@
 # Pull request
 
+## Issue
+
+Closes #<issue-number>
+
+<!-- One line per issue, for example: Closes #12, closes #34 -->
+
 ## What changed
 
 <!-- One sentence. -->
