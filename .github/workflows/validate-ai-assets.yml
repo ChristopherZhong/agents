@@ -75,6 +75,17 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # The branch name and the body are untrusted data. Pass them through
+      # the environment and never insert them into the shell script.
+      - name: Check issue reference
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          python3 tools/ci/check-issue-reference.py \
+            --branch "$PR_BRANCH" --body-file "$RUNNER_TEMP/pr-body.md"
       - name: Recorded commit is on main
         run: python3 tools/ci/recorded-config.py check-commit
       - name: Check matrix result

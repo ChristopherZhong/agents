@@ -644,7 +644,8 @@ through the approved local merge below.
 1. List the open PRs for the branch. When a PR exists, reuse it and report its
    link.
 1. Otherwise create the PR against the default branch. Use the provider
-   change-request workflow. Reference the issue when the branch has one.
+   change-request workflow. Put `Closes #<issue-ID>` in the change-request
+   body when the branch has an issue.
 1. Report the PR link in the end-of-sync report.
 1. Do not merge the PR.
 

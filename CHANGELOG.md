@@ -113,6 +113,12 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Fixed
 
+- A pull request that completes an issue now closes it on merge. The
+  `Validate AI assets` workflow fails when the branch name has an issue ID
+  and the pull request body has no closing keyword. The check lives in
+  `tools/ci/check-issue-reference.py`. The pull request template asks for
+  `Closes #<issue-number>`, and the self-sync issue template puts the
+  follow-up issue ID in the branch name.
 - The forge review cleanup deletes only the agent's own earlier review note.
   It matches the authenticated author, the `# Change Request Review` heading at
   the start of the body, and the `<!-- review-change-request:agent-review -->`

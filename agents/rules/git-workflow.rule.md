@@ -13,6 +13,9 @@ Team preferences and non-negotiable rules for contributors and automation:
 
 ## Rules
 
+- A pull request that completes an issue must contain `Closes #<issue-ID>` in
+  its body. GitHub closes the issue only when a merged pull request contains a
+  closing keyword.
 - Do not automatically commit changes. Always stage and wait for user review before committing.
   - Exception: the sync agent commits in its dedicated sync worktree on the
     sync branch. The onboarding prompt is the approval. See

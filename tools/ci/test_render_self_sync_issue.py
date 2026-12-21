@@ -133,14 +133,14 @@ class CommandLineTests(unittest.TestCase):
         body = self.output.read_text(encoding="utf-8")
         self.assertTrue(body.startswith("# Self-sync follow-up\n"))
         self.assertNotIn("$HEAD_SHA", body)
-        self.assertIn("chore/self-sync-aaaaaaaaaaaa", body)
+        self.assertIn("chore/$ISSUE--self-sync-aaaaaaaaaaaa", body)
         # Literal shell examples are not tokens and survive untouched.
         self.assertIn("git fetch origin", body)
         # Backticks are formatting: spans around tokens survive rendering.
         self.assertIn(f"`{'a' * 40}`", body)
         self.assertIn(
             "```shell\n"
-            "   git switch --create chore/self-sync-aaaaaaaaaaaa origin/main\n"
+            "   git switch --create chore/$ISSUE--self-sync-aaaaaaaaaaaa origin/main\n"
             "   ```",
             body,
         )
@@ -149,6 +149,8 @@ class CommandLineTests(unittest.TestCase):
         # the self-sync pull request addresses it with a closing keyword.
         self.assertIn("Start from this issue.", body)
         self.assertIn("Closes #<this-issue-number>", body)
+        self.assertIn("export ISSUE=<issue-number>", body)
+        self.assertIn("Do not close this issue by hand.", body)
         self.assertNotIn("\n1. Close this issue.", body)
 
 
