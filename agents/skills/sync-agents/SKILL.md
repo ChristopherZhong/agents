@@ -112,13 +112,8 @@ optional bundle. `bundles` lists the recorded bundle names. `tree` is the
 `optional/` root tree at `commit`; it is a fallback when the commit is
 unreachable. Older configs without the section behave as before.
 
-Validate the optional record before continuing. `bundles` must be a list of
-unique, non-empty bundle names. A bundle name must not contain `/` or `\` and
-must not be `.` or `..`. Treat an empty list as no recorded bundle, but remove
-the empty `optional:` section unless it also carries a recorded `tree`. When
-`bundles` is non-empty, `optional.tree` must be a full 40-character lowercase
-hex string. Follow the same first-run and collision rules for optional files
-as for payload files.
+Validate the optional record before continuing; follow
+`.agents/references/sync-optional-bundles.reference.md`.
 
 If the file is missing, or both `commit` and `tree` cannot be read, this is a
 **first run**. A first run has no base: treat **B** as false for every path, so
@@ -188,21 +183,8 @@ is used, set `<base_tree>` to `git -C <tmpdir> rev-parse <commit>:agents`. When
 the tree is used, set `<base_tree>` to `<tree>`. All later steps compare payload
 trees, not commits.
 
-Resolve the optional base the same way, when `optional.tree` exists and is not
-null:
-
-1. Prefer `commit` when it exists in `<tmpdir>` and
-   `git -C <tmpdir> rev-parse <commit>:optional` equals `optional.tree`, or
-   `optional.tree` is absent.
-1. Otherwise use `optional.tree` when `git -C <tmpdir> cat-file -t <tree>`
-   reports `tree`.
-
-Call the resolved base `<base_optional>` and the target `<new_optional>` (the
-target is `git -C <tmpdir> rev-parse <head>:optional`, or empty when `<head>`
-has no `optional/` tree). When `optional.tree` is absent or null, resolution
-fails and `<base_optional>` is empty; treat every optional file as a first
-run. When `<head>` has no `optional/` tree at all, `<new_optional>` is empty
-and every recorded bundle was removed upstream.
+Resolve the optional base as described in
+`.agents/references/sync-optional-bundles.reference.md`.
 
 Delete `<tmpdir>` after Step 15. In the bare case it holds no working
 tree and no local decisions.
@@ -289,20 +271,8 @@ agents/AGENTS.md  -> AGENTS.md
 agents/<path>     -> .agents/<path>
 ```
 
-A recorded optional bundle maps as follows:
-
-```text
-optional/<bundle>/<path>  -> .agents/<path>
-```
-
-`optional/` is not part of the payload mapping. Never install a bundle that is
-not recorded in `optional.bundles`. Each bundle lives under
-`optional/<bundle>/` and mirrors the `.agents/` asset directories inside it. A
-consumer installs a bundle by hand: the bundle's `agents/`, `skills/`,
-`prompts/`, and `references/` directories go into `.agents/`. The bundle README
-is not copied. A manual install also records the bundle: add the bundle name to
-`optional.bundles` and set `optional.tree` to `git rev-parse <commit>:optional`
-at the copied commit.
+A recorded optional bundle maps into `.agents/` as described in
+`.agents/references/sync-optional-bundles.reference.md`.
 
 The onboarding flow document follows the payload mapping:
 `agents/references/onboarding-flow.reference.md` installs as
@@ -310,86 +280,12 @@ The onboarding flow document follows the payload mapping:
 
 ## Step 4 — Classify
 
-Skip every path in `exclude`. Entries are payload-relative, for example
-`rules/foo.rule.md`. For an optional bundle file, the entry is bundle-relative,
-for example `skills/verify-forge-auth/SKILL.md` in the `forge` bundle. Never
-create, modify, or report an excluded path, even if it changes or disappears
-upstream.
-
-Classify the payload first. Then repeat the same classification once for each
-recorded bundle in `optional.bundles`, in sorted order. For a bundle, the base
-tree is `<base_optional>` and the target tree is `<new_optional>`. Enumerate
-paths with the bundle as a pathspec, for example
-`git -C <tmpdir> ls-tree -r --name-only <base_optional> -- <bundle>`
-and the same command with `<new_optional>`. Map each enumerated path
-`optional/<bundle>/<path>` to `.agents/<path>`. Skip the bundle `README.md`;
-it is documentation, not an installed file. When a bundle name is not valid
-bundle path text, stop and ask; do not guess.
-
-For a bundle, establish **B**, **H**, and **L** from that bundle's trees and
-its mapped local file. The candidate set for the bundle is the union of paths
-in the bundle base tree, paths in the bundle target tree, and the mapped
-local path when that file is already present. Apply the table below to each
-set.
-
-For each remaining payload target path, establish:
-
-- **B** — present in `<base_tree>`
-- **H** — present in `<new_tree>`
-- **L** — present on disk
-
-The candidate paths are the union of three sets: every path in `<base_tree>`,
-every path in `<new_tree>`, and every path already present on disk at its mapped
-location. Use `git -C <tmpdir> ls-tree -r --name-only <base_tree>` (`-r` has no
-long form) and the same command with `<new_tree>`. Enumerating only the payload
-would miss files the consumer owns, and a file the consumer owns must never be
-touched.
-
-Compare the local file with `git -C <tmpdir> show <base_tree>:<path>` and with
-`git -C <tmpdir> show <new_tree>:<path>`.
-
-| B   | H   | L   | Local vs base  | Payload   | Action                       |
-| --- | --- | --- | -------------- | --------- | ---------------------------- |
-| –   | –   | ✓   | —              | —         | ignore — repository-owned    |
-| –   | ✓   | –   | —              | —         | create                       |
-| –   | ✓   | ✓   | equals payload | —         | no write                     |
-| –   | ✓   | ✓   | differs        | —         | **ask — collision**          |
-| ✓   | –   | –   | —              | —         | nothing to do                |
-| ✓   | –   | ✓   | —              | removed   | **ask — delete or exclude**  |
-| ✓   | ✓   | –   | —              | present   | **ask — restore or exclude** |
-| ✓   | ✓   | ✓   | equals base    | unchanged | nothing to do                |
-| ✓   | ✓   | ✓   | equals base    | changed   | write payload                |
-| ✓   | ✓   | ✓   | differs        | unchanged | keep local                   |
-| ✓   | ✓   | ✓   | differs        | changed   | three-way merge              |
+Read `.agents/references/sync-classification.reference.md` and follow
+Step 4.
 
 ## Step 5 — Detect renames
 
-Ask git; do not guess:
-
-```shell
-git -C <tmpdir> diff --name-status --find-renames <base_tree> <new_tree>
-```
-
-- `A` — added upstream
-- `D` — removed upstream
-- `M` — changed upstream
-- `R<score> <old> <new>` — renamed upstream
-
-For a rename, move the local file from the old target to the new target, then
-merge with base = `<base_tree>:<old>` and theirs = `<new_tree>:<new>`. Report it
-as **one** decision. Remove the old parent directory with `rmdir` only when it
-is empty. Never remove it recursively.
-
-Repeat rename detection once for each recorded bundle, with the bundle as a
-pathspec, for example
-`git -C <tmpdir> diff --name-status --find-renames <base_optional> <new_optional> -- <bundle>`.
-Do not detect a rename from one bundle to another. Report such a result as a
-delete in the old bundle and an add in the new bundle.
-
-If the new target already exists locally, treat it as a collision.
-
-If git does not detect the rename, the result is a delete plus an add. Say so
-plainly; do not claim the history was preserved.
+Follow Step 5 in `.agents/references/sync-classification.reference.md`.
 
 ## Step 6 — Resolve ambiguous cases
 
@@ -425,54 +321,11 @@ not default to either side.
 
 ## Step 7 — Merge
 
-Merge into a scratch copy. `git merge-file` rewrites its first argument, so
-merging in place would leave conflict markers in the consumer's file.
-
-For a payload file:
-
-```shell
-git -C <tmpdir> show <base_tree>:<path> > <base>
-git -C <tmpdir> show <new_tree>:<path> > <theirs>
-cp <local> <scratch>
-git merge-file --diff3 <scratch> <base> <theirs>
-```
-
-For a recorded bundle file, use `<base_optional>` and `<new_optional>` in
-place of `<base_tree>` and `<new_tree>`, and use the upstream path
-`<bundle>/<path>`.
-
-Exit status 0 means clean: move `<scratch>` over `<local>`.
-
-Non-zero means conflict: show the conflicting hunks from `<scratch>`, propose a
-resolution, and stop without writing. The local file must be byte-identical to
-how it started.
-
-Resolve each conflict hunk line by line in the scratch copy. Use an editor, or
-a script that bounds each replacement by the exact marker lines of one hunk.
-Never use an unbounded regex replacement across a whole file. A greedy
-multiline match can delete every section after a hunk, markers included. A
-marker-absence check then passes vacuously and proves nothing.
-
-When the merge conflicts, keep a copy of the `git merge-file` output before
-you resolve any hunk. Run the completeness check in Step 8 before Step 9
-writes any merged file.
+Follow Step 7 in `.agents/references/sync-merge.reference.md`.
 
 ## Step 8 — Check merged-file completeness
 
-1. Compare the resolved file with the pre-resolution copy. Outside the resolved
-   hunks, the resolved file must be byte-identical to the `git merge-file`
-   scratch output. Each differing region must lie inside one resolved hunk.
-1. List each heading and section in the local file and in the payload. Each
-   heading and section must appear in the merged file, unless a classified
-   upstream deletion explains the absence.
-1. Confirm that the merged file ends with the same final section as expected.
-1. Compare the line count of the merged file with both sources. Flag a sharp
-   drop in line count and re-examine the file. Do not write the file until you
-   explain the drop. A 69-line source file that resolves to 9 lines fails this
-   check.
-
-Keep the scratch copies until after Step 9 writes and you verify the write.
-Delete the scratch copies after verification.
+Follow Step 8 in `.agents/references/sync-merge.reference.md`.
 
 ## Step 9 — Write
 
@@ -509,91 +362,13 @@ Record only the upstream commit resolved in Step 1. When this repository is
 its own upstream, follow that repository's contributing documentation for any
 separate self-sync workflow.
 
-When `optional.bundles` is present and non-empty, advance optional state in
-the same run:
-
-1. Compare the resolved optional base with the target:
-   `git -C <tmpdir> diff --quiet <base_optional> <new_optional>`.
-1. When either tree is empty, or the trees differ, record
-   `git -C <tmpdir> rev-parse <head>:optional` as `optional.tree` only when
-   `<new_optional>` is non-empty. When `<new_optional>` is empty, keep the
-   recorded tree and present the upstream removal of every recorded bundle as
-   an ambiguous case.
-1. When both are present and identical, keep the recorded `optional.tree`.
-1. Keep `optional.bundles` sorted. Remove a bundle from the list only when the
-   user approved its removal, or when the whole bundle was removed upstream and
-   the deletion was approved. A recorded bundle that disappears upstream is an
-   ambiguous case; do not remove it silently.
-
-Optional state advances with the core commit. Do not create a separate
-optional-only commit. This shared snapshot keeps `forge` and its provider
-bundle from different upstream commits.
-
-When the optional state will advance but the payload tree did not change,
-advance `commit` to `<head>` and keep `tree` at that commit's `agents/` tree.
-This keeps `commit`, `tree`, and `optional.tree` from one upstream snapshot.
+Advance optional state as described in
+`.agents/references/sync-optional-bundles.reference.md`.
 
 ## Step 11 — Apply the bundle plan
 
-Skip this step for a non-git target.
-
-The selected bundles come from Step 1. The bundle plan is not empty when a
-selected bundle is not installed or not current.
-
-### Record the forge provider profile
-
-When the target has an origin and a provider bundle, record the profile in
-`.agents/context/forge.md`. Follow
-`.agents/references/context-format.reference.md`.
-
-- Derive the host and the project path from the origin URL.
-- Set the provider name to the detected provider.
-- Set the reference to the provider reference file:
-  `.agents/references/<provider>.reference.md`.
-- Set the default branch from Step 1.
-- When the file exists, keep its verified values. Ask before you change one.
-- Ask for each missing required value. Do not invent a value.
-- Required values: `provider`, `reference`, `host`, `project`, and
-  `default_branch`.
-- Ask for `protected_branches`, `change_request_template`, and
-  `dependency_installer` only when the file does not record them. Record
-  `N/A` only when the user says the value does not apply.
-
-When the target has no origin or no provider bundle, record no forge provider
-profile.
-
-### Ask about a missing provider bundle
-
-Apply this section only when the origin host exists and the origin provider has
-no provider bundle.
-
-1. Search the upstream repository for an open feature request issue that names
-   the provider. Use the issue command of the upstream provider.
-1. When an open issue exists, report its link. Create no issue.
-1. Otherwise ask the user whether to create a feature request issue in the
-   upstream repository.
-1. When the user declines, create no issue. Ask again on a later out-of-sync
-   run.
-1. When the user accepts, read the upstream issue template
-   `.github/ISSUE_TEMPLATE/asset-proposal.yml` from the clone and follow it.
-   Set the kind to `Bundle`. Name the provider bundle.
-1. When the search fails, report the failure and skip the question.
-1. When the issue creation fails, report the failure and continue.
-
-### Run the helper
-
-1. Run the helper in dry-run mode for every selected bundle:
-
-   ```bash
-   python3 .agents/skills/manage-optional-bundles/manage-optional-bundles.py install --bundle <bundle> --target <worktree> --dry-run
-   ```
-
-   Repeat `--bundle` for each selected bundle. Name each bundle explicitly.
-
-1. Put the dry-run plan in the end-of-sync preflight.
-1. Run the same command without `--dry-run`. Do not ask for a separate
-   approval: the onboarding prompt is the approval.
-1. Commit the bundle files with the sync commit.
+Follow `.agents/references/sync-optional-bundles.reference.md` for the
+bundle plan, the provider profile, and the helper.
 
 ## Step 12 — Validate
 
