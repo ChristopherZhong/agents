@@ -1,6 +1,6 @@
 ---
 name: review-ste100
-description: Audits technical prose for ASD-STE100 clarity, short sentences, active voice, and consistent terms. Use when reviewing a document for Simplified Technical English.
+description: Use when a document needs an ASD-STE100 prose audit for clarity, short sentences, active voice, and consistent terms.
 ---
 
 # Review STE100

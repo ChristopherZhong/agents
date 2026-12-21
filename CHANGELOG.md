@@ -73,6 +73,8 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Changed
 
+- Every skill description now starts with `Use when ...`, so routing reads
+  the same trigger first for each skill. Meaning is preserved.
 - `sync-agents` is split into a shorter procedure plus three reference
   documents: classification and rename detection, merge and completeness
   checks, and optional bundles. Step numbers are unchanged.
