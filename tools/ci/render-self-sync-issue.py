@@ -5,7 +5,8 @@ Usage: render-self-sync-issue.py <template> <output>
 
 The template holds $TOKEN placeholders named exactly like the environment
 variables that fill them: $HEAD_SHA comes from $HEAD_SHA, and the same
-rule applies to HEAD_TREE, RECORDED_TREE, RECORDED_COMMIT, and SHORT.
+rule applies to HEAD_TREE, RECORDED_TREE, RECORDED_COMMIT, SHORT,
+HEAD_LINTING_TREE, and RECORDED_LINTING_TREE.
 Backticks around a token are only human-readable formatting in the
 template and the issue; the regex matches $NAME anywhere, inside or
 outside a code span, and surrounding backticks stay in the output. A
@@ -23,7 +24,15 @@ from pathlib import Path
 
 TOKEN = re.compile(r"\$([A-Z][A-Z0-9_]*)")
 BACKTICKED_TOKEN = re.compile(r"`\$([A-Z][A-Z0-9_]*)`")
-REQUIRED = ("HEAD_SHA", "HEAD_TREE", "RECORDED_TREE", "RECORDED_COMMIT", "SHORT")
+REQUIRED = (
+    "HEAD_SHA",
+    "HEAD_TREE",
+    "RECORDED_TREE",
+    "RECORDED_COMMIT",
+    "SHORT",
+    "HEAD_LINTING_TREE",
+    "RECORDED_LINTING_TREE",
+)
 
 
 def render_template(text: str, values: dict[str, str]) -> str:

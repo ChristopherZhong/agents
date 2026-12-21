@@ -69,15 +69,16 @@ file for details.
 
 ## What gets installed
 
-| From `agents/`        | To the consumer               |
-| --------------------- | ----------------------------- |
-| `AGENTS.md`           | `AGENTS.md`                   |
-| `rules/`              | `.agents/rules/`              |
-| `skills/`             | `.agents/skills/`             |
-| `prompts/`            | `.agents/prompts/`            |
-| `agents/`             | `.agents/agents/`             |
-| `references/`         | `.agents/references/`         |
-| `scripts/validate.py` | `.agents/scripts/validate.py` |
+| From `agents/`            | To the consumer               |
+| ------------------------- | ----------------------------- |
+| `AGENTS.md`               | `AGENTS.md`                   |
+| `rules/`                  | `.agents/rules/`              |
+| `skills/`                 | `.agents/skills/`             |
+| `prompts/`                | `.agents/prompts/`            |
+| `agents/`                 | `.agents/agents/`             |
+| `references/`             | `.agents/references/`         |
+| `scripts/validate.py`     | `.agents/scripts/validate.py` |
+| `linting/` (sibling tree) | Consumer root — see below     |
 
 A consumer's own files in `.agents/` are never touched. Only paths that exist
 in the payload are managed.
@@ -91,6 +92,20 @@ bundles.
 The payload does not ship `.agents/context/`, `.agents/docs/`, or
 `.agents/sessions/`. The work-state convention creates them on demand. Session
 notes are not committed.
+
+`linting/` is a second managed tree beside `agents/`. Sync installs its
+files at your repository root: `package.json` (merged with yours),
+`bun.lock`, `prettier.config.ts`, `.markdownlint-cli2.jsonc`,
+`lint-staged.config.ts`, `.prettierignore`, `.husky/pre-commit`, and
+`.github/workflows/agents-lint.yml`. Sync detects your CI platform,
+package manager, and hook system first (CI files, then your `origin`
+remote, then asking). Version one supports GitHub Actions, Bun, and
+Husky. Another platform, manager, or hook records `none` for that
+component instead of being forced into a wrong fit, and sync offers to
+file an upstream issue or hand off a pull-request checklist to add
+support. Your edits to these files survive later syncs by three-way
+merge. CI checks `AGENTS.md` and `.agents/**`; the hook covers staged
+files. See ADR 0024 in `docs/adr/`.
 
 ## Core assets
 
@@ -228,12 +243,16 @@ a core asset.
   merge and its follow-up self-sync.
 - Three-way merged. Local edits survive; upstream changes apply around them.
 - Never destructive. Ambiguous cases are presented as decisions, not guesses.
+- Tooling detected, not assumed. Unsupported CI platforms, package
+  managers, and hook systems are recorded as `none` with an upstream
+  issue or pull-request handoff, never silently fitted.
 
 ## Layout
 
 | Path        | Role                                                                  |
 | ----------- | --------------------------------------------------------------------- |
 | `agents/`   | The payload — the core product                                        |
+| `linting/`  | Lint, format, hook, and CI templates installed at the consumer root   |
 | `optional/` | Opt-in platform and stack bundles; sync updates recorded bundles only |
 | `.agents/`  | This repository's own copy, produced by self-sync                     |
 | `docs/`     | Governance, decisions, support matrix                                 |

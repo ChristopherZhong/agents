@@ -21,6 +21,16 @@ stable points. Each snapshot records the payload commit and tree to pin.
   self-containment, and recorded boilerplate are exempt. The `align-assets`
   skill now covers the same information in different words, across rules,
   references, and docs, and assigns one canonical owner per topic.
+- Shipped linting templates under `linting/` (ADR 0024). Sync installs
+  pinned Prettier, markdownlint, lint-staged, and Husky configuration
+  plus a GitHub Actions lint workflow at the consumer root, gated by
+  tooling detection (CI files, then the `origin` remote, then asking).
+  GitHub Actions, Bun, and Husky are supported in this version. Other
+  platforms, package managers, and hook systems record `none` and sync
+  offers an upstream issue or pull-request handoff instead of forcing
+  a fit. The validator shape-checks the recorded `linting:` section
+  and, in payload mode, holds every template identical to this
+  repository's root configs.
 - Validator tests under `tests/` that exercise the validator on temporary
   fixture trees and temporary git repositories. CI runs them on pushes to
   `main` and pull requests targeting `main`.

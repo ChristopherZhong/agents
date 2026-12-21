@@ -1234,6 +1234,173 @@ class OptionalBundleTests(FixtureTestCase):
         self.assertTrue(any("ordered list" in m for m in found), found)
 
 
+class LintingTests(FixtureTestCase):
+    """Linting section shape, installed drift, and payload parity checks."""
+
+    PACKAGE_JSON = (
+        '{"scripts": {"prepare": "husky"}, "devDependencies": '
+        '{"prettier": "3.10.2", "markdownlint-cli2": "0.24.2"}}\n'
+    )
+
+    def write_linting_config(self, linting_body: str) -> None:
+        self.write_config(
+            "agents:\n"
+            "  upstream: https://example.com/agents\n"
+            f"  commit: {FAKE_COMMIT}\n"
+            "linting:\n"
+            f"{linting_body}"
+        )
+
+    def write_installed_linting_files(self) -> None:
+        self.write(".github/workflows/agents-lint.yml", "name: Agents lint\n")
+        self.write("package.json", self.PACKAGE_JSON)
+        self.write("prettier.config.ts", "export default {};\n")
+        self.write(".markdownlint-cli2.jsonc", '{"config": {"MD013": false}}\n')
+        self.write("lint-staged.config.ts", "export default {};\n")
+        self.write(".prettierignore", "node_modules/\n")
+        self.write(".husky/pre-commit", "bunx lint-staged\n")
+
+    def build_linting_payload(self, *, mirror: bool = True) -> Path:
+        self.build_happy_payload()
+        files = {
+            "prettier.config.ts": "export default {};\n",
+            "lint-staged.config.ts": "export default {};\n",
+            ".husky/pre-commit": "bunx lint-staged\n",
+            "package.json": self.PACKAGE_JSON,
+            ".markdownlint-cli2.jsonc": '{"config": {"MD013": false}}\n',
+            ".prettierignore": "node_modules/\n",
+            ".github/workflows/agents-lint.yml": "name: Agents lint\n",
+            "bun.lock": '{"prettier": "3.10.2", "markdownlint-cli2": "0.24.2"}\n',
+        }
+        for relative, content in files.items():
+            if mirror:
+                self.write(relative, content)
+            self.write(f"linting/{relative}", content)
+        return self.root
+
+    def test_valid_linting_section_has_no_findings(self):
+        self.build_happy_installed()
+        self.write_installed_linting_files()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: bun\n"
+        )
+        self.assertEqual(validate.check_config(self.root, False), [])
+        self.assertEqual(validate.check_linting(self.root, False), [])
+
+    def test_none_components_need_no_tree(self):
+        self.build_happy_installed()
+        self.write_linting_config("  ci: none\n  pm: none\n")
+        self.assertEqual(validate.check_config(self.root, False), [])
+        self.assertEqual(validate.check_linting(self.root, False), [])
+
+    def test_adopted_component_without_tree_is_an_error(self):
+        self.build_happy_installed()
+        self.write_linting_config("  ci: github\n  pm: bun\n")
+        found = messages(validate.check_config(self.root, False))
+        self.assertIn(
+            "linting.ci or linting.pm is set but linting.tree is missing", found
+        )
+
+    def test_unknown_ci_pm_and_key_are_errors(self):
+        self.build_happy_installed()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: gitlab\n  pm: npm\n  bogus: x\n"
+        )
+        found = messages(validate.check_config(self.root, False))
+        self.assertIn("unknown linting.ci: gitlab", found)
+        self.assertIn("unknown linting.pm: npm", found)
+        self.assertIn("unknown linting key: bogus", found)
+
+    def test_empty_linting_section_is_an_error(self):
+        self.build_happy_installed()
+        self.write_linting_config("")
+        found = messages(validate.check_config(self.root, False))
+        self.assertTrue(any("linting section is empty" in m for m in found), found)
+
+    def test_malformed_linting_tree_is_an_error(self):
+        self.build_happy_installed()
+        self.write_linting_config("  tree: abc123\n  ci: github\n  pm: bun\n")
+        found = messages(validate.check_config(self.root, False))
+        self.assertIn(
+            "linting.tree must be 40 lowercase hex characters", found
+        )
+
+    def test_installed_missing_workflow_and_package_are_errors(self):
+        self.build_happy_installed()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: bun\n"
+        )
+        found = validate.check_linting(self.root, False)
+        self.assertIn(
+            "linting.ci is github but the workflow is missing", messages(found)
+        )
+        self.assertIn(
+            "linting.pm is bun but package.json is missing", messages(found)
+        )
+
+    def test_installed_missing_dev_dependency_is_an_error(self):
+        self.build_happy_installed()
+        self.write_installed_linting_files()
+        self.write(
+            "package.json",
+            '{"scripts": {"prepare": "husky"}, "devDependencies": '
+            '{"prettier": "3.10.2"}}\n',
+        )
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: bun\n"
+        )
+        found = messages(validate.check_linting(self.root, False))
+        self.assertIn(
+            "package.json is missing the markdownlint-cli2 devDependency", found
+        )
+
+    def test_installed_missing_hook_warns(self):
+        self.build_happy_installed()
+        self.write_installed_linting_files()
+        (self.root / ".husky" / "pre-commit").unlink()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: bun\n"
+        )
+        found = validate.check_linting(self.root, False)
+        self.assertEqual(severities(found), ["warning"])
+        self.assertIn("linting file missing: .husky/pre-commit", messages(found))
+
+    def test_parity_happy_payload_has_no_findings(self):
+        self.build_linting_payload()
+        self.assertEqual(validate.check_linting(self.root, True), [])
+
+    def test_parity_missing_template_is_an_error(self):
+        self.build_happy_payload()
+        self.write("linting/prettier.config.ts", "export default {};\n")
+        found = messages(validate.check_linting(self.root, True))
+        self.assertIn(
+            "missing linting template: linting/package.json", found
+        )
+
+    def test_parity_template_drift_is_an_error(self):
+        self.build_linting_payload()
+        self.write("linting/prettier.config.ts", "export default {semi: false};\n")
+        self.write(
+            "linting/package.json",
+            '{"scripts": {"prepare": "husky"}, "devDependencies": '
+            '{"prettier": "0.0.0", "markdownlint-cli2": "0.24.2"}}\n',
+        )
+        found = messages(validate.check_linting(self.root, True))
+        self.assertIn(
+            "linting/prettier.config.ts differs from prettier.config.ts", found
+        )
+        self.assertIn(
+            "linting/package.json devDependencies differ from package.json", found
+        )
+
+    def test_strip_jsonc_comments_preserves_urls_in_strings(self):
+        text = '{"home": "https://example.com"} // trailing comment\n'
+        self.assertEqual(
+            validate.json.loads(validate._strip_jsonc_comments(text)),
+            {"home": "https://example.com"},
+        )
+
+
 class CommandLineTests(FixtureTestCase):
     def test_happy_payload_exits_zero(self):
         self.build_happy_payload()

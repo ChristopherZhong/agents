@@ -1,0 +1,18 @@
+{
+  "config": {
+    // MD013 stays disabled: line length is left to prose wrapping.
+    "MD013": false,
+    // MD024 allows duplicate headings under different parents, as
+    // CHANGELOG.md repeats Added/Changed per dated snapshot.
+    "MD024": {
+      "siblings_only": true,
+    },
+  },
+  // node_modules is third-party. Session notes are scratch work that
+  // is never committed, so they are not linted either.
+  "ignores": [
+    "node_modules/**",
+    ".agents/sessions/**",
+    "docs/asset-catalog.md",
+  ],
+}

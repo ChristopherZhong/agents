@@ -36,6 +36,7 @@ on:
       - main
     paths:
       - "agents/**"
+      - "linting/**"
   workflow_dispatch:
 
 permissions:
@@ -61,14 +62,19 @@ jobs:
         run: |
           head_tree=$(git rev-parse HEAD:agents)
           recorded_tree=$(python3 tools/ci/recorded-config.py value agents.tree)
+          head_linting_tree=$(git rev-parse HEAD:linting)
+          recorded_linting_tree=$(python3 tools/ci/recorded-config.py value linting.tree || true)
+          recorded_linting_tree=${recorded_linting_tree:-none recorded}
           echo "head_tree=$head_tree" >> "$GITHUB_OUTPUT"
           echo "recorded_tree=$recorded_tree" >> "$GITHUB_OUTPUT"
-          if test "$recorded_tree" = "$head_tree"; then
+          echo "head_linting_tree=$head_linting_tree" >> "$GITHUB_OUTPUT"
+          echo "recorded_linting_tree=$recorded_linting_tree" >> "$GITHUB_OUTPUT"
+          if test "$recorded_tree" = "$head_tree" && test "$recorded_linting_tree" = "$head_linting_tree"; then
             echo "need=false" >> "$GITHUB_OUTPUT"
-            echo "Recorded payload tree matches HEAD; no follow-up needed."
+            echo "Recorded payload and linting trees match HEAD; no follow-up needed."
           else
             echo "need=true" >> "$GITHUB_OUTPUT"
-            echo "Recorded payload tree lags HEAD; a follow-up self-sync is needed."
+            echo "Recorded payload or linting tree lags HEAD; a follow-up self-sync is needed."
           fi
       - name: Open the follow-up issue
         if: steps.decide.outputs.need == 'true'
@@ -77,6 +83,8 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
           HEAD_TREE: ${{ steps.decide.outputs.head_tree }}
           RECORDED_TREE: ${{ steps.decide.outputs.recorded_tree }}
+          HEAD_LINTING_TREE: ${{ steps.decide.outputs.head_linting_tree }}
+          RECORDED_LINTING_TREE: ${{ steps.decide.outputs.recorded_linting_tree }}
         run: |
           short=$(printf '%s' "$HEAD_SHA" | cut --characters=1-12)
           title="Self-sync needed: record payload $short"

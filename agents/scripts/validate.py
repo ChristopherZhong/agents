@@ -14,6 +14,7 @@ installed copy matches the recorded payload tree.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -61,7 +62,7 @@ COMMIT = re.compile(r"^[0-9a-f]{40}$")
 REFERENCE = re.compile(r"\.agents/[A-Za-z0-9_.\-/]+")
 EXPLICIT_ORDER = re.compile(r"^\s*(?:[2-9]|[1-9][0-9]+)\.\s")
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
-TEXT_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".txt"}
+TEXT_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".jsonc", ".ts", ".txt"}
 
 # References that are created by sync or on demand rather than shipped in the
 # payload.
@@ -79,6 +80,29 @@ REFERENCE_EXEMPT_PREFIXES = (
 # silently skip a bundle the user meant to install and update.
 KNOWN_OPTIONAL_BUNDLES = {"database", "forge", "github", "gitlab", "jira"}
 # No forge/provider pairing set: forge needs no provider bundle to record.
+
+# The linting/ tree ships lint, format, hook, and CI templates that
+# sync installs at the consumer repository root (ADR 0022). Version
+# one supports GitHub Actions, Bun, and Husky only; a consumer on
+# another platform, package manager, or hook system records "none"
+# for that component. A shipped adapter adds one enum value here and
+# one in the sync skill at the same time.
+LINTING_CI_VALUES = {"github", "none"}
+LINTING_PM_VALUES = {"bun", "none"}
+LINTING_TEMPLATE_FILES = [
+    "package.json",
+    "bun.lock",
+    "prettier.config.ts",
+    ".markdownlint-cli2.jsonc",
+    "lint-staged.config.ts",
+    ".prettierignore",
+    ".husky/pre-commit",
+    ".github/workflows/agents-lint.yml",
+]
+# Dev dependencies every Bun linting install must carry. The parity
+# check compares the template against this repository's root pins;
+# the installed check requires only that the tools are present.
+LINTING_REQUIRED_DEV_DEPS = ("markdownlint-cli2", "prettier")
 
 
 # --- parsing ---------------------------------------------------------------
@@ -729,6 +753,56 @@ def check_config(root: Path, payload_mode: bool):
                     )
                 )
 
+    linting = data.get("linting")
+    if linting is not None:
+        if not isinstance(linting, dict):
+            findings.append((path, "error", "linting must be a mapping"))
+        elif not linting:
+            findings.append(
+                (
+                    path,
+                    "error",
+                    "linting section is empty; record tree, ci, and pm or remove it",
+                )
+            )
+        else:
+            for key in sorted(linting):
+                if key not in ("tree", "ci", "pm"):
+                    findings.append(
+                        (path, "error", f"unknown linting key: {key}")
+                    )
+            linting_ci = linting.get("ci")
+            if linting_ci is not None and linting_ci not in LINTING_CI_VALUES:
+                findings.append(
+                    (path, "error", f"unknown linting.ci: {linting_ci}")
+                )
+            linting_pm = linting.get("pm")
+            if linting_pm is not None and linting_pm not in LINTING_PM_VALUES:
+                findings.append(
+                    (path, "error", f"unknown linting.pm: {linting_pm}")
+                )
+            linting_tree = linting.get("tree") or None
+            if linting_tree is not None and not COMMIT.match(str(linting_tree)):
+                findings.append(
+                    (
+                        path,
+                        "error",
+                        "linting.tree must be 40 lowercase hex characters",
+                    )
+                )
+            adopted = linting_ci not in (None, "none") or linting_pm not in (
+                None,
+                "none",
+            )
+            if adopted and linting_tree is None:
+                findings.append(
+                    (
+                        path,
+                        "error",
+                        "linting.ci or linting.pm is set but linting.tree is missing",
+                    )
+                )
+
     # The recorded trees must come from the recorded commit. Git is the only
     # source that can prove provenance, so this runs in payload mode, where
     # the repository and its history are present. Installed trees are
@@ -784,6 +858,241 @@ def check_config(root: Path, payload_mode: bool):
                     )
 
     return findings
+
+
+def _strip_jsonc_comments(text: str) -> str:
+    """Remove ``//`` comments that sit outside strings from JSONC text."""
+    out: list[str] = []
+    in_string = False
+    escaped = False
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if in_string:
+            out.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+            out.append(char)
+            index += 1
+            continue
+        if char == "/" and text[index + 1 : index + 2] == "/":
+            while index < len(text) and text[index] != "\n":
+                index += 1
+            continue
+        out.append(char)
+        index += 1
+    return "".join(out)
+
+
+def _load_json_file(path: Path, *, jsonc: bool = False):
+    """Parse a JSON file, optionally stripping JSONC comments.
+
+    None means the file is unreadable or malformed. Callers that need
+    to distinguish those cases check existence first.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    if jsonc:
+        text = _strip_jsonc_comments(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return None
+
+
+def _check_linting_installed(root: Path):
+    """In installed mode, recorded linting components must be on disk.
+
+    A recorded component whose files are missing has drifted from the
+    recorded linting tree. Missing CI or tooling breaks the checks
+    outright, so those are errors; a missing config or hook only
+    weakens them, so those are warnings.
+    """
+    findings = []
+    linting = recorded_config(root).get("linting") or {}
+    if not isinstance(linting, dict):
+        return findings
+
+    if linting.get("ci") == "github":
+        workflow = Path(".github/workflows/agents-lint.yml")
+        if not (root / workflow).is_file():
+            findings.append(
+                (workflow, "error", "linting.ci is github but the workflow is missing")
+            )
+
+    if linting.get("pm") == "bun":
+        package_path = root / "package.json"
+        if not package_path.is_file():
+            findings.append(
+                (Path("package.json"), "error", "linting.pm is bun but package.json is missing")
+            )
+        else:
+            package = _load_json_file(package_path)
+            if not isinstance(package, dict):
+                findings.append(
+                    (Path("package.json"), "error", "package.json is not valid JSON")
+                )
+            else:
+                dev_deps = package.get("devDependencies") or {}
+                if not isinstance(dev_deps, dict):
+                    dev_deps = {}
+                for dep in LINTING_REQUIRED_DEV_DEPS:
+                    if dep not in dev_deps:
+                        findings.append(
+                            (
+                                Path("package.json"),
+                                "error",
+                                f"package.json is missing the {dep} devDependency",
+                            )
+                        )
+        for relative in (
+            "prettier.config.ts",
+            ".markdownlint-cli2.jsonc",
+            "lint-staged.config.ts",
+            ".prettierignore",
+            ".husky/pre-commit",
+        ):
+            if not (root / relative).is_file():
+                findings.append(
+                    (Path(relative), "warning", f"linting file missing: {relative}")
+                )
+    return findings
+
+
+def _check_linting_parity(root: Path):
+    """In payload mode, linting/ templates must match the root configs.
+
+    The templates ship verbatim to consumers, so this repository's
+    root files are the source the templates are copied from. Drift
+    here would ship different rules than this repository enforces.
+    """
+    findings = []
+    linting_dir = root / "linting"
+    if not linting_dir.is_dir():
+        return findings
+
+    for relative in LINTING_TEMPLATE_FILES:
+        if not (linting_dir / relative).is_file():
+            findings.append(
+                (
+                    Path("linting") / relative,
+                    "error",
+                    f"missing linting template: linting/{relative}",
+                )
+            )
+
+    for relative in ("prettier.config.ts", "lint-staged.config.ts", ".husky/pre-commit"):
+        template = linting_dir / relative
+        source = root / relative
+        if template.is_file() and source.is_file():
+            if template.read_bytes() != source.read_bytes():
+                findings.append(
+                    (
+                        Path("linting") / relative,
+                        "error",
+                        f"linting/{relative} differs from {relative}",
+                    )
+                )
+
+    template_pkg_path = linting_dir / "package.json"
+    root_pkg_path = root / "package.json"
+    if template_pkg_path.is_file() and root_pkg_path.is_file():
+        template_pkg = _load_json_file(template_pkg_path)
+        root_pkg = _load_json_file(root_pkg_path)
+        if not isinstance(template_pkg, dict) or not isinstance(root_pkg, dict):
+            findings.append(
+                (Path("linting/package.json"), "error", "linting package.json is not valid JSON")
+            )
+        else:
+            if template_pkg.get("devDependencies") != root_pkg.get("devDependencies"):
+                findings.append(
+                    (
+                        Path("linting/package.json"),
+                        "error",
+                        "linting/package.json devDependencies differ from package.json",
+                    )
+                )
+            template_prepare = (template_pkg.get("scripts") or {}).get("prepare")
+            root_prepare = (root_pkg.get("scripts") or {}).get("prepare")
+            if template_prepare != root_prepare:
+                findings.append(
+                    (
+                        Path("linting/package.json"),
+                        "error",
+                        "linting/package.json prepare script differs from package.json",
+                    )
+                )
+            lock_path = linting_dir / "bun.lock"
+            if lock_path.is_file():
+                try:
+                    lock_text = lock_path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    lock_text = ""
+                for dep, version in sorted(
+                    (root_pkg.get("devDependencies") or {}).items()
+                ):
+                    if f'"{dep}": "{version}"' not in lock_text:
+                        findings.append(
+                            (
+                                Path("linting/bun.lock"),
+                                "error",
+                                f"linting/bun.lock does not pin {dep} {version}",
+                            )
+                        )
+
+    template_md_path = linting_dir / ".markdownlint-cli2.jsonc"
+    root_md_path = root / ".markdownlint-cli2.jsonc"
+    if template_md_path.is_file() and root_md_path.is_file():
+        if _load_json_file(template_md_path, jsonc=True) != _load_json_file(
+            root_md_path, jsonc=True
+        ):
+            findings.append(
+                (
+                    Path("linting/.markdownlint-cli2.jsonc"),
+                    "error",
+                    "linting/.markdownlint-cli2.jsonc differs from .markdownlint-cli2.jsonc",
+                )
+            )
+
+    template_ignore = linting_dir / ".prettierignore"
+    root_ignore = root / ".prettierignore"
+    if template_ignore.is_file() and root_ignore.is_file():
+        def _ignore_lines(path: Path) -> set[str]:
+            try:
+                lines = path.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                return set()
+            return {
+                line.strip()
+                for line in lines
+                if line.strip() and not line.strip().startswith("#")
+            }
+
+        for line in sorted(_ignore_lines(template_ignore) - _ignore_lines(root_ignore)):
+            findings.append(
+                (
+                    Path("linting/.prettierignore"),
+                    "error",
+                    f"linting/.prettierignore line is missing from .prettierignore: {line}",
+                )
+            )
+    return findings
+
+
+def check_linting(root: Path, payload_mode: bool):
+    if payload_mode:
+        return _check_linting_parity(root)
+    return _check_linting_installed(root)
 
 
 def check_self_sync(root: Path, payload_mode: bool):
@@ -871,6 +1180,34 @@ def check_genericity(root: Path, payload_mode: bool):
             for match in re.finditer(pattern, text):
                 line = text.count("\n", 0, match.start()) + 1
                 findings.append((path, "error", f"absolute path on line {line}"))
+
+    # The linting/ templates ship to consumers too, so the same
+    # genericity scan applies to them.
+    linting = root / "linting"
+    if linting.is_dir():
+        for path in walk_dir(linting):
+            if path.suffix not in TEXT_SUFFIXES:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            for pattern in DENYLIST:
+                for match in re.finditer(pattern, text, re.IGNORECASE):
+                    line = text.count("\n", 0, match.start()) + 1
+                    findings.append(
+                        (
+                            path,
+                            "error",
+                            f"repository-specific term '{match.group(0)}' on line {line}",
+                        )
+                    )
+            for pattern in ABSOLUTE_PATHS:
+                for match in re.finditer(pattern, text):
+                    line = text.count("\n", 0, match.start()) + 1
+                    findings.append(
+                        (path, "error", f"absolute path on line {line}")
+                    )
 
     return findings
 
@@ -1090,6 +1427,7 @@ def main() -> int:
         check_references,
         check_secrets,
         check_config,
+        check_linting,
         check_duplicate_prose,
     ]
     if payload_mode:
