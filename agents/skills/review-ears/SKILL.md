@@ -1,6 +1,6 @@
 ---
 name: review-ears
-description: Audits behavioral requirements for EARS syntax, testable obligations, and correct SHALL statements. Use when reviewing a specification or design document.
+description: Use when a specification or design document needs an EARS audit of behavioral requirements for syntax, testable obligations, and correct SHALL statements.
 ---
 
 # Review EARS

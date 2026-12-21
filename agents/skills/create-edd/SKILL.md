@@ -1,6 +1,6 @@
 ---
 name: create-edd
-description: Drafts or expands an engineering design document with STE prose, EARS contracts, and a verifiable definition of done. Use when creating or structuring an EDD.
+description: Use when an engineering design document needs drafting or expansion with STE prose, EARS contracts, and a verifiable definition of done.
 ---
 
 # Create EDD
