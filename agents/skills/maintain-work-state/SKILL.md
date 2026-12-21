@@ -25,7 +25,7 @@ User-facing prompt reference:
 - `.agents/references/context-format.reference.md`
 - `.agents/sessions/`, when it exists.
 - `.agents/context/`, when it exists.
-- `.agents/docs/`, when it exists.
+- `.agents/docs/plans/`, when it exists.
 - The task state, decisions, and open questions.
 
 ## Workflow

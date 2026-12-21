@@ -88,6 +88,8 @@ jobs:
             --branch "$PR_BRANCH" --body-file "$RUNNER_TEMP/pr-body.md"
       - name: Recorded commit is on main
         run: python3 tools/ci/recorded-config.py check-commit
+      - name: Asset catalog is current
+        run: python3 tools/generate-asset-catalog.py --check
       - name: Check matrix result
         env:
           MATRIX_RESULT: ${{ needs.validate-matrix.result }}
