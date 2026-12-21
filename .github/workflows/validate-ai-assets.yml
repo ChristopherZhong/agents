@@ -21,13 +21,28 @@ jobs:
         os:
           - ubuntu-latest
           - macos-latest
+          - windows-latest
         python-version:
           - "3.11"
           - "3.12"
           - "3.13"
           - "3.14"
           - "3.15"
+    env:
+      # Windows runners expose ``python``, not ``python3``. Steps use
+      # bash so one variable reference works on every runner.
+      PYTHON: ${{ matrix.os == 'windows-latest' && 'python' || 'python3' }}
+      # The installed validator may lag the payload (ADR 0019). UTF-8
+      # mode keeps its git output decoding correct on Windows until the
+      # next self-sync ships the explicit encoding fix.
+      PYTHONUTF8: "1"
     steps:
+      # The validator compares installed files byte for byte in payload
+      # mode. Windows git defaults to CRLF conversion, so disable it
+      # before the checkout writes any file.
+      - name: Keep LF line endings
+        shell: bash
+        run: git config --global core.autocrlf false
       - name: Check out repository
         uses: actions/checkout@v7
         with:
@@ -37,11 +52,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Validate assets
-        run: python3 .agents/scripts/validate.py --strict
+        shell: bash
+        run: $PYTHON .agents/scripts/validate.py --strict
       - name: Run Python tests
+        shell: bash
         run: |
-          python3 -m unittest discover --start-directory tests --verbose
-          python3 -m unittest discover --start-directory tools --verbose
+          $PYTHON -m unittest discover --start-directory tests --verbose
+          $PYTHON -m unittest discover --start-directory tools --verbose
 
   # Installed copies (.agents/, root AGENTS.md) are lint-clean mirrors
   # of the payload since the self-sync that followed the conformance

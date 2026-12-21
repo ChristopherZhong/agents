@@ -139,7 +139,7 @@ def init_repo(path: Path) -> Path:
 def write_payload(repo: Path, relative: str, text: str) -> None:
     target = repo / "agents" / relative
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8")
+    target.write_text(text, encoding="utf-8", newline="\n")
 
 
 def commit_all(repo: Path, message: str) -> str:
@@ -160,7 +160,7 @@ def local_target(consumer: Path, relative: str) -> Path:
 def write_local(consumer: Path, relative: str, text: str) -> None:
     target = local_target(consumer, relative)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8")
+    target.write_text(text, encoding="utf-8", newline="\n")
 
 
 class ClassifyOneTableTest(unittest.TestCase):
@@ -479,7 +479,7 @@ class BaseResolutionTest(unittest.TestCase):
         # tree object is present.
         replay_root = Path(self._tmp.name) / "replayed"
         replay = init_repo(replay_root)
-        (replay / "README.md").write_text("different base\n", encoding="utf-8")
+        (replay / "README.md").write_text("different base\n", encoding="utf-8", newline="\n")
         # Build a commit whose agents/ subtree is exactly tree A by
         # writing commit A content into the replay repository.
         for relative in list_tree(self.upstream, self.tree_a):
@@ -535,7 +535,7 @@ class ConfigLoadingTest(unittest.TestCase):
         (self.root / ".agents").mkdir()
 
     def write_config(self, body: str) -> None:
-        (self.root / ".agents" / "config.yaml").write_text(body, encoding="utf-8")
+        (self.root / ".agents" / "config.yaml").write_text(body, encoding="utf-8", newline="\n")
 
     def test_missing_config_yields_defaults(self) -> None:
         config = load_config(self.root)
@@ -609,7 +609,7 @@ class BundleClassificationTest(unittest.TestCase):
     def write_bundle(self, relative: str, text: str) -> None:
         path = self.upstream / "optional" / self.bundle / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
 
     def remove_bundle(self, relative: str) -> None:
         (self.upstream / "optional" / self.bundle / relative).unlink()

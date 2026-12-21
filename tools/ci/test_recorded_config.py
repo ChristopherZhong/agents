@@ -80,7 +80,7 @@ class ValueCommandTests(unittest.TestCase):
         self.root = Path(self._temp.name)
         self.config = self.root / ".agents" / "config.yaml"
         self.config.parent.mkdir(parents=True)
-        self.config.write_text(CONFIG, encoding="utf-8")
+        self.config.write_text(CONFIG, encoding="utf-8", newline="\n")
 
     def run_cli(self, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run(
@@ -125,7 +125,7 @@ class CheckCommitFunctionTests(unittest.TestCase):
     def write_commit(self, commit: str) -> None:
         self.config.write_text(
             f"agents:\n  upstream: https://example.com/agents\n  commit: {commit}\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
 
     def test_invalid_commit_format_fails(self):
@@ -162,7 +162,7 @@ class CheckCommitAncestryTests(unittest.TestCase):
     def _commit_file(self, name: str, content: str, message: str) -> str:
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+        path.write_text(content, encoding="utf-8", newline="\n")
         self.run_git("add", "--all")
         self.run_git(
             "-c", "user.name=Recorded Config Tests",
@@ -187,7 +187,7 @@ class CheckCommitAncestryTests(unittest.TestCase):
     def run_check(self, commit: str, ref: str) -> int:
         self.config.write_text(
             f"agents:\n  upstream: https://example.com/agents\n  commit: {commit}\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
         return recorded_config.check_commit(self.root, self.config, ref)
 

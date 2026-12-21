@@ -77,6 +77,11 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Changed
 
+- The validation matrix includes `windows-latest`, so sync checks run on
+  Linux, macOS, and Windows through bash. The validator decodes git output as
+  UTF-8 instead of the locale encoding, which failed on Windows, and the
+  checkout keeps LF line endings. Test fixtures write LF bytes on every
+  platform.
 - Every skill description now starts with `Use when ...`, so routing reads
   the same trigger first for each skill. Meaning is preserved.
 - `sync-agents` is split into a shorter procedure plus three reference
