@@ -116,6 +116,9 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Fixed
 
+- `self-sync.yml` keeps one open follow-up issue. It updates the newest open
+  issue and closes the older ones as superseded, instead of creating an issue
+  for each payload commit.
 - A pull request that completes an issue now closes it on merge. The
   `Validate AI assets` workflow fails when the branch name has an issue ID
   and the pull request body has no closing keyword. The check lives in
