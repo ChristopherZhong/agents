@@ -140,9 +140,12 @@ consumer locally, and then runs the commands from
 only the Python standard library and `git`.
 
 `tests/agents/skills/sync-agents/sync_classify.py` holds a deterministic prototype of the
-deterministic parts of the procedure. It resolves the base tree, emits
-one B/H/L action per path, detects renames, and merges into a scratch
-copy as Step 7 prescribes. Every ambiguous outcome keeps an `ask-`
+deterministic parts of the procedure. It resolves the base tree, loads
+`.agents/config.yaml` through the shipped validator's YAML subset
+parser, emits one B/H/L action per path for the payload or for one
+recorded optional bundle, detects renames, merges into a scratch copy as
+Step 7 prescribes, and applies the Step 8 completeness heuristics to a
+resolved merge. Every ambiguous outcome keeps an `ask-`
 action for a human decision. The prototype is not a CLI and installs
 nothing.
 

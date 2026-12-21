@@ -30,11 +30,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sync_classify import (  # noqa: E402
+    check_merged_file,
+    classify_bundle,
     classify_one,
     classify_tree,
     detect_renames,
     is_ambiguous,
     list_tree,
+    load_config,
     resolve_base_tree,
     show_blob,
     try_three_way_merge,
@@ -520,6 +523,234 @@ class BaseResolutionTest(unittest.TestCase):
     def test_invalid_sha_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             resolve_base_tree(self.upstream, "not-a-sha", self.tree_a)
+
+
+class ConfigLoadingTest(unittest.TestCase):
+    """Step 1 config loading, reusing the shipped YAML subset parser."""
+
+    def setUp(self) -> None:
+        self._temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temp.cleanup)
+        self.root = Path(self._temp.name)
+        (self.root / ".agents").mkdir()
+
+    def write_config(self, body: str) -> None:
+        (self.root / ".agents" / "config.yaml").write_text(body, encoding="utf-8")
+
+    def test_missing_config_yields_defaults(self) -> None:
+        config = load_config(self.root)
+        self.assertIsNone(config.commit)
+        self.assertIsNone(config.tree)
+        self.assertEqual(config.exclude, frozenset())
+        self.assertEqual(config.optional_bundles, ())
+        self.assertIsNone(config.optional_tree)
+
+    def test_reads_exclude_and_sorts_bundles(self) -> None:
+        commit, tree, optional_tree = "a" * 40, "b" * 40, "c" * 40
+        self.write_config(
+            "agents:\n"
+            "  upstream: https://example.invalid/agents\n"
+            f"  commit: {commit}\n"
+            f"  tree: {tree}\n"
+            "  exclude:\n"
+            "    - rules/second.rule.md\n"
+            "    - rules/first.rule.md\n"
+            "optional:\n"
+            "  bundles:\n"
+            "    - github\n"
+            "    - forge\n"
+            f"  tree: {optional_tree}\n"
+        )
+        config = load_config(self.root)
+        self.assertEqual(config.commit, commit)
+        self.assertEqual(config.tree, tree)
+        self.assertEqual(
+            config.exclude,
+            frozenset({"rules/first.rule.md", "rules/second.rule.md"}),
+        )
+        self.assertEqual(config.optional_bundles, ("forge", "github"))
+        self.assertEqual(config.optional_tree, optional_tree)
+
+    def test_empty_optional_section(self) -> None:
+        self.write_config(
+            "agents:\n"
+            "  upstream: https://example.invalid/agents\n"
+            f"  commit: {'a' * 40}\n"
+            f"  tree: {'b' * 40}\n"
+            "optional:\n"
+            "  bundles: []\n"
+        )
+        config = load_config(self.root)
+        self.assertEqual(config.optional_bundles, ())
+        self.assertIsNone(config.optional_tree)
+
+
+class BundleClassificationTest(unittest.TestCase):
+    """Step 4/5 for one recorded optional bundle."""
+
+    def setUp(self) -> None:
+        self._temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temp.cleanup)
+        self.root = Path(self._temp.name)
+        self.upstream = init_repo(self.root / "upstream")
+        self.consumer = self.root / "consumer"
+        (self.consumer / ".agents").mkdir(parents=True)
+        self.bundle = "demo"
+        self.write_bundle(
+            "skills/old-skill/SKILL.md", "line 1\nline 2\nline 3\nline 4\n"
+        )
+        self.write_bundle("skills/unchanged/SKILL.md", "unchanged\n")
+        self.write_bundle("skills/excluded/SKILL.md", "excluded base\n")
+        self.write_bundle("README.md", "# Demo bundle\n")
+        write_payload(self.upstream, "rules/core.rule.md", "core\n")
+        commit_all(self.upstream, "base")
+        self.base_optional = git_text(self.upstream, "rev-parse", "HEAD:optional")
+
+    def write_bundle(self, relative: str, text: str) -> None:
+        path = self.upstream / "optional" / self.bundle / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def remove_bundle(self, relative: str) -> None:
+        (self.upstream / "optional" / self.bundle / relative).unlink()
+
+    def advance(self) -> str:
+        commit_all(self.upstream, "head")
+        return git_text(self.upstream, "rev-parse", "HEAD:optional")
+
+    def actions(self, exclude=frozenset()) -> dict[str, str]:
+        head = self.advance()
+        results = classify_bundle(
+            self.upstream,
+            self.base_optional,
+            head,
+            self.bundle,
+            self.consumer,
+            exclude,
+        )
+        return {item.path: item.action for item in results}
+
+    def test_create_collision_and_no_write(self) -> None:
+        self.write_bundle("skills/created/SKILL.md", "created\n")
+        self.write_bundle("skills/collision/SKILL.md", "upstream\n")
+        self.write_bundle("skills/equal/SKILL.md", "same\n")
+        write_local(self.consumer, "skills/collision/SKILL.md", "local\n")
+        write_local(self.consumer, "skills/equal/SKILL.md", "same\n")
+        actions = self.actions()
+        self.assertEqual(actions["skills/created/SKILL.md"], "create")
+        self.assertEqual(actions["skills/collision/SKILL.md"], "ask-collision")
+        self.assertEqual(actions["skills/equal/SKILL.md"], "no-write")
+
+    def test_unchanged_bundle_file_is_noop(self) -> None:
+        write_local(self.consumer, "skills/unchanged/SKILL.md", "unchanged\n")
+        actions = self.actions()
+        self.assertEqual(actions["skills/unchanged/SKILL.md"], "no-op")
+
+    def test_bundle_readme_is_skipped(self) -> None:
+        self.write_bundle("README.md", "# Demo bundle updated\n")
+        actions = self.actions()
+        self.assertNotIn("README.md", actions)
+
+    def test_exclude_is_bundle_relative(self) -> None:
+        self.write_bundle("skills/excluded/SKILL.md", "excluded head\n")
+        actions = self.actions(exclude=frozenset({"skills/excluded/SKILL.md"}))
+        self.assertNotIn("skills/excluded/SKILL.md", actions)
+
+    def test_rename_inside_bundle_folds_to_one_decision(self) -> None:
+        self.remove_bundle("skills/old-skill/SKILL.md")
+        self.write_bundle(
+            "skills/new-skill/SKILL.md", "line 1\nline 2\nline 3\nline 4 changed\n"
+        )
+        write_local(
+            self.consumer, "skills/old-skill/SKILL.md", "line 1\nline 2\nline 3\nline 4\n"
+        )
+        actions = self.actions()
+        self.assertEqual(actions["skills/new-skill/SKILL.md"], "rename")
+        self.assertNotIn("skills/old-skill/SKILL.md", actions)
+
+    def test_local_modification_is_three_way_merge(self) -> None:
+        self.write_bundle("skills/unchanged/SKILL.md", "unchanged upstream\n")
+        write_local(self.consumer, "skills/unchanged/SKILL.md", "unchanged local\n")
+        actions = self.actions()
+        self.assertEqual(actions["skills/unchanged/SKILL.md"], "three-way-merge")
+
+
+class MergedFileCheckTest(unittest.TestCase):
+    """The heuristic Step 8 completeness checks."""
+
+    LOCAL = "# Title\n\nintro\n\n## Keep\n\nlocal only\n\n## Tail\n"
+    PAYLOAD = "# Title\n\nintro\n\n## Keep\n\npayload only\n\n## Tail\n"
+    SCRATCH = (
+        "# Title\n\nintro\n\n## Keep\n\n"
+        "<<<<<<< scratch\nlocal only\n||||||| base\nbase\n=======\npayload only\n>>>>>>> theirs\n"
+        "\n## Tail\n"
+    )
+
+    def test_good_resolution_has_no_findings(self) -> None:
+        resolved = "# Title\n\nintro\n\n## Keep\n\nlocal only\npayload only\n\n## Tail\n"
+        self.assertEqual(
+            check_merged_file(
+                resolved, self.SCRATCH, self.LOCAL, self.PAYLOAD
+            ),
+            [],
+        )
+
+    def test_change_outside_hunk_is_reported(self) -> None:
+        resolved = (
+            "# Title\n\nintro changed\n\n## Keep\n\n"
+            "local only\npayload only\n\n## Tail\n"
+        )
+        findings = check_merged_file(
+            resolved, self.SCRATCH, self.LOCAL, self.PAYLOAD
+        )
+        self.assertIn("text outside a conflict hunk changed", findings)
+
+    def test_missing_heading_is_reported(self) -> None:
+        resolved = "# Title\n\nintro\n\nlocal only\npayload only\n\n## Tail\n"
+        findings = check_merged_file(
+            resolved, self.SCRATCH, self.LOCAL, self.PAYLOAD
+        )
+        self.assertTrue(any("missing heading: ## Keep" in f for f in findings), findings)
+
+    def test_allowed_missing_heading_is_suppressed(self) -> None:
+        resolved = "# Title\n\nintro\n\nlocal only\npayload only\n\n## Tail\n"
+        findings = check_merged_file(
+            resolved,
+            self.SCRATCH,
+            self.LOCAL,
+            self.PAYLOAD,
+            allowed_missing_headings=frozenset({"## Keep"}),
+        )
+        self.assertFalse(any("## Keep" in f for f in findings), findings)
+
+    def test_missing_final_section_is_reported(self) -> None:
+        resolved = "# Title\n\nintro\n\n## Keep\n\nlocal only\npayload only\n"
+        findings = check_merged_file(
+            resolved, self.SCRATCH, self.LOCAL, self.PAYLOAD
+        )
+        self.assertTrue(any("missing final section: ## Tail" in f for f in findings), findings)
+
+    def test_sharp_line_drop_is_reported(self) -> None:
+        resolved = "# Title\n"
+        findings = check_merged_file(
+            resolved, self.SCRATCH, self.LOCAL, self.PAYLOAD
+        )
+        self.assertTrue(any("line count dropped sharply" in f for f in findings), findings)
+
+    def test_no_hunk_requires_identical_output(self) -> None:
+        findings = check_merged_file(
+            "changed\n", "unchanged\n", "unchanged\n", "unchanged\n"
+        )
+        self.assertIn(
+            "no conflict hunk, but the resolved file differs from the merge output",
+            findings,
+        )
+
+    def test_unterminated_hunk_is_reported(self) -> None:
+        findings = check_merged_file(
+            "resolved\n", "<<<<<<< scratch\nlocal\n", "local\n", "payload\n"
+        )
+        self.assertIn("scratch output has an unterminated conflict hunk", findings)
 
 
 if __name__ == "__main__":
