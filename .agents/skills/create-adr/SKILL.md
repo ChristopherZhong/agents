@@ -1,6 +1,6 @@
 ---
 name: create-adr
-description: Records a durable architecture decision when it is hard to reverse, surprising without context, and the result of a real trade-off. Use when a decision needs an ADR.
+description: Use when a durable architecture decision needs an ADR, or a decision is hard to reverse, surprising without context, and the result of a real trade-off.
 ---
 
 # Create ADR

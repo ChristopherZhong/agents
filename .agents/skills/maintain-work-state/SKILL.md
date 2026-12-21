@@ -1,6 +1,6 @@
 ---
 name: maintain-work-state
-description: Maintains session notes, durable context notes, and plans across a task. Use when starting, updating, or closing non-trivial work, or when a task needs working memory.
+description: Use when a task needs working memory: session notes, durable context notes, or a plan, from start through close.
 ---
 
 # Maintain Work State
@@ -25,7 +25,7 @@ User-facing prompt reference:
 - `.agents/references/context-format.reference.md`
 - `.agents/sessions/`, when it exists.
 - `.agents/context/`, when it exists.
-- `.agents/docs/`, when it exists.
+- `.agents/docs/plans/`, when it exists.
 - The task state, decisions, and open questions.
 
 ## Workflow

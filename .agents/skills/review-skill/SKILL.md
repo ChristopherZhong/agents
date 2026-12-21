@@ -1,6 +1,6 @@
 ---
 name: review-skill
-description: Reviews a skill for naming, scope, workflow, safety, and token load before it is kept. Use when creating, changing, or reviewing a skill.
+description: Use when a skill is new or changed and needs a review of naming, scope, workflow, safety, and token load before it is kept.
 ---
 
 # Review Skill

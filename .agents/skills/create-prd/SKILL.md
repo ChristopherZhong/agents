@@ -1,6 +1,6 @@
 ---
 name: create-prd
-description: Drafts or expands a product requirements document with STE prose and EARS behavioral requirements. Use when creating or structuring a PRD.
+description: Use when a product requirements document needs drafting or expansion with STE prose and EARS behavioral requirements.
 ---
 
 # Create PRD
