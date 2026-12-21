@@ -55,6 +55,23 @@ Write `None.` when the sync kept no divergence.
 - Category: `<category>`
 - Reason kept: `<brief reason>`
 
+### Unsupported linting tooling
+
+Repeat this block for each component the sync detected but this
+harness version does not support (a CI platform other than GitHub, a
+package manager other than Bun, or a hook system other than Husky).
+Write `None.` when every detected component is supported.
+
+- Component: `<CI platform | package manager | hook system>`
+- Detected: `<detected value>`
+- Evidence: `<CI files present, origin host, lockfile, hook files, or
+the user's answer>`
+- Consumer decision: `<proceeded without it | issue filed | pull
+request handoff printed>`
+- Requested adapter: `<exact adapter to add under linting/>`
+- Acceptance criteria:
+  - `<acceptance criterion>`
+
 ### Requested upstream changes
 
 Repeat this block for each requested change. State the exact
