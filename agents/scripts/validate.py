@@ -41,7 +41,7 @@ DENYLIST = [
 ABSOLUTE_PATHS = [
     r"/home/[A-Za-z0-9_.-]+",
     r"/Users/[A-Za-z0-9_.-]+",
-    r"[A-Za-z]:\\\\Users\\\\",
+    r"[A-Za-z]:[\\/]Users[\\/]",
 ]
 
 SECRETS = [
@@ -60,6 +60,7 @@ KEBAB = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 REFERENCE = re.compile(r"\.agents/[A-Za-z0-9_.\-/]+")
 EXPLICIT_ORDER = re.compile(r"^\s*(?:[2-9]|[1-9][0-9]+)\.\s")
+FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".txt"}
 
 # References that are created by sync or on demand rather than shipped in the
@@ -511,7 +512,12 @@ def check_frontmatter(root: Path, payload_mode: bool):
 
 
 def check_markdown_lists(root: Path, payload_mode: bool):
-    """Ordered lists use 1. for every item, per the markdown rule."""
+    """Ordered lists use 1. for every item, per the markdown rule.
+
+    Lines inside fenced code blocks are not Markdown lists, so they are
+    skipped. A fence opens with three or more backticks or tildes and
+    closes with the same character, repeated at least as many times.
+    """
     findings = []
     for base, _ in asset_bases(root, payload_mode):
         for path in walk_dir(base):
@@ -521,7 +527,22 @@ def check_markdown_lists(root: Path, payload_mode: bool):
                 text = path.read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
                 continue
+            fence: tuple[str, int] | None = None
             for number, line in enumerate(text.splitlines(), start=1):
+                opener = FENCE.match(line)
+                if fence is not None:
+                    if opener is not None:
+                        marker = opener.group(1)
+                        if (
+                            marker[0] == fence[0]
+                            and len(marker) >= fence[1]
+                            and line.strip() == marker
+                        ):
+                            fence = None
+                    continue
+                if opener is not None:
+                    fence = (opener.group(1)[0], len(opener.group(1)))
+                    continue
                 if EXPLICIT_ORDER.match(line):
                     findings.append(
                         (path, "error", f"ordered list must use '1.' on line {number}")
@@ -724,7 +745,7 @@ def check_config(root: Path, payload_mode: bool):
                     (
                         path,
                         "error",
-                        "agents.commit is not reachable in this repository",
+                        "agents.commit has no agents tree",
                     )
                 )
             elif actual.strip() != str(tree):

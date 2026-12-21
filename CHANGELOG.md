@@ -118,6 +118,10 @@ stable points. Each snapshot records the payload commit and tree to pin.
   the start of the body, and the `<!-- review-change-request:agent-review -->`
   marker. It lists matches first and stops when more than one matches or the
   account is unknown. Unrelated user, bot, and system notes are never deleted.
+- The validator matches Windows absolute paths such as `C:\Users\`, reports a
+  missing `agents/` tree at a reachable commit as such instead of claiming the
+  commit is unreachable, and ignores ordered-list numbers inside fenced code
+  blocks.
 
 ## Snapshot 2026-12-09
 
