@@ -11,6 +11,9 @@ stable points. Each snapshot records the payload commit and tree to pin.
 ### Added
 
 - ADR 0022 records that the six semantic review sub-skills stay separate skills.
+- The sync classification prototype now loads `.agents/config.yaml`, classifies
+  a recorded optional bundle, and runs the Step 8 completeness heuristics.
+  Fixture tests cover each part.
 - Validator tests under `tests/` that exercise the validator on temporary
   fixture trees and temporary git repositories. CI runs them on pushes to
   `main` and pull requests targeting `main`.
