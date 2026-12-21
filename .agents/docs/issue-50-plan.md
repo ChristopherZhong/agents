@@ -106,9 +106,9 @@ Edit `.github/pull_request_template.md`. Add this section before
 ```markdown
 ## Issue
 
-Closes #<issue-number>
+Closes #N
 
-<!-- One line per issue, for example: Closes #12, closes #34 -->
+<!-- Replace N with the issue number. One line per issue, for example: Closes #12, closes #34 -->
 ```
 
 ### 4. Self-sync path
