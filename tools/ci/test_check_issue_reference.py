@@ -62,7 +62,7 @@ class CommandLineTests(unittest.TestCase):
         self.body = Path(self._temp.name) / "body.md"
 
     def run_checker(self, branch: str, body: str) -> subprocess.CompletedProcess:
-        self.body.write_text(body, encoding="utf-8")
+        self.body.write_text(body, encoding="utf-8", newline="\n")
         return subprocess.run(
             [
                 sys.executable,

@@ -22,11 +22,11 @@ No other harness is verified as of 2026-12-09. Add a row only after checking. An
 
 Sync is agent-driven, so OS support depends on the agent and on git rather than on this repository.
 
-| OS                      | CI  | Locally verified | Date       | Notes                                                                                                                                                                                                                                                                  |
-| ----------------------- | --- | ---------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux (`ubuntu-latest`) | Yes | Yes              | 2026-12-12 | CI verified on the expanded matrix (Python 3.11–3.15, PR #36). Local run on 2026-12-09 with Python 3.14.4: `python3 .agents/scripts/validate.py --strict` passed with 0 errors and 0 warnings.                                                                         |
-| macOS (`macos-latest`)  | Yes | No               | 2026-12-12 | CI verified on the expanded matrix (PR #36). No local macOS run as of 2026-12-09.                                                                                                                                                                                      |
-| Windows                 | No  | No               | —          | Not in CI. Use Git Bash or WSL, and set `core.autocrlf` to `false` so git keeps LF bytes. The validator compares installed files byte for byte in payload mode, so CRLF conversion can cause a false stale result. Native Windows (PowerShell or cmd) is not verified. |
+| OS                      | CI  | Locally verified | Date       | Notes                                                                                                                                                                                          |
+| ----------------------- | --- | ---------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux (`ubuntu-latest`) | Yes | Yes              | 2026-12-12 | CI verified on the expanded matrix (Python 3.11–3.15, PR #36). Local run on 2026-12-09 with Python 3.14.4: `python3 .agents/scripts/validate.py --strict` passed with 0 errors and 0 warnings. |
+| macOS (`macos-latest`)  | Yes | No               | 2026-12-12 | CI verified on the expanded matrix (PR #36). No local macOS run as of 2026-12-09.                                                                                                              |
+| Windows                 | Yes | No               | 2026-12-22 | CI verified on `windows-latest` (PR #62) with bash steps and `core.autocrlf` set to `false`. Native PowerShell or cmd is not verified.                                                         |
 
 ## Python
 

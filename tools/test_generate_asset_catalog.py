@@ -25,7 +25,7 @@ spec.loader.exec_module(catalog)
 def write_file(root: Path, relative: str, content: str) -> Path:
     path = root / relative
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    path.write_text(content, encoding="utf-8", newline="\n")
     return path
 
 
@@ -254,7 +254,7 @@ class CommandLineTests(unittest.TestCase):
     def test_check_fails_when_catalog_is_stale(self):
         output = self.root / "docs" / "asset-catalog.md"
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text("stale\n", encoding="utf-8")
+        output.write_text("stale\n", encoding="utf-8", newline="\n")
         result = self.run_cli("--check")
         self.assertEqual(result.returncode, 1)
         self.assertIn("stale:", result.stdout)

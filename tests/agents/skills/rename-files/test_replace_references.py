@@ -54,7 +54,7 @@ class ReplaceReferencesTests(unittest.TestCase):
 
     def write(self, text: str) -> Path:
         path = self.root / "sample.txt"
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
         return path
 
     def test_replaces_full_path_before_basename(self):
@@ -107,7 +107,7 @@ class CommandLineTests(unittest.TestCase):
     def test_cli_rewrites_the_named_file(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "sample.txt"
-            path.write_text("old/path.txt\n", encoding="utf-8")
+            path.write_text("old/path.txt\n", encoding="utf-8", newline="\n")
             result = subprocess.run(
                 [
                     sys.executable,

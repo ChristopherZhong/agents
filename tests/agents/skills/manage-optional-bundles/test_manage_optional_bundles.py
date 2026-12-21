@@ -82,7 +82,7 @@ BUNDLE_FILES = {
 def write_file(root: Path, relative: str, content: str) -> Path:
     path = root / relative
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    path.write_text(content, encoding="utf-8", newline="\n")
     return path
 
 
@@ -660,7 +660,7 @@ class RemoveIntegrationTests(unittest.TestCase):
     def test_differing_file_is_refused_without_writing(self):
         self.record_bundles(["demo"])
         diverged = self.installed("skills/demo-skill/SKILL.md")
-        diverged.write_text("local divergence\n", encoding="utf-8")
+        diverged.write_text("local divergence\n", encoding="utf-8", newline="\n")
         before = self.read_config()
         result = self.run_remover("demo")
         self.assertEqual(result.returncode, 1)

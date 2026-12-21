@@ -308,6 +308,9 @@ def git_output(root: Path, *args: str) -> str | None:
             ["git", "-C", str(root), *args],
             capture_output=True,
             text=True,
+            # Git writes UTF-8. The default text encoding is the locale
+            # encoding, which is cp1252 on Windows and cannot decode it.
+            encoding="utf-8",
             timeout=30,
             check=False,
         )

@@ -80,7 +80,7 @@ class CommandLineTests(unittest.TestCase):
     def test_renders_template_with_environment_values(self):
         self.template.write_text(
             "record `$RECORDED_COMMIT` at `$HEAD_SHA` (`$SHORT`)\n",
-            encoding="utf-8",
+            encoding="utf-8", newline="\n",
         )
         result = subprocess.run(
             [sys.executable, str(SCRIPT_PATH), str(self.template), str(self.output)],
@@ -96,7 +96,7 @@ class CommandLineTests(unittest.TestCase):
         )
 
     def test_missing_environment_variable_fails_and_writes_nothing(self):
-        self.template.write_text("commit `$HEAD_SHA`\n", encoding="utf-8")
+        self.template.write_text("commit `$HEAD_SHA`\n", encoding="utf-8", newline="\n")
         env = {**self.clean_env(), **VALUES}
         del env["SHORT"]
         result = subprocess.run(

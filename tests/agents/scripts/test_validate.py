@@ -47,7 +47,7 @@ AGENT_BODY = (
 def write_file(root: Path, relative: str, content: str) -> Path:
     path = root / relative
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    path.write_text(content, encoding="utf-8", newline="\n")
     return path
 
 
@@ -257,9 +257,9 @@ class CheckStructureTests(FixtureTestCase):
     def test_missing_core_directories_warn_in_payload_mode(self):
         self.write("agents/rules/example.rule.md", "# Example\n")
         findings = validate.check_structure(self.root, True)
-        warned = {str(path) for path, _, _ in findings}
+        warned = {path for path, _, _ in findings}
         for name in ("skills", "prompts", "agents", "references", "scripts"):
-            self.assertIn(f"agents/{name}", warned)
+            self.assertIn(Path("agents") / name, warned)
         self.assertTrue(all(s == "warning" for s in severities(findings)))
 
     def test_happy_installed_tree_has_no_findings(self):
