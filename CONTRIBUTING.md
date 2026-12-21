@@ -138,12 +138,37 @@ the follow-up self-sync records only a payload commit already on `main`. See
 `docs/adr/0004-commit-pinned-sync.md` and
 `docs/adr/0019-decoupled-self-sync.md`.
 
+### Adding a linting adapter
+
+`linting/` holds the templates sync installs at a consumer's root
+(ADR 0024). Version one supports GitHub Actions, Bun, and Husky. To
+support another CI platform, package manager, or hook system:
+
+1. Add the template file under `linting/` at its installed path
+   (for example `linting/.github/workflows/agents-lint.yml`). Keep
+   the genericity rule: no repository-specific text.
+1. Add the root counterpart when the template mirrors a file this
+   repository carries, byte-identical where the validator checks
+   parity (`prettier.config.ts`, `lint-staged.config.ts`,
+   `.husky/pre-commit`, devDependencies, markdownlint rules,
+   `.prettierignore` lines).
+1. Extend every supported-set list together: the detection and file
+   sets in `agents/skills/sync-agents/SKILL.md`, the `LINTING_CI_VALUES`
+   and `LINTING_PM_VALUES` enums in `agents/scripts/validate.py`, and
+   the install table in `README.md`.
+1. Add validator tests for the new enum value and the parity rule.
+1. Run `python3 agents/scripts/validate.py --strict` and both test
+   suites.
+1. Land the change through the same payload-first, self-sync-second
+   sequence above. The self-sync records the new `linting` tree.
+
 ### Self-sync follow-up automation
 
 `.github/workflows/self-sync.yml` is specific to this repository. It ships
 nowhere: the payload under `agents/` has no `.github/` directory.
 
-The workflow triggers on a push to `main` that touches `agents/`, and on
+The workflow triggers on a push to `main` that touches `agents/` or
+`linting/`, and on
 manual dispatch from `main`. It compares the payload tree recorded in
 `.agents/config.yaml` with the payload tree at `HEAD`. When the recorded
 tree lags, it opens one follow-up issue. The issue names the payload

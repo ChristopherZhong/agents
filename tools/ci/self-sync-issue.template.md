@@ -6,6 +6,8 @@ A payload change landed on `main`. The installed copy in `.agents/` still matche
 - Payload tree at that commit: `$HEAD_TREE`
 - Currently recorded payload tree: `$RECORDED_TREE`
 - Currently recorded commit: `$RECORDED_COMMIT`
+- Linting tree at that commit: `$HEAD_LINTING_TREE`
+- Currently recorded linting tree: `$RECORDED_LINTING_TREE`
 
 ## Manual steps
 
@@ -33,7 +35,7 @@ A payload change landed on `main`. The installed copy in `.agents/` still matche
    ```
 
 1. Run the `sync-agents` skill from `agents/skills/sync-agents/SKILL.md` in an agent session. Follow Steps 3, 6, and 10 exactly. Stop and present each ambiguous case; do not guess.
-1. Confirm `.agents/config.yaml` records `commit: $HEAD_SHA` and `tree: $HEAD_TREE`. In this repository, `$ git rev-parse $HEAD_SHA:agents` prints the recorded tree. Never record a commit that exists only on the feature branch.
+1. Confirm `.agents/config.yaml` records `commit: $HEAD_SHA` and `tree: $HEAD_TREE`. In this repository, `$ git rev-parse $HEAD_SHA:agents` prints the recorded tree. Never record a commit that exists only on the feature branch. When the config carries a `linting:` section, also confirm it records `tree: $HEAD_LINTING_TREE` with the resolved `ci` and `pm` values.
 1.
 
    ```shell

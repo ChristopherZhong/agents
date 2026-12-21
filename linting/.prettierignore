@@ -1,0 +1,5 @@
+node_modules/
+.agents/sessions/
+
+# Generated files belong here when a generator owns their format, so
+# tooling never rewrites generated output.

@@ -47,9 +47,11 @@ repository, host, organization, product, or project key.
 No dependency resolution, no transitive assets, and no lockfile beyond
 `.agents/config.yaml`.
 
-## No CI workflow shipped to consumers
+## No agent runtime in CI
 
-Consumers receive no workflow. Running an agent in CI needs a runner and
+Sync ships one static workflow template (ADR 0024). It runs only the
+validator, Markdown lint, and format checks, after the consumer reviews and
+merges it. Sync never executes it. Running an agent in CI needs a runner and
 credentials, which is out of scope for the payload until a payload CLI exists.
 
 ## No automatic execution of synced content

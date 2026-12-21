@@ -30,6 +30,8 @@ VALUES = {
     "RECORDED_TREE": "c" * 40,
     "RECORDED_COMMIT": "d" * 40,
     "SHORT": "aaaaaaaaaaaa",
+    "HEAD_LINTING_TREE": "e" * 40,
+    "RECORDED_LINTING_TREE": "none recorded",
 }
 
 

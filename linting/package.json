@@ -1,0 +1,20 @@
+{
+  "name": "agents-tooling",
+  "version": "0.0.0",
+  "description": "Linting and formatting tooling installed by the agents harness sync. The devDependencies and the husky prepare script are managed by sync; keep them when you merge this file into your own package.json.",
+  "license": "Apache-2.0",
+  "private": true,
+  "engines": {
+    "bun": "^1.4.0",
+    "node": "^24.0.0 || ^26.0.0"
+  },
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "markdownlint-cli2": "0.24.2",
+    "prettier": "3.10.3"
+  }
+}
