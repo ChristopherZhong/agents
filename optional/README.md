@@ -19,14 +19,9 @@ supplies the commands, terminology, and authorization for one platform.
 
 ## Bundles
 
-| Bundle     | Kind             | Install with | Contents                                                    |
-| ---------- | ---------------- | ------------ | ----------------------------------------------------------- |
-| `forge`    | Change requests  | a provider   | Neutral workflow, specialist, templates, and conventions    |
-| `issues`   | Issue management | a provider   | Neutral workflow, specialist, conventions, and templates    |
-| `gitlab`   | Provider         | `forge`      | GitLab commands, terminology, authentication, and MCP notes |
-| `github`   | Provider         | `forge`      | GitHub commands, terminology, authentication, and MCP notes |
-| `jira`     | Provider         | `issues`     | Jira commands, terminology, authentication, and MCP notes   |
-| `database` | Data design      | —            | Schema architect, plan skill, conventions, and template     |
+`bundles.json` records the bundle dependencies. The bundle list comes from the
+`optional/` directory tree, and each bundle README describes the bundle. The
+install helper reads the dependency file. Do not repeat the list here.
 
 ## Install
 

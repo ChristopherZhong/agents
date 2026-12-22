@@ -315,6 +315,37 @@ class CheckStructureTests(FixtureTestCase):
         findings = validate.check_structure(self.root, True)
         self.assertIn("unexpected bundle directory", messages(findings))
 
+    def test_optional_manifest_dependency_source_must_exist(self):
+        self.build_happy_payload()
+        self.write("optional/README.md", "# Optional bundles\n")
+        self.write("optional/bundles.json", '{"dependencies": {"ghost": ["demo"]}}')
+        self.write("optional/demo/README.md", "# Demo\n")
+        self.write("optional/demo/skills/do-thing/SKILL.md", SKILL_BODY)
+        findings = validate.check_structure(self.root, True)
+        self.assertIn(
+            "dependency source has no directory: ghost",
+            messages(findings),
+        )
+
+    def test_optional_manifest_dependency_target_must_exist(self):
+        self.build_happy_payload()
+        self.write("optional/README.md", "# Optional bundles\n")
+        self.write("optional/bundles.json", '{"dependencies": {"demo": ["missing"]}}')
+        self.write("optional/demo/README.md", "# Demo\n")
+        self.write("optional/demo/skills/do-thing/SKILL.md", SKILL_BODY)
+        findings = validate.check_structure(self.root, True)
+        self.assertIn(
+            "dependency target has no directory: missing",
+            messages(findings),
+        )
+
+    def test_optional_manifest_invalid_json_is_an_error(self):
+        self.build_happy_payload()
+        self.write("optional/README.md", "# Optional bundles\n")
+        self.write("optional/bundles.json", "not json")
+        findings = validate.check_structure(self.root, True)
+        self.assertIn("invalid JSON", " ".join(messages(findings)))
+
 
 class CheckNamingTests(FixtureTestCase):
     def test_happy_payload_has_no_findings(self):

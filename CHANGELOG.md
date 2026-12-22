@@ -99,8 +99,12 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Changed
 
-- The validator accepts `optional/bundles.json` at the optional root. A
-  later change adds the manifest itself.
+- The optional bundle index moved from the Markdown table in
+  `optional/README.md` to a JSON dependency manifest at `optional/bundles.json`.
+  The bundle list now comes from the `optional/` directory tree, and the
+  manifest records only dependency edges. The install helper parses it with the
+  standard-library `json`, and the validator checks each dependency against the
+  bundle directories. ADR 0026 records the decision.
 - The validation matrix includes `windows-latest`, so sync checks run on
   Linux, macOS, and Windows through bash. The validator decodes git output as
   UTF-8 instead of the locale encoding, which failed on Windows, and the

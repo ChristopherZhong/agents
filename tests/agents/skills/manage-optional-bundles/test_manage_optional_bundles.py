@@ -41,15 +41,12 @@ FAKE_COMMIT = "a" * 40
 FAKE_TREE = "b" * 40
 
 MANIFEST = (
-    "# Optional bundles\n\n"
-    "| Bundle | Kind | Install with | Contents |\n"
-    "|---|---|---|---|\n"
-    "| `forge` | Change requests | a provider | Neutral workflow |\n"
-    "| `github` | Provider | `forge` | GitHub commands |\n"
-    "| `gitlab` | Provider | `forge` | GitLab commands |\n"
-    "| `jira` | Issue tracking | — | Jira specialist |\n"
-    "| `demo` | Demo | — | Demo bundle |\n"
-    "| `other` | Demo | — | Other bundle |\n"
+    "{\n"
+    '  "dependencies": {\n'
+    '    "github": ["forge"],\n'
+    '    "gitlab": "forge"\n'
+    "  }\n"
+    "}\n"
 )
 
 BUNDLE_SKILL = "---\nname: demo-skill\ndescription: Demo.\n---\n# Demo\n"
@@ -98,40 +95,29 @@ class ValidBundleNameTests(unittest.TestCase):
                 self.assertFalse(installer.valid_bundle_name(name))
 
 class ParseManifestTests(unittest.TestCase):
-    def test_reads_bundle_and_install_with_columns(self):
+    def test_reads_dependency_edges(self):
         self.assertEqual(
             installer.parse_manifest(MANIFEST),
-            {
-                "forge": "a provider",
-                "github": "forge",
-                "gitlab": "forge",
-                "jira": "—",
-                "demo": "—",
-                "other": "—",
-            },
+            {"github": {"forge"}, "gitlab": {"forge"}},
         )
 
-    def test_non_table_lines_are_ignored(self):
-        self.assertEqual(installer.parse_manifest("no table here\n"), {})
+    def test_missing_dependencies_object_is_empty(self):
+        self.assertEqual(installer.parse_manifest("{}"), {})
 
-class BundleDependenciesTests(unittest.TestCase):
-    def test_manifest_columns_become_dependencies(self):
-        manifest = installer.parse_manifest(MANIFEST)
-        dependencies, neutral = installer.bundle_dependencies(manifest)
-        self.assertEqual(dependencies["github"], {"forge"})
-        self.assertEqual(dependencies["jira"], set())
-        self.assertEqual(neutral, {"forge"})
+    def test_non_object_dependencies_is_refused(self):
+        with self.assertRaises(installer.Refusal):
+            installer.parse_manifest('{"dependencies": []}')
 
+    def test_invalid_json_is_refused(self):
+        with self.assertRaises(installer.Refusal):
+            installer.parse_manifest("not json")
+
+class DependencyClosureTests(unittest.TestCase):
     def test_jira_installs_issues(self):
-        manifest = installer.parse_manifest(
-            "| Bundle | Kind | Install with | Contents |\n"
-            "|---|---|---|---|\n"
-            "| `issues` | Issue management | a provider | Neutral workflow |\n"
-            "| `jira` | Provider | `issues` | Jira commands |\n"
+        dependencies = installer.parse_manifest(
+            '{"dependencies": {"jira": ["issues"]}}'
         )
-        dependencies, neutral = installer.bundle_dependencies(manifest)
         self.assertEqual(dependencies["jira"], {"issues"})
-        self.assertEqual(neutral, {"issues"})
 
     def test_closure_includes_transitive_dependencies(self):
         dependencies = {"a": {"b"}, "b": {"c"}, "c": set()}
@@ -317,7 +303,7 @@ class InstallIntegrationTests(unittest.TestCase):
         )
         if init.returncode != 0:
             self.fail(f"git init failed: {init.stderr}")
-        write_file(self.upstream, "optional/README.md", MANIFEST)
+        write_file(self.upstream, "optional/bundles.json", MANIFEST)
         write_file(self.upstream, "optional/jira/README.md", "# Jira bundle\n")
         write_file(
             self.upstream,
@@ -574,7 +560,7 @@ class RemoveIntegrationTests(unittest.TestCase):
         )
         if init.returncode != 0:
             self.fail(f"git init failed: {init.stderr}")
-        write_file(self.upstream, "optional/README.md", MANIFEST)
+        write_file(self.upstream, "optional/bundles.json", MANIFEST)
         write_file(self.upstream, "agents/references/topic.reference.md", CORE_REF)
         for bundle, files in BUNDLE_FILES.items():
             write_file(

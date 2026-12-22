@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "github": ["forge"],
+    "gitlab": ["forge"],
+    "jira": ["issues"]
+  }
+}
