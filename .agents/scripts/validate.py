@@ -74,11 +74,11 @@ REFERENCE_EXEMPT_PREFIXES = (
 )
 
 # Optional bundles named in the index in optional/README.md. The provider
-# rows in that index have `forge` in the "Install with" column. Keep this
-# set in step with that index. A recorded bundle the validator does not
-# know is an error, not a warning: a typo would otherwise make sync
-# silently skip a bundle the user meant to install and update.
-KNOWN_OPTIONAL_BUNDLES = {"database", "forge", "github", "gitlab", "jira"}
+# rows in that index have `forge` or `issues` in the "Install with" column.
+# Keep this set in step with that index. A recorded bundle the validator
+# does not know is an error, not a warning: a typo would otherwise make
+# sync silently skip a bundle the user meant to install and update.
+KNOWN_OPTIONAL_BUNDLES = {"database", "forge", "github", "gitlab", "issues", "jira"}
 # No forge/provider pairing set: forge needs no provider bundle to record.
 
 # The linting/ tree ships lint, format, hook, and CI templates that

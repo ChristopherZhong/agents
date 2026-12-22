@@ -1,6 +1,6 @@
 ---
 name: manage-optional-bundles
-description: Use when the user asks to install or remove an optional bundle (forge, github, gitlab, jira, database) in this repository's .agents/ tree.
+description: Use when the user asks to install or remove an optional bundle (forge, issues, github, gitlab, jira, database) in this repository's .agents/ tree.
 ---
 
 # Manage Optional Bundles
@@ -47,7 +47,7 @@ User-facing prompt reference:
    wants. During onboarding, the sync agent selects the bundles and already
    has approval. Do not ask again. The helper adds hard dependencies
    automatically and prints each auto-included bundle: naming `github` also
-   installs `forge`.
+   installs `forge`, and naming `jira` also installs `issues`.
    Dependencies never choose a provider, and no bundle requires one:
    `forge` installs alone. Name a provider bundle, or record a
    bring-your-own provider (next step), only when the user wants provider
@@ -67,8 +67,9 @@ User-facing prompt reference:
 1. Record the project values the bundle needs in `.agents/context/`, using
    only values the user provides. Follow
    `.agents/references/context-format.reference.md`. The forge bundle
-   reads its provider reference from `.agents/context/forge.md`. The Jira
-   bundle needs its site, cloud ID, project key, and field metadata. Do
+   reads its provider reference from `.agents/context/forge.md`. The issues
+   bundle reads it from `.agents/context/issues.md`. A provider bundle such
+   as Jira needs its site, cloud ID, project key, and field metadata. Do
    not invent a value.
 1. Report the installed files, the recorded `optional.bundles` list, and
    the recorded `optional.tree`.
@@ -78,7 +79,7 @@ User-facing prompt reference:
 1. Confirm each bundle name with the user. Removing a provider bundle
    needs no replacement: `forge` remains valid alone. Removing `forge`
    requires removing its provider bundle (`github` or `gitlab`) in the
-   same run. The helper refuses to remove a bundle while a remaining
+   same run. Removing `issues` requires removing `jira` in the same run. The helper refuses to remove a bundle while a remaining
    bundle depends on it: present each dependent bundle and ask whether
    to remove it in the same run.
 1. Run the helper with the `remove` subcommand in dry-run mode:
