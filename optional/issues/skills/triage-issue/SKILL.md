@@ -1,30 +1,32 @@
 ---
-name: triage-jira-issue
-description: Estimates delivery effort and assesses PRD or EDD readiness for a Jira issue, with repository-grounded evidence and an optional Jira update.
+name: triage-issue
+description: Estimates delivery effort and assesses PRD or EDD readiness for an issue, with repository-grounded evidence and an optional provider update.
 ---
 
-# Triage Jira issue
+# Triage issue
 
 Estimate delivery effort and assess readiness. Triage supports prioritization
 and sizing. It is not implementation, and it is not a completion gate.
 
-This skill is part of an optional Jira bundle. Install the bundle only when the
-repository uses Jira.
+This skill is part of an optional issue bundle. Install the bundle only when
+the repository uses an issue tracker.
 
 ## Prerequisites
 
-- Run `.agents/skills/verify-jira-auth/SKILL.md` when the workflow reads or
-  writes Jira. Skip it only for repository-only triage with no Jira call.
-- Read `.agents/references/jira-conventions.reference.md` for labels and body
+- Run `.agents/skills/verify-issue-auth/SKILL.md` when the workflow reads or
+  writes an issue. Skip it only for repository-only triage with no provider
+  call.
+- Read `.agents/references/issue-conventions.reference.md` for labels and body
   rules.
-- Read the site and cloud ID from the project profile or the user.
+- Read the project values from `.agents/context/issues.md` or from the user.
 
 ## Workflow
 
-1. Authorize with `verify-jira-auth` when Jira is used. Stop when it fails.
-1. Parse the issue key. Fetch the issue when the body is missing or stale. Read
-   the summary, description, labels, status, and epic or component when
-   relevant.
+1. Authorize with `verify-issue-auth` when the provider is used. Stop when it
+   fails.
+1. Parse the issue key or number. Fetch the issue when the body is missing or
+   stale. Read the summary, description, labels, status, and parent or
+   component when relevant.
 1. Ground the estimate in the repository.
    - Read the affected paths, import patterns, and configuration.
    - Prefer counts and concrete touch points over a vague claim.
@@ -56,7 +58,7 @@ repository uses Jira.
      PRD or EDD.
    - Remove the readiness label when the verdict is not ready, the issue lacks
      a PRD or EDD, or readiness was not assessed.
-   - Do not add the label for repository-only triage with no Jira write.
+   - Do not add the label for repository-only triage with no provider write.
 
 ## Output
 
@@ -64,7 +66,7 @@ Report:
 
 - The effort range and the assumptions.
 - The readiness result: ready, not ready, or not assessed, with one reason.
-- The labels that changed, when the user asked for a Jira update.
+- The labels that changed, when the user asked for a provider update.
 - Any blocker or unverified fact.
 
 ## Quality bar
@@ -76,10 +78,10 @@ Report:
 
 ## Related
 
-- `.agents/skills/verify-jira-auth/SKILL.md`
-- `.agents/skills/create-jira-issue/SKILL.md`
-- `.agents/skills/enrich-jira-issue/SKILL.md`
+- `.agents/skills/verify-issue-auth/SKILL.md`
+- `.agents/skills/create-issue/SKILL.md`
+- `.agents/skills/enrich-issue/SKILL.md`
 - `.agents/skills/create-prd/SKILL.md`
 - `.agents/skills/create-edd/SKILL.md`
-- `.agents/skills/review-jira-issue/SKILL.md`
-- `.agents/references/jira-conventions.reference.md`
+- `.agents/skills/review-issue/SKILL.md`
+- `.agents/references/issue-conventions.reference.md`

@@ -19,13 +19,14 @@ supplies the commands, terminology, and authorization for one platform.
 
 ## Bundles
 
-| Bundle     | Kind            | Install with | Contents                                                    |
-| ---------- | --------------- | ------------ | ----------------------------------------------------------- |
-| `forge`    | Change requests | —            | Neutral workflow, specialist, templates, and conventions    |
-| `gitlab`   | Provider        | `forge`      | GitLab commands, terminology, authentication, and MCP notes |
-| `github`   | Provider        | `forge`      | GitHub commands, terminology, authentication, and MCP notes |
-| `jira`     | Issue tracking  | —            | Jira specialist, skills, conventions, and prompts           |
-| `database` | Data design     | —            | Schema architect, plan skill, conventions, and template     |
+| Bundle     | Kind             | Install with | Contents                                                    |
+| ---------- | ---------------- | ------------ | ----------------------------------------------------------- |
+| `forge`    | Change requests  | a provider   | Neutral workflow, specialist, templates, and conventions    |
+| `issues`   | Issue management | a provider   | Neutral workflow, specialist, conventions, and templates    |
+| `gitlab`   | Provider         | `forge`      | GitLab commands, terminology, authentication, and MCP notes |
+| `github`   | Provider         | `forge`      | GitHub commands, terminology, authentication, and MCP notes |
+| `jira`     | Provider         | `issues`     | Jira commands, terminology, authentication, and MCP notes   |
+| `database` | Data design      | —            | Schema architect, plan skill, conventions, and template     |
 
 ## Install
 
@@ -38,11 +39,14 @@ cp --recursive optional/gitlab/references .agents/
 
 Replace `gitlab` with `github` for a GitHub repository.
 
-For Jira:
+For issues:
 
 ```bash
-cp --recursive optional/jira/agents optional/jira/prompts optional/jira/references optional/jira/skills .agents/
+cp --recursive optional/issues/agents optional/issues/prompts optional/issues/references optional/issues/skills .agents/
+cp --recursive optional/jira/references .agents/
 ```
+
+Replace `jira` with the provider bundle that supplies the issue commands.
 
 For the database bundle:
 
@@ -83,6 +87,14 @@ in the tree:
 | `protected_branches`      | Branches that reject direct pushes                                            |
 | `change_request_template` | Repository template path, or `N/A`                                            |
 | `dependency_installer`    | Command that refreshes local dependencies, or `N/A`                           |
+
+### Issue profile
+
+The `issues` skills read the provider reference from `.agents/context/issues.md`.
+Record the values once there. `issue-provider-contract.reference.md` lists the
+keys. When the same provider serves change requests and issues, copy the
+provider, reference, host, and project values from `.agents/context/forge.md`.
+Do not guess a value.
 
 ## Validate
 

@@ -122,6 +122,17 @@ class BundleDependenciesTests(unittest.TestCase):
         self.assertEqual(dependencies["jira"], set())
         self.assertEqual(neutral, {"forge"})
 
+    def test_jira_installs_issues(self):
+        manifest = installer.parse_manifest(
+            "| Bundle | Kind | Install with | Contents |\n"
+            "|---|---|---|---|\n"
+            "| `issues` | Issue management | a provider | Neutral workflow |\n"
+            "| `jira` | Provider | `issues` | Jira commands |\n"
+        )
+        dependencies, neutral = installer.bundle_dependencies(manifest)
+        self.assertEqual(dependencies["jira"], {"issues"})
+        self.assertEqual(neutral, {"issues"})
+
     def test_closure_includes_transitive_dependencies(self):
         dependencies = {"a": {"b"}, "b": {"c"}, "c": set()}
         self.assertEqual(

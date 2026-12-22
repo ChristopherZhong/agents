@@ -10,6 +10,11 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Added
 
+- The `issues` optional bundle: a provider-neutral issue workflow with an
+  issue specialist, shared conventions, a provider contract, and create,
+  enrich, triage, review, and auth skills with prompts. The `jira` bundle is
+  now provider-only and installs `issues` as a dependency. ADR 0025 records
+  the split.
 - ADR 0022 records that the six semantic review sub-skills stay separate skills.
 - The sync classification prototype now loads `.agents/config.yaml`, classifies
   a recorded optional bundle, and runs the Step 8 completeness heuristics.
