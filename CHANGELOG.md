@@ -99,6 +99,8 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Changed
 
+- The validator accepts `optional/bundles.json` at the optional root. A
+  later change adds the manifest itself.
 - The validation matrix includes `windows-latest`, so sync checks run on
   Linux, macOS, and Windows through bash. The validator decodes git output as
   UTF-8 instead of the locale encoding, which failed on Windows, and the

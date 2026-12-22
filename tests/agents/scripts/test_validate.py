@@ -285,6 +285,13 @@ class CheckStructureTests(FixtureTestCase):
         findings = validate.check_structure(self.root, True)
         self.assertIn("unexpected file at optional root", messages(findings))
 
+    def test_optional_manifest_file_is_allowed_at_root(self):
+        self.build_happy_payload()
+        self.write("optional/README.md", "# Optional bundles\n")
+        self.write("optional/bundles.json", '{"dependencies": {}}\n')
+        findings = validate.check_structure(self.root, True)
+        self.assertNotIn("unexpected file at optional root", messages(findings))
+
     def test_bundle_missing_readme_warns(self):
         self.build_happy_payload()
         self.write("optional/README.md", "# Optional bundles\n")
