@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 28 skills, 13 agents, and 19 prompts. Those assets total 4787 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 28 skills, 13 agents, and 19 prompts. Those assets total 4788 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Skill triggers are the frontmatter `description` values.
 Prompt and agent links come from their `.agents/...` references.
@@ -32,7 +32,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`harden-scripts`](../agents/skills/harden-scripts/SKILL.md) | Use when reviewing or editing the repository shell scripts so they stay clear, safe, and idempotent. | 51 | `script-hardening-review` | - |
 | [`implement-plan`](../agents/skills/implement-plan/SKILL.md) | Use when a plan in .agents/docs/plans must be executed from start to finish, including the worktree, the validation, and the optional issue and change request steps. | 69 | - | - |
 | [`maintain-work-state`](../agents/skills/maintain-work-state/SKILL.md) | Use when a task needs working memory: session notes, durable context notes, or a plan, from start through close. | 55 | `maintain-work-state` | `work-state-maintainer` |
-| [`manage-optional-bundles`](../agents/skills/manage-optional-bundles/SKILL.md) | Use when the user asks to install or remove an optional bundle (forge, github, gitlab, jira, database) in this repository's .agents/ tree. | 124 | `manage-optional-bundles` | - |
+| [`manage-optional-bundles`](../agents/skills/manage-optional-bundles/SKILL.md) | Use when the user asks to install or remove an optional bundle (forge, issues, github, gitlab, jira, database) in this repository's .agents/ tree. | 125 | `manage-optional-bundles` | - |
 | [`onboard-contributor`](../agents/skills/onboard-contributor/SKILL.md) | Use when explaining this repository to a new contributor, producing an accurate overview of what exists today, how it is organized, and where to start. | 67 | `repo-onboarding` | - |
 | [`rename-files`](../agents/skills/rename-files/SKILL.md) | Use when renaming repository files or directories and updating related references across the repo. | 42 | - | - |
 | [`resolve-questions`](../agents/skills/resolve-questions/SKILL.md) | Use when QUESTIONS.md or SUGGESTIONS.md contains explicit answers or accepted decisions that should be applied to repository files and removed from the open backlog. | 45 | `resolve-answered-questions` | `question-resolution-maintainer` |

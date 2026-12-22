@@ -1,16 +1,17 @@
-# Review Jira Issue Prompt
+# Review Issue Prompt
 
-Review a PRD or EDD in Jira for gaps, ambiguities, and inconsistencies.
+Review a PRD or EDD in an issue tracker for gaps, ambiguities, and
+inconsistencies.
 
 Workflow reference:
 
-- `.agents/skills/review-jira-issue/SKILL.md`
+- `.agents/skills/review-issue/SKILL.md`
 
 Requirements:
 
-- Read `.agents/references/jira-conventions.reference.md` first.
-- Delegate every Jira fetch and apply to `jira-specialist` when it is available.
-  Otherwise perform the Jira steps yourself.
+- Read `.agents/references/issue-conventions.reference.md` first.
+- Delegate every provider fetch and apply to `issue-specialist` when it is
+  available. Otherwise perform the provider steps yourself.
 - Confirm the issue or pasted document before the review starts.
 - Ask the user which document type to review when the labels or body are
   ambiguous.
@@ -22,4 +23,4 @@ Output format:
 
 1. The resolved decisions
 1. The deferred items, when any
-1. The proposed Jira changes
+1. The proposed issue changes

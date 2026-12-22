@@ -1,15 +1,15 @@
-# Triage Jira Issue Prompt
+# Triage Issue Prompt
 
-Estimate delivery effort and assess readiness for a Jira issue.
+Estimate delivery effort and assess readiness for an issue.
 
 Workflow reference:
 
-- `.agents/skills/triage-jira-issue/SKILL.md`
+- `.agents/skills/triage-issue/SKILL.md`
 
 Requirements:
 
-- Read `.agents/references/jira-conventions.reference.md` first.
-- Run `.agents/skills/verify-jira-auth/SKILL.md` when Jira is used.
+- Read `.agents/references/issue-conventions.reference.md` first.
+- Run `.agents/skills/verify-issue-auth/SKILL.md` when the provider is used.
 - Ground the estimate in repository paths, counts, and configuration.
 - Separate technical risk from delivery cost.
 - Give the assumptions and a range. Avoid false precision.
@@ -21,4 +21,4 @@ Output format:
 
 1. The effort range and assumptions
 1. The readiness result (ready, not ready, or not assessed) and reason
-1. The proposed Jira update
+1. The proposed issue update

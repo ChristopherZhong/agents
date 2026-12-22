@@ -1,15 +1,15 @@
-# Enrich Jira Issue Prompt
+# Enrich Issue Prompt
 
-Expand a Jira issue as a PRD or an EDD.
+Expand an issue as a PRD or an EDD.
 
 Workflow reference:
 
-- `.agents/skills/enrich-jira-issue/SKILL.md`
+- `.agents/skills/enrich-issue/SKILL.md`
 
 Requirements:
 
-- Read `.agents/references/jira-conventions.reference.md` first.
-- Run `.agents/skills/verify-jira-auth/SKILL.md` before any Jira call.
+- Read `.agents/references/issue-conventions.reference.md` first.
+- Run `.agents/skills/verify-issue-auth/SKILL.md` before any provider call.
 - Ask which document type to use when the request is unclear.
 - Follow `.agents/skills/create-prd/SKILL.md` or
   `.agents/skills/create-edd/SKILL.md` for structure.
@@ -20,7 +20,7 @@ Requirements:
 
 Output format:
 
-1. The issue key and browse link
+1. The issue key or number and link
 1. The document type and label
 1. The fields and labels that changed
 1. Any open question that remains

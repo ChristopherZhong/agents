@@ -29,3 +29,4 @@ alternatives that were rejected.
 | 0022 | Semantic review sub-skills stay separate       |
 | 0023 | Agents platform in the same repository         |
 | 0024 | Ship linting and CI templates with sync        |
+| 0025 | A neutral issue bundle for issue management    |

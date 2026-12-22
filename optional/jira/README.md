@@ -1,27 +1,28 @@
 # Jira Bundle
 
-Jira issue I/O for repositories that use Jira.
+Jira provider reference for the optional issue bundle. Install this bundle
+together with `issues`.
 
 ## Contents
 
-| Path                                       | Role                              |
-| ------------------------------------------ | --------------------------------- |
-| `agents/jira-specialist.agent.md`          | Jira I/O specialist               |
-| `references/jira-conventions.reference.md` | Field, label, and body rules      |
-| `skills/verify-jira-auth/`                 | Authorization check               |
-| `skills/create-jira-issue/`                | Create an issue                   |
-| `skills/enrich-jira-issue/`                | Expand an issue into a PRD or EDD |
-| `skills/triage-jira-issue/`                | Size and readiness                |
-| `skills/review-jira-issue/`                | Review I/O                        |
-| `prompts/`                                 | Short invocations                 |
+| Path                           | Role                                                      |
+| ------------------------------ | --------------------------------------------------------- |
+| `references/jira.reference.md` | Jira commands, terminology, authentication, and MCP notes |
 
 ## Install
 
 ```bash
-cp --recursive optional/jira/agents optional/jira/prompts optional/jira/references optional/jira/skills .agents/
+cp --recursive optional/issues/agents optional/issues/prompts optional/issues/references optional/issues/skills .agents/
+cp --recursive optional/jira/references .agents/
+```
+
+The helper installs `issues` as a dependency:
+
+```bash
+python3 .agents/skills/manage-optional-bundles/manage-optional-bundles.py install --bundle jira
 ```
 
 ## Project values
 
 Record the site, cloud ID, project key, field metadata, labels, and issue types
-in `.agents/context/`. The reference lists the values.
+in `.agents/context/issues.md`. The reference lists the values.

@@ -37,7 +37,7 @@ PAYLOAD_B = "b" * 40
 OPTIONAL_A = "c" * 40
 OPTIONAL_B = "d" * 40
 
-ALL_BUNDLES = frozenset({"forge", "github", "gitlab", "jira", "database"})
+ALL_BUNDLES = frozenset({"forge", "issues", "github", "gitlab", "jira", "database"})
 
 
 class ParseOriginUrlTest(unittest.TestCase):
