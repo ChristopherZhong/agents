@@ -146,7 +146,13 @@ class CommandLineTests(unittest.TestCase):
             "   ```",
             body,
         )
-        self.assertIn(f"{'a' * 40}:agents", body)
+        # Step 5 checks ancestry and tree equality, not one hard-coded SHA.
+        self.assertIn(
+            "python3 tools/ci/recorded-config.py check-commit --ref origin/main",
+            body,
+        )
+        self.assertIn('git rev-parse "$commit:agents"', body)
+        self.assertNotIn(f"commit: {'a' * 40}", body)
         # The issue is the entry point: the maintainer starts from it, and
         # the self-sync pull request addresses it with a closing keyword.
         self.assertIn("Start from this issue.", body)

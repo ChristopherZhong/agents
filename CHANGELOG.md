@@ -152,6 +152,9 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Fixed
 
+- The self-sync issue template confirms the recorded commit by ancestry and
+  payload tree equality. The follow-up stays valid when `main` advances after
+  issue creation.
 - `self-sync.yml` keeps one open follow-up issue. It updates the newest open
   issue and closes the older ones as superseded, instead of creating an issue
   for each payload commit.
