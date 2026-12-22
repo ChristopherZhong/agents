@@ -387,7 +387,7 @@ def check_structure(root: Path, payload_mode: bool):
             if not index.is_file():
                 findings.append((Path("optional/README.md"), "error", "missing"))
             for child in optional.iterdir():
-                if child.is_file() and child.name != "README.md":
+                if child.is_file() and child.name not in ("README.md", "bundles.json"):
                     findings.append(
                         (
                             child.relative_to(root),
