@@ -73,8 +73,9 @@ REFERENCE_EXEMPT_PREFIXES = (
     ".agents/sessions/",
 )
 
-# Optional bundles named in the index in optional/README.md. The provider
-# rows in that index have `forge` or `issues` in the "Install with" column.
+# Optional bundles known to an installed tree. The payload manifest at
+# optional/bundles.json records dependencies only; the bundle list comes from
+# the optional/ directory tree.
 # Keep this set in step with that index. A recorded bundle the validator
 # does not know is an error, not a warning: a typo would otherwise make
 # sync silently skip a bundle the user meant to install and update.
@@ -386,6 +387,56 @@ def check_structure(root: Path, payload_mode: bool):
             index = optional / "README.md"
             if not index.is_file():
                 findings.append((Path("optional/README.md"), "error", "missing"))
+            manifest_path = optional / "bundles.json"
+            dependencies: dict[str, set[str]] = {}
+            if not manifest_path.is_file():
+                findings.append((Path("optional/bundles.json"), "error", "missing"))
+            else:
+                try:
+                    manifest_data = json.loads(
+                        manifest_path.read_text(encoding="utf-8")
+                    )
+                except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+                    findings.append(
+                        (
+                            Path("optional/bundles.json"),
+                            "error",
+                            f"invalid JSON: {error}",
+                        )
+                    )
+                    manifest_data = {}
+                entries = (
+                    manifest_data.get("dependencies", {})
+                    if isinstance(manifest_data, dict)
+                    else None
+                )
+                if not isinstance(entries, dict):
+                    findings.append(
+                        (
+                            Path("optional/bundles.json"),
+                            "error",
+                            "missing dependencies object",
+                        )
+                    )
+                    entries = {}
+                for name, value in entries.items():
+                    if isinstance(value, str):
+                        names = [value]
+                    elif isinstance(value, list) and all(
+                        isinstance(item, str) for item in value
+                    ):
+                        names = value
+                    else:
+                        findings.append(
+                            (
+                                Path("optional/bundles.json"),
+                                "error",
+                                "dependency must be a name or a list of names: "
+                                f"{name}",
+                            )
+                        )
+                        continue
+                    dependencies[name] = set(names)
             for child in optional.iterdir():
                 if child.is_file() and child.name not in ("README.md", "bundles.json"):
                     findings.append(
@@ -422,6 +473,25 @@ def check_structure(root: Path, payload_mode: bool):
                                 child.relative_to(root),
                                 "warning",
                                 "unexpected bundle directory",
+                            )
+                        )
+            directories = {bundle.name for bundle in optional_bundles(root)}
+            for name, names in sorted(dependencies.items()):
+                if name not in directories:
+                    findings.append(
+                        (
+                            Path("optional/bundles.json"),
+                            "error",
+                            f"dependency source has no directory: {name}",
+                        )
+                    )
+                for target in sorted(names):
+                    if target not in directories:
+                        findings.append(
+                            (
+                                Path("optional/bundles.json"),
+                                "error",
+                                f"dependency target has no directory: {target}",
                             )
                         )
         return findings
