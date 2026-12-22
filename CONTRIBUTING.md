@@ -125,8 +125,8 @@ For an optional bundle:
 1. Edit or add files under `optional/<bundle>/`.
 1. Keep the bundle self-contained. A core asset must not reference it. A neutral
    bundle must not name a provider; a provider bundle supplies a reference.
-1. Add or update `optional/<bundle>/README.md` and the index in
-   `optional/README.md`.
+1. Add or update `optional/<bundle>/README.md` and any dependency edge in
+   `optional/bundles.json`. The bundle list comes from the directory tree.
 1. Run `python3 .agents/scripts/validate.py --strict`. The validator checks each
    bundle for layout, naming, frontmatter, and references, but skips genericity.
 1. Do not self-sync it in this repository. Optional assets are copied and

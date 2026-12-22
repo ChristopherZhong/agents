@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import os
 import re
 import subprocess
@@ -81,41 +82,34 @@ def git_text(repo: Path, *args: str) -> str:
 def valid_bundle_name(name: str) -> bool:
     return bool(name) and name not in (".", "..") and "/" not in name and "\\" not in name
 
-def parse_manifest(text: str) -> dict[str, str]:
-    """Return {bundle: install-with} from the optional/README.md table."""
-    rows: dict[str, str] = {}
-    for line in text.splitlines():
-        stripped = line.strip()
-        if not stripped.startswith("|"):
-            continue
-        cells = [cell.strip().strip("`") for cell in stripped.strip("|").split("|")]
-        if len(cells) < 4 or cells[0] in ("Bundle", "---", "") or cells[1] == "---":
-            continue
-        rows[cells[0]] = cells[2]
-    return rows
+def parse_manifest(text: str) -> dict[str, set[str]]:
+    """Return {bundle: hard dependencies} from optional/bundles.json.
 
-def bundle_dependencies(manifest: dict[str, str]) -> tuple[dict[str, set[str]], set[str]]:
-    """Return (hard dependencies, provider-neutral bundles) from a manifest.
-
-    The "Install with" column decides. One provider marks a
-    provider-neutral bundle. Neutrality is descriptive, not a
-    requirement: forge installs alone, with a provider bundle, or with a
-    bring-your-own provider reference.
-    Another bundle name is a hard dependency: installing the bundle
-    always installs that bundle too. A dash marks a standalone bundle.
+    The manifest records only the dependency edges. The bundle list comes
+    from the optional/ directory tree.
     """
-    dependencies: dict[str, set[str]] = {}
-    neutral: set[str] = set()
-    for name, with_ in manifest.items():
-        value = with_.strip()
-        if value in ("one provider", "a provider"):
-            neutral.add(name)
-            dependencies[name] = set()
-        elif value in ("", "—", "-"):
-            dependencies[name] = set()
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise Refusal(f"could not parse optional/bundles.json: {error}")
+    dependencies = data.get("dependencies", {}) if isinstance(data, dict) else None
+    if not isinstance(dependencies, dict):
+        raise Refusal("optional/bundles.json must define a dependencies object")
+    manifest: dict[str, set[str]] = {}
+    for name, value in dependencies.items():
+        if isinstance(value, str):
+            names = [value]
+        elif isinstance(value, list) and all(
+            isinstance(item, str) for item in value
+        ):
+            names = value
         else:
-            dependencies[name] = {value}
-    return dependencies, neutral
+            raise Refusal(
+                "a dependency must be a bundle name or a list of names: "
+                f"{name}"
+            )
+        manifest[name] = set(names)
+    return manifest
 
 def with_dependencies(requested: list[str], dependencies: dict[str, set[str]]) -> set[str]:
     """Expand requested bundles with every transitive hard dependency."""
@@ -378,12 +372,9 @@ def run_install(
             )
 
         manifest_text = git_bytes(
-            upstream, "show", f"{commit}:optional/README.md"
+            upstream, "show", f"{commit}:optional/bundles.json"
         ).decode("utf-8")
-        manifest = parse_manifest(manifest_text)
-        if not manifest:
-            raise Refusal("could not read the bundle manifest at optional/README.md")
-        dependencies, _neutral = bundle_dependencies(manifest)
+        dependencies = parse_manifest(manifest_text)
 
         expanded = with_dependencies(requested, dependencies)
         unavailable = sorted(name for name in expanded if name not in available)
@@ -517,12 +508,9 @@ def run_remove(
         assert optional_tree is not None
 
         manifest_text = git_bytes(
-            upstream, "show", f"{optional_tree}:README.md"
+            upstream, "show", f"{optional_tree}:bundles.json"
         ).decode("utf-8")
-        manifest = parse_manifest(manifest_text)
-        if not manifest:
-            raise Refusal("could not read the bundle manifest at optional/README.md")
-        dependencies, _neutral = bundle_dependencies(manifest)
+        dependencies = parse_manifest(manifest_text)
 
         remaining = sorted(set(recorded) - set(requested))
         for bundle in remaining:
