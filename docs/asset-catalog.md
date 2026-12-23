@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 28 skills, 13 agents, and 19 prompts. Those assets total 4788 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 29 skills, 13 agents, and 20 prompts. Those assets total 4926 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Skill triggers are the frontmatter `description` values.
 Prompt and agent links come from their `.agents/...` references.
@@ -40,6 +40,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`review-ears`](../agents/skills/review-ears/SKILL.md) | Use when a specification or design document needs an EARS audit of behavioral requirements for syntax, testable obligations, and correct SHALL statements. | 73 | `review-ears` | `requirements-reviewer` |
 | [`review-prompts`](../agents/skills/review-prompts/SKILL.md) | Use when reusable prompts in `.agents/prompts` need analysis for contradictions, inconsistencies, and gaps. | 105 | `review-prompts` | - |
 | [`review-skill`](../agents/skills/review-skill/SKILL.md) | Use when a skill is new or changed and needs a review of naming, scope, workflow, safety, and token load before it is kept. | 106 | `review-skill` | `skill-reviewer` |
+| [`review-specification`](../agents/skills/review-specification/SKILL.md) | Use when a specification set of one or more PRDs and EDDs needs an iterative review for gaps, ambiguities, inconsistencies, contradictions, and coverage before the documents are frozen. | 117 | `review-specification` | - |
 | [`review-ste100`](../agents/skills/review-ste100/SKILL.md) | Use when a document needs an ASD-STE100 prose audit for clarity, short sentences, active voice, and consistent terms. | 73 | `review-ste100` | `prose-reviewer` |
 | [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 615 | - | `agents-maintainer` |
 | [`sync-docs`](../agents/skills/sync-docs/SKILL.md) | Use when updating or reviewing documentation in this repository so README, AGENTS, prompts, suggestions, and questions stay consistent with the actual files and workflows. | 42 | `documentation-review` | `docs-auditor` |
@@ -83,6 +84,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`review-ears`](../agents/prompts/review-ears.prompt.md) | Review EARS Prompt | `review-ears` |
 | [`review-prompts`](../agents/prompts/review-prompts.prompt.md) | Review Prompts | `review-prompts` |
 | [`review-skill`](../agents/prompts/review-skill.prompt.md) | Review Skill Prompt | `review-skill` |
+| [`review-specification`](../agents/prompts/review-specification.prompt.md) | Review Specification Prompt | `review-specification` |
 | [`review-ste100`](../agents/prompts/review-ste100.prompt.md) | Review STE100 Prompt | `review-ste100` |
 | [`script-hardening-review`](../agents/prompts/script-hardening-review.prompt.md) | Script Hardening Review Prompt | `harden-scripts` |
 | [`validate-ai-assets`](../agents/prompts/validate-ai-assets.prompt.md) | Validate AI Assets Prompt | `validate-ai-assets` |

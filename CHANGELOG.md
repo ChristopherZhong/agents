@@ -10,6 +10,7 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Added
 
+- The `review-specification` skill reviews a specification set of one or more PRDs and EDDs. It maps the set, checks each document, each pair, and the whole set, and freezes the documents under a stop rule.
 - The `issues` optional bundle: a provider-neutral issue workflow with an
   issue specialist, shared conventions, a provider contract, and create,
   enrich, triage, review, and auth skills with prompts. The `jira` bundle is
