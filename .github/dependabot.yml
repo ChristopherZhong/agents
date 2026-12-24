@@ -11,7 +11,14 @@ updates:
       cronjob: "0 1 * * *"
       interval: "cron"
   - package-ecosystem: "bun"
-    directory: "/"
+    directories:
+      - "/"
+      - "/linting"
     schedule:
       cronjob: "0 1 * * *"
       interval: "cron"
+    # linting/ mirrors the root devDependencies; group by dependency name
+    # so one PR bumps the same dependency in both directories together.
+    groups:
+      monorepo-dependencies:
+        group-by: dependency-name
