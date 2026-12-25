@@ -136,13 +136,114 @@ Key design details:
 
 These components are recommendations. They are not implementation commitments.
 
+The diagrams in this section use three layers. Each diagram is complete for its layer. No diagram borrows an edge from another layer. Message sequence detail belongs in the component EDDs.
+
+### Architecture diagrams
+
+#### Ownership layer
+
+This diagram shows the owner of each responsibility. It shows no request path and no event path. The shared platform front door is a separate component. A dashed outline marks the front door as proposed. The identity and team directory is one external boundary with two boxes.
+
+```mermaid
+flowchart LR
+    subgraph Participants["Entry surfaces"]
+        PW["Personal Workspace<br/>owns: agenda and attention-queue presentation"]
+        AR["Agent Runtime<br/>owns: agent execution through a replaceable harness"]
+    end
+    FD["Shared platform front door<br/>proposed<br/>owns: authentication"]
+    subgraph Core["Platform components"]
+        WG["Work Graph<br/>owns: work items, owners, and state"]
+        ES["Event System<br/>owns: event delivery, deduplication, and retry"]
+        WF["Workflow Engine<br/>owns: durable transitions and lifecycle"]
+        POL["Policy Engine<br/>owns: rule definitions and limit values"]
+        CE["Coordination Engine<br/>owns: eligibility evaluation, claims, leases, and fencing"]
+        INT["Integration Layer<br/>owns: connectors and external event mapping"]
+    end
+    subgraph Directory["Identity and team directory - one external dependency"]
+        ID["Identity<br/>owns: credentials and worker registration"]
+        TEAM["Team directory<br/>owns: teams, roster, and membership definition"]
+    end
+    style FD stroke-dasharray:5,5
+```
+
+The Work Graph owns each work item and each owner. The Policy Engine owns each rule definition. The Coordination Engine hosts eligibility evaluation. The Coordination Engine enforces each claim atomically. The Event System delivers events to the components that need them.
+
+Revisit the front door placement if a deployment has no front door. In that deployment, each engine authenticates callers at each entry point. Revisit the directory boundary if a deployment needs separate identity and team components. For the moment, a deployment can source the identity and team directory from a single sign-on provider, such as AWS Cognito or Microsoft Entra.
+
+#### Synchronous requests layer
+
+This diagram shows each synchronous request path at vision level. It shows no event path. The Event System has no synchronous request path in this layer.
+
+```mermaid
+flowchart LR
+    H["Participant"]
+    FD["Shared platform front door<br/>proposed: authentication"]
+    PW["Personal Workspace"]
+    AR["Agent Runtime"]
+    CE["Coordination Engine"]
+    WG["Work Graph"]
+    WF["Workflow Engine"]
+    POL["Policy Engine"]
+    ID["Identity"]
+    TEAM["Team directory"]
+    INT["Integration Layer"]
+    EXT["External systems"]
+    H --> FD
+    FD -.->|"authenticated context"| PW
+    FD -.->|"authenticated context"| AR
+    FD -.->|"validate credentials"| ID
+    PW -->|"claim request with authenticated context"| CE
+    AR -->|"claim request with worker identity"| CE
+    PW -->|"query views and mutate work items"| WG
+    PW -->|"approval decisions"| WF
+    AR -->|"read work; submit results under a claim"| WG
+    AR -->|"authorization check for an agent action"| POL
+    CE -->|"owner, kind, state, and version"| WG
+    CE -->|"worker registration binding"| ID
+    CE -->|"membership and role facts"| TEAM
+    CE -->|"synchronous eligibility and limit evaluation"| POL
+    WG -->|"validate fencing token"| CE
+    WF -->|"verified state; apply transitions"| WG
+    WF -->|"synchronous transition evaluation"| POL
+    INT -->|"scoped credentials for connectors"| ID
+    INT <-->|"connectors with scoped permissions"| EXT
+    style FD stroke-dasharray:5,5
+```
+
+The Coordination Engine sends each eligibility request to the Policy Engine synchronously. This vision decision supersedes the configuration wording in `docs/edd/coordination-engine.md`. Revise that EDD to match this diagram. Revisit synchronous delivery if evaluation latency or rule divergence forces configuration delivery or a separate eligibility component.
+
+#### Events layer
+
+This diagram shows each publisher and each subscriber of work events. It shows no synchronous request path. The Event System is the delivery hub in this layer.
+
+```mermaid
+flowchart LR
+    WG["Work Graph"]
+    WF["Workflow Engine"]
+    CE["Coordination Engine"]
+    INT["Integration Layer"]
+    ES["Event System"]
+    PW["Personal Workspace"]
+    AR["Agent Runtime"]
+    WG -->|"state changes, terminal, handoff"| ES
+    WF -->|"transition events"| ES
+    CE -->|"claim events"| ES
+    INT -->|"mapped external events"| ES
+    ES -->|"updates"| PW
+    ES -->|"deliveries to resume"| WF
+    ES -->|"terminal and handoff causes"| CE
+    ES -->|"new work events"| AR
+```
+
+The Work Graph, the Workflow Engine, the Coordination Engine, and the Integration Layer publish events. The Personal Workspace, the Workflow Engine, the Coordination Engine, and the Agent Runtime subscribe to events. The Policy Engine, the front door, and both directory boxes publish no work events and subscribe to no work events.
+
 ### Work Graph
 
-The Work Graph records tasks, actions, workflow instances, owners, dependencies, blockers, external resources, and state transitions. It answers three questions: what needs action, why an item is blocked, and which participant must intervene.
+The Work Graph records tasks, actions, owners, dependencies, blockers, external resources, and state transitions. It answers three questions: what needs action, why an item is blocked, and which participant must intervene.
 
 ### Event System
 
-The Event System receives changes from people, agents, and external connectors. It sends each state change to the participants and components that need it. It removes duplicate events, retries failed delivery, and reconciles state with external systems.
+The Event System receives work events from the Work Graph, the Workflow Engine, the Coordination Engine, and the Integration Layer. It delivers each event to the components that need it. It removes duplicate events, retries failed delivery, and reconciles state with external systems.
 
 ### Workflow Engine
 
@@ -150,11 +251,11 @@ The Workflow Engine manages durable transitions, pauses, resumptions, retries, a
 
 ### Policy Engine
 
-The Policy Engine evaluates rules at the organization, team, project, and workflow levels. It separates enforceable constraints, workflow requirements, and preferences. It applies explicit precedence to decide which rule can be overridden.
+The Policy Engine owns rule definitions at the organization, team, project, and workflow levels. It separates enforceable constraints, workflow requirements, and preferences. It applies explicit precedence to decide which rule can be overridden. Other components apply these rules. The Coordination Engine hosts eligibility evaluation for claims, and enforces each claim atomically.
 
 ### Coordination Engine
 
-The Coordination Engine provides atomic claims, leases, ownership transitions, concurrency limits, and protection from stale workers. A claim is exclusive and expires. The engine enforces each claim as one atomic operation, so two simultaneous requests cannot both succeed.
+The Coordination Engine provides atomic claims, leases, concurrency limits, and protection from stale workers. It does not own ownership. The Work Graph owns each work item owner, and each ownership change. A claim is exclusive and expires. The engine enforces each claim as one atomic operation, so two simultaneous requests cannot both succeed.
 
 ### Agent Runtime
 
@@ -241,7 +342,7 @@ An open-source core for personal use could build trust and adoption. A managed t
 ## 8. Open questions
 
 1. Is the authoritative work state centralized, federated, or hybrid, given that participants and devices are distributed?
-1. What is the relationship between a task, an action, a workflow, and an agent run?
+1. When do workflow instances and agent runs enter the work model, and how do they relate to tasks and actions?
 1. How do clients reconcile conflicting updates after an offline period?
 1. What is the model for policy inheritance and conflict resolution?
 1. How can teams define custom workflows without weakening the safety guarantees?
@@ -249,6 +350,10 @@ An open-source core for personal use could build trust and adoption. A managed t
 1. Which system is authoritative when external state and Work Graph state conflict?
 1. Where is the boundary between an agent recommendation and an automatic mutation?
 1. What belongs in the open-source core, and what belongs in a managed offering?
+1. Where does the shared platform front door sit: as a separate component, or hosted at the Personal Workspace and Agent Runtime entry points?
+1. Is single sign-on sourced identity a core deployment option, or a managed-tier feature?
+1. Which components own private-context separation, inferred-item source and confidence labels, and workflow instance and agent run resumption in v1?
+1. Which component owns external tool calls and connector actions: the Agent Runtime, or the Integration Layer?
 
 ## Summary
 

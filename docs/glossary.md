@@ -15,6 +15,8 @@ Provisional definitions for the Agents platform. They are a working agreement, n
 ## Participants
 
 - **Credential:** a secret that identifies a participant or connector to a system.
+- **Front door:** the shared platform entry point that authenticates each caller. The front door exists as a shared entry point. Its placement is proposed: a separate component, as the diagram in `docs/vision.md` shows. A deployment can have no front door. In that deployment, each engine authenticates callers at each entry point.
+- **Identity and team directory:** one external dependency with two responsibilities. The external identity function owns credentials and worker registration. The external team-directory function owns teams, roster, and membership definition. For the moment, a deployment can source the directory from a single sign-on provider, such as AWS Cognito or Microsoft Entra. Treat this sourcing as provisional.
 - **Owner:** the participant or team responsible for a work item. The owner can change while the work item stays the same.
 - **Participant:** a human or an authorized agent that can own, act on, or decide about work.
 - **Worker:** the process that acts on a work item for a participant. A worker holds the claim and renews its lease. A claim is granted to one participant and held by one worker at a time.
@@ -29,6 +31,8 @@ Provisional definitions for the Agents platform. They are a working agreement, n
 ## Coordination
 
 - **Claim:** an exclusive right to act on a work item. A claim expires. The Coordination Engine enforces each claim as one atomic operation.
+- **Eligibility:** the result of the evaluation `eligibility(participant, work item, action)`. The Coordination Engine hosts this evaluation for each claim request. The evaluation applies the rule definitions that the Policy Engine owns.
+- **Fencing token:** a token that increases with each claim grant for one work item. Only the current token authorizes claim operations on the work item. A superseded token authorizes no operation.
 - **Lease:** the limited lifetime of a claim. When a lease expires, another participant can recover the work.
 
 ## Governance
@@ -37,6 +41,7 @@ Provisional definitions for the Agents platform. They are a working agreement, n
 - **Autonomous action:** an action that an agent decides and performs without human approval.
 - **Mutation:** a change to state outside the platform, such as a merge, a deployment, or a sent message.
 - **Policy:** a declared rule at the organization, team, project, or workflow level. A policy is a hard constraint, a workflow requirement, or a preference.
+- **Policy scope:** a set of work items or claims that policy rules govern. The Policy Engine defines each limit for a scope. The Coordination Engine counts the active claims in each scope at grant time.
 
 ## Extensibility
 

@@ -23,7 +23,7 @@ The platform has documents, not code. The current state is:
 - `docs/vision.md` names the Coordination Engine. It requires atomic claims, lease expiry, release on non-renewal, and protection from stale workers.
 - `docs/glossary.md` defines claim, lease, participant, worker, and owner.
 - `docs/prd/work-model.md` and `docs/edd/work-model.md` define tasks, actions, owners, handoffs, and the work item version check. The work model forbids team-owned actions and defers claim routing to this specification.
-- `docs/vision.md` assigns rule evaluation to the Policy Engine and identity boundaries to the platform as a whole. No document names an identity component or a shared front door.
+- `docs/vision.md` Section 3 names a shared platform front door as a separate, proposed component. It also names an identity and team directory as one external dependency with two boxes. No specification yet defines the front door authenticated-context contract or the directory query contract. Those contracts remain implementation-plan steps 3 and 4.
 
 Constraints from the current design:
 
@@ -52,7 +52,7 @@ Constraints from the current design:
 | Credentials and worker registration  | Identity and team directory                   | Receives an authenticated context from the front door   |
 | Teams, roster, membership definition | Identity and team directory                   | Queries membership and role facts during evaluation     |
 | Authentication of each caller        | Shared platform front door                    | Receives the authenticated participant identity         |
-| Rule definitions and limit values    | Policy Engine                                 | Reads applicable rules and limits during evaluation     |
+| Rule definitions and limit values    | Policy Engine                                 | Sends synchronous evaluation requests                   |
 | Eligibility evaluation               | Coordination Engine                           | Evaluates `eligibility(participant, work item, action)` |
 | Claim grant, lease, fencing token    | Coordination Engine                           | Owns the record and the atomic decision                 |
 | Claim counts in each scope           | Coordination Engine                           | Derives counts from active claim records                |
@@ -72,17 +72,18 @@ flowchart LR
     WG["Work Graph<br/>owns: work items, owners, state"]
     POL["Policy Engine<br/>owns: rule definitions and limits"]
     ID["Identity and team directory<br/>one external dependency:<br/>credentials, roster, roles"]
-    ES["Event System<br/>owns: event delivery and audit trail"]
+    ES["Event System<br/>owns: event delivery"]
 
     H --> FD
     A --> FD
-    FD -->|"authenticated context"| PW
-    FD -->|"authenticated context"| AR
+    FD -.->|"authenticated context"| PW
+    FD -.->|"authenticated context"| AR
+    FD -.->|"validate credentials"| ID
     PW -->|"claim request with authenticated context"| CE
     AR -->|"claim request with authenticated context, worker identity"| CE
     CE -->|"owner, kind, state, version"| WG
     CE -->|"membership and role facts"| ID
-    POL -.->|"rule definitions and limits<br/>(configuration)"| CE
+    CE -->|"synchronous eligibility and limit evaluation"| POL
     CE -->|"claim events"| ES
     WG -->|"state changes"| ES
 ```
@@ -338,7 +339,7 @@ flowchart LR
     ES -->|"new work events"| AR
 ```
 
-The Policy Engine publishes no work events and subscribes to none in this flow. It supplies rule definitions by configuration. The front door and the directory publish no work events in this flow.
+The Policy Engine publishes no work events and subscribes to none in this flow. It receives synchronous eligibility and limit evaluation requests from the Coordination Engine. The front door and the directory publish no work events in this flow.
 
 ### Durability
 
@@ -552,14 +553,14 @@ This specification defines no code. A future implementation follows these steps:
 2. Choose the platform code location outside `agents/` and record it in the repository.
 3. Define the front door authenticated-context contract, so each engine receives the same participant context.
 4. Define the identity and team directory query contract for worker binding, membership, and role facts.
-5. Define the rule-definition contract with the Policy Engine for scopes, limits, caps, and required roles.
+5. Define the synchronous rule-definition contract with the Policy Engine for scopes, limits, caps, and required roles.
 6. Implement claim records, claim events, and the constraints in the data model.
 7. Implement `request_claim` with expiry processing and atomic grant.
 8. Implement renewal, release, terminal release, and handoff release.
 9. Add the unit tests, concurrency tests, and scenario tests from the testing strategy.
 10. Add metrics derived from claim records and claim events.
 11. Update `docs/glossary.md` with the terms this specification fixes, after approval.
-12. Update the vision architecture with diagrams that show the front door, the directory, and event paths. Treat this update as a separate change.
+12. Update the vision architecture with diagrams that show the front door, the directory, and event paths. This step is done in `docs/vision.md` Section 3, as a separate change. This revision of the EDD records the synchronous policy-delivery decision from that update.
 
 ## Testing strategy
 
@@ -688,8 +689,12 @@ Metric rules:
 
 ## Open questions
 
-1. Where does the shared platform front door sit in the vision architecture? The vision names no front door or identity component. Resolve in the vision diagram follow-up, not in this specification.
+1. Resolved by the vision diagram follow-up: the shared platform front door is a separate, proposed component in `docs/vision.md` Section 3. The authenticated-context contract remains implementation-plan step 3.
 2. Who owns delegation records and periods? Vision use case 2.2 needs them. Eligibility can apply delegation rules only after an owner exists. Defer to a delegation specification.
+3. Who owns the unified audit trail? The Work Graph event history, the claim audit records, and Event System delivery are three mechanisms. Vision Section 5 requires one audit log for each human action and each agent action. Define the owner and the join between these records in a later specification.
+4. How does a deployment map a single sign-on provider to teams, roster, and membership? Vision Section 3 permits provisional sourcing from a provider such as AWS Cognito or Microsoft Entra. A provider supplies credentials and group claims. It does not supply worker registration. Define the mapping and the worker registration owner in the directory contract (implementation-plan step 4).
+5. How does a handoff or terminal cause reach the Coordination Engine? This EDD requires claim release in the same logical transaction as the accepted handoff. The event flow delivers the cause through the Event System. Define the delivery transaction in the implementation, or revise the atomicity contract.
+6. Which path does Event System reconciliation use? Vision requires reconciliation when connected-system state differs from the Work Graph. No event path yet connects the Event System to the Integration Layer for this duty. Define the path in an Event System specification.
 
 ---
 
