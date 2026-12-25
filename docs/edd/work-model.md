@@ -293,7 +293,7 @@ The `owner_type` is `participant` or `team`. An action owner is always a partici
 | `waiting_list`      | owner                                                                     | Returns the waiting list for the owner.                                                                     |
 | `ready_list`        | owner                                                                     | Returns the ready list for the owner.                                                                       |
 
-The model does not define who may call an operation. Policy evaluates authorization. The platform records the actor for each operation. A mutation is an operation that changes work state. A rejected mutation changes no state and writes no event. An actor is the participant that performs the operation. A participant is a human or an authorized agent. The actor can differ from the work item owner. For example, a delegate can hand off an item that the owner still owns. The actor is not the worker. The worker is the process, and the actor is the participant.
+The model does not define who may call an operation. The Policy Engine owns authorization rule definitions. The calling component applies these definitions at the operation boundary. The platform records the actor for each operation. A mutation is an operation that changes work state. A rejected mutation changes no state and writes no event. An actor is the participant that performs the operation. A participant is a human or an authorized agent. The actor can differ from the work item owner. For example, a delegate can hand off an item that the owner still owns. The actor is not the worker. The worker is the process, and the actor is the participant.
 
 ### Invariants
 
