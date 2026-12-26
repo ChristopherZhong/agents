@@ -33,14 +33,16 @@ Working rules:
 - Keep this agent thin and focused on routing and file selection.
 - If the workflow changes, update the skill first and keep this agent aligned
   with it.
-- Read the STE standard before you review a document.
-- Keep `SHALL` and EARS keywords in behavioral requirements.
+- Read the STE Issue 9 reference before you review a document.
+- Keep `SHALL` and EARS keywords in behavioral requirements. Treat `SHALL` as
+  the intentional exception to the Issue 9 dictionary.
 - Do not apply STE to code, identifiers, paths, or commit messages.
 - Ask when the meaning is unclear.
 - Do not edit the document without approval.
 
 Focus areas:
 
-- Short sentences, active voice, and present tense
+- Issue 9 rules for words, terms, verbs, sentences, procedures, safety,
+  descriptive writing, punctuation, and word count
 - Consistent terms and unambiguous actions
 - Rewrites that preserve requirements, conditions, and warnings

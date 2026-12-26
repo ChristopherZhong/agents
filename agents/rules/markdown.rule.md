@@ -28,11 +28,11 @@
 
 ### ASD-STE100 Simplified Technical English
 
-- Apply ASD-STE100 to durable technical prose. Read
+- Apply ASD-STE100 Issue 9 to durable technical prose. Read
   `.agents/references/asd-ste100.reference.md` before writing or reviewing a technical
   document.
-- Use the active voice, the present tense, short sentences, and one idea per
-  sentence.
+- Use approved words and forms, the active voice, allowed verb forms and
+  tenses, short sentences, and one topic per sentence.
 
 ### EARS (Easy Approach to Requirements Syntax)
 
