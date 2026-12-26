@@ -37,6 +37,32 @@ def line_count(path: Path) -> int:
     return len(path.read_text(encoding="utf-8").splitlines())
 
 
+def text_counts(text: str) -> dict[str, int]:
+    """Return line, word, and character counts for *text*.
+
+    Words are whitespace-separated tokens. Characters exclude whitespace.
+    """
+    return {
+        "lines": len(text.splitlines()),
+        "words": len(text.split()),
+        "characters": sum(1 for char in text if not char.isspace()),
+    }
+
+
+def file_counts(path: Path) -> dict[str, int]:
+    """Return the line, word, and character counts for the file at *path*."""
+    return text_counts(path.read_text(encoding="utf-8"))
+
+
+def word_count(path: Path) -> int:
+    return file_counts(path)["words"]
+
+
+def character_count(path: Path) -> int:
+    """Return the number of non-whitespace characters in the file at *path*."""
+    return file_counts(path)["characters"]
+
+
 def skill_refs(text: str) -> list[str]:
     return sorted(set(SKILL_REF.findall(text)))
 
@@ -82,7 +108,7 @@ def build_catalog(root: Path) -> str:
             {
                 "name": meta.get("name") or path.parent.name,
                 "description": meta.get("description", ""),
-                "lines": line_count(path),
+                **file_counts(path),
                 "path": path,
             }
         )
@@ -97,6 +123,7 @@ def build_catalog(root: Path) -> str:
                 "name": name,
                 "title": prompt_title(path),
                 "skills": linked,
+                **file_counts(path),
                 "path": path,
             }
         )
@@ -116,23 +143,29 @@ def build_catalog(root: Path) -> str:
                 "description": meta.get("description", ""),
                 "skills": linked_skills,
                 "prompts": prompt_refs(text),
+                **text_counts(text),
                 "path": path,
             }
         )
         for skill in linked_skills:
             agents_by_skill.setdefault(skill, []).append(name)
 
-    total_lines = sum(skill["lines"] for skill in skills)
-    total_lines += sum(
-        line_count(path)
-        for pattern in (
-            "rules/*.md",
-            "agents/*.md",
-            "prompts/*.md",
-            "references/*.md",
-        )
-        for path in sorted(payload.glob(pattern))
-    )
+    counted_paths: list[Path] = [skill["path"] for skill in skills]
+    for pattern in (
+        "rules/*.md",
+        "agents/*.md",
+        "prompts/*.md",
+        "references/*.md",
+    ):
+        counted_paths.extend(sorted(payload.glob(pattern)))
+
+    totals = {"lines": 0, "words": 0, "characters": 0}
+    for path in dict.fromkeys(counted_paths):
+        for key, value in file_counts(path).items():
+            totals[key] += value
+    total_lines = totals["lines"]
+    total_words = totals["words"]
+    total_characters = totals["characters"]
 
     semantic = semantic_skills(payload / "skills" / "review-ai-assets" / "SKILL.md")
 
@@ -149,51 +182,62 @@ def build_catalog(root: Path) -> str:
     add("")
     add(
         f"The catalog lists {len(skills)} skills, {len(agents)} agents, and "
-        f"{len(prompts)} prompts. Those assets total {total_lines} lines "
+        f"{len(prompts)} prompts. Those assets total {total_lines} lines, "
+        f"{total_words} words, and {total_characters} characters "
         "across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, "
         "`agents/prompts/`, and `agents/references/`."
     )
     add("")
+    add("Character counts exclude whitespace.")
+    add("Word counts split the text on whitespace.")
     add("Skill triggers are the frontmatter `description` values.")
     add("Prompt and agent links come from their `.agents/...` references.")
     add("Installed `.agents/` paths map back to payload paths under `agents/`.")
     add("")
     add("## Skills")
     add("")
-    add("| Skill | Trigger | Lines | Prompts | Agents |")
-    add("| --- | --- | --- | --- | --- |")
+    add("| Skill | Trigger | Lines | Words | Characters | Prompts | Agents |")
+    add("| --- | --- | --- | --- | --- | --- | --- |")
     for skill in sorted(skills, key=lambda item: item["name"]):
         name = skill["name"]
         add(
             f"| [`{name}`](../agents/skills/{name}/SKILL.md) "
             f"| {cell(skill['description'])} "
             f"| {skill['lines']} "
+            f"| {skill['words']} "
+            f"| {skill['characters']} "
             f"| {names(sorted(prompts_by_skill.get(name, [])))} "
             f"| {names(sorted(agents_by_skill.get(name, [])))} |"
         )
     add("")
     add("## Agents")
     add("")
-    add("| Agent | Description | Skills | Prompts |")
-    add("| --- | --- | --- | --- |")
+    add("| Agent | Description | Lines | Words | Characters | Skills | Prompts |")
+    add("| --- | --- | --- | --- | --- | --- | --- |")
     for agent in sorted(agents, key=lambda item: item["name"]):
         name = agent["name"]
         add(
             f"| [`{name}`](../agents/agents/{name}.agent.md) "
             f"| {cell(agent['description'])} "
+            f"| {agent['lines']} "
+            f"| {agent['words']} "
+            f"| {agent['characters']} "
             f"| {names(agent['skills'])} "
             f"| {names(agent['prompts'])} |"
         )
     add("")
     add("## Prompts")
     add("")
-    add("| Prompt | Title | Skills |")
-    add("| --- | --- | --- |")
+    add("| Prompt | Title | Lines | Words | Characters | Skills |")
+    add("| --- | --- | --- | --- | --- | --- |")
     for prompt in sorted(prompts, key=lambda item: item["name"]):
         name = prompt["name"]
         add(
             f"| [`{name}`](../agents/prompts/{name}.prompt.md) "
             f"| {cell(prompt['title'])} "
+            f"| {prompt['lines']} "
+            f"| {prompt['words']} "
+            f"| {prompt['characters']} "
             f"| {names(prompt['skills'])} |"
         )
     add("")
@@ -232,7 +276,7 @@ def build_catalog(root: Path) -> str:
     add("")
     add("## Proposed budget (not enforced)")
     add("")
-    add("Line count is a rough proxy for token load.")
+    add("Line, word, and character counts are rough proxies for token load.")
     add("These triggers propose a review. They are not validator rules:")
     add("")
     add(f"- Review consolidation when the total above exceeds 4000 lines.")

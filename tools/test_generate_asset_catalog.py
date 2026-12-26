@@ -8,6 +8,7 @@ Standard library only. Run from the repository root with:
 from __future__ import annotations
 
 import importlib.util
+import re
 import subprocess
 import sys
 import tempfile
@@ -115,6 +116,34 @@ class FormattingTests(unittest.TestCase):
             self.assertEqual(catalog.prompt_title(path), "untitled")
 
 
+class TextCountsTests(unittest.TestCase):
+    def test_counts_lines_words_and_characters(self):
+        self.assertEqual(
+            catalog.text_counts("one two\nthree\n"),
+            {"lines": 2, "words": 3, "characters": 11},
+        )
+
+    def test_character_count_excludes_whitespace(self):
+        self.assertEqual(catalog.text_counts("a b\tc\nd")["characters"], 4)
+        self.assertEqual(catalog.text_counts("a b\tc\nd")["words"], 4)
+
+    def test_empty_text_counts_are_zero(self):
+        self.assertEqual(
+            catalog.text_counts(""), {"lines": 0, "words": 0, "characters": 0}
+        )
+
+    def test_file_counts_and_helpers_read_the_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = write_file(Path(temp), "sample.md", "one two\nthree\n")
+            self.assertEqual(
+                catalog.file_counts(path),
+                {"lines": 2, "words": 3, "characters": 11},
+            )
+            self.assertEqual(catalog.line_count(path), 2)
+            self.assertEqual(catalog.word_count(path), 3)
+            self.assertEqual(catalog.character_count(path), 11)
+
+
 class SemanticSkillsTests(unittest.TestCase):
     def setUp(self) -> None:
         self._temp = tempfile.TemporaryDirectory()
@@ -194,6 +223,27 @@ class BuildCatalogTests(unittest.TestCase):
             "[`do-thing`](../agents/prompts/do-thing.prompt.md)", text
         )
         self.assertIn("## Skills routed by `review-ai-assets`", text)
+
+    def test_catalog_includes_word_and_character_counts(self):
+        text = catalog.build_catalog(self.root)
+        self.assertIsNotNone(
+            re.search(r"total \d+ lines, \d+ words, and \d+ characters", text)
+        )
+        self.assertIn("Character counts exclude whitespace.", text)
+        self.assertIn(
+            "| Skill | Trigger | Lines | Words | Characters | Prompts | Agents |",
+            text,
+        )
+        self.assertIn(
+            "| Agent | Description | Lines | Words | Characters | Skills | Prompts |",
+            text,
+        )
+        self.assertIn(
+            "| Prompt | Title | Lines | Words | Characters | Skills |", text
+        )
+        # The do-thing SKILL.md fixture has 5 lines, 11 words, and
+        # 52 non-whitespace characters.
+        self.assertIn("| 5 | 11 | 52 |", text)
 
     def test_skill_row_links_prompt_and_agent(self):
         text = catalog.build_catalog(self.root)
