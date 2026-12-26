@@ -6,88 +6,90 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 29 skills, 13 agents, and 20 prompts. Those assets total 5196 lines across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 29 skills, 13 agents, and 20 prompts. Those assets total 5196 lines, 31616 words, and 176343 characters across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
+Character counts exclude whitespace.
+Word counts split the text on whitespace.
 Skill triggers are the frontmatter `description` values.
 Prompt and agent links come from their `.agents/...` references.
 Installed `.agents/` paths map back to payload paths under `agents/`.
 
 ## Skills
 
-| Skill | Trigger | Lines | Prompts | Agents |
-| --- | --- | --- | --- | --- |
-| [`align-assets`](../agents/skills/align-assets/SKILL.md) | Use when agents, skills, prompts, rules, references, or docs may maintain the same information in more than one place, so each topic gets one canonical owner and the rest link to it. | 75 | `align-related-ai-assets` | `ai-asset-alignment-maintainer` |
-| [`analyze-composition-conflicts`](../agents/skills/analyze-composition-conflicts/SKILL.md) | Use when an AI asset and its linked skill, prompt, agent, rule, or reference files may conflict, so cross-file precedence and alignment can be checked. | 36 | - | - |
-| [`analyze-semantic-ambiguity`](../agents/skills/analyze-semantic-ambiguity/SKILL.md) | Use when terms or instructions in an AI asset allow multiple reasonable interpretations and concrete rewrites are needed. | 29 | - | - |
-| [`assess-cognitive-load`](../agents/skills/assess-cognitive-load/SKILL.md) | Use when AI asset instructions may be too complex, contain excessive nested conditions, or are likely to be misapplied. | 29 | - | - |
-| [`check-persona-consistency`](../agents/skills/check-persona-consistency/SKILL.md) | Use when an agent or prompt persona shows conflicting personality traits, role boundaries, or tone drift. | 30 | - | - |
-| [`check-semantic-coverage`](../agents/skills/check-semantic-coverage/SKILL.md) | Use when agents, skills, or prompts may be missing intent paths, error paths, or edge cases. | 30 | - | - |
-| [`conduct-interview`](../agents/skills/conduct-interview/SKILL.md) | Use when a topic, requirement, or decision needs persistent targeted follow-up questions until shared understanding is reached. | 137 | `create-edd`, `create-prd`, `relentless-interview` | `spec-author` |
-| [`create-adr`](../agents/skills/create-adr/SKILL.md) | Use when a durable architecture decision needs an ADR, or a decision is hard to reverse, surprising without context, and the result of a real trade-off. | 82 | `create-adr` | `adr-author` |
-| [`create-edd`](../agents/skills/create-edd/SKILL.md) | Use when an engineering design document needs drafting or expansion with STE prose, EARS contracts, and a verifiable definition of done. | 67 | `create-edd` | `spec-author` |
-| [`create-prd`](../agents/skills/create-prd/SKILL.md) | Use when a product requirements document needs drafting or expansion with STE prose and EARS behavioral requirements. | 66 | `create-prd` | `spec-author` |
-| [`create-worktree`](../agents/skills/create-worktree/SKILL.md) | Use when a task needs a git worktree created or reused, its configured location resolved, and the primary checkout kept unchanged. | 132 | `create-worktree` | `worktree-creator` |
-| [`design-agent`](../agents/skills/design-agent/SKILL.md) | Use when designing new reusable AI agents for this repository. | 77 | `agent-design` | `ai-assets-maintainer` |
-| [`detect-contradictions`](../agents/skills/detect-contradictions/SKILL.md) | Use when agents, skills, prompts, or related AI assets may contain logical, behavioral, or format contradictions. | 32 | - | - |
-| [`harden-scripts`](../agents/skills/harden-scripts/SKILL.md) | Use when reviewing or editing the repository shell scripts so they stay clear, safe, and idempotent. | 51 | `script-hardening-review` | - |
-| [`implement-plan`](../agents/skills/implement-plan/SKILL.md) | Use when a plan in .agents/docs/plans must be executed from start to finish, including the worktree, the validation, and the optional issue and change request steps. | 69 | - | - |
-| [`maintain-work-state`](../agents/skills/maintain-work-state/SKILL.md) | Use when a task needs working memory: session notes, durable context notes, or a plan, from start through close. | 55 | `maintain-work-state` | `work-state-maintainer` |
-| [`manage-optional-bundles`](../agents/skills/manage-optional-bundles/SKILL.md) | Use when the user asks to install or remove an optional bundle (forge, issues, github, gitlab, jira, database) in this repository's .agents/ tree. | 125 | `manage-optional-bundles` | - |
-| [`onboard-contributor`](../agents/skills/onboard-contributor/SKILL.md) | Use when explaining this repository to a new contributor, producing an accurate overview of what exists today, how it is organized, and where to start. | 67 | `repo-onboarding` | - |
-| [`rename-files`](../agents/skills/rename-files/SKILL.md) | Use when renaming repository files or directories and updating related references across the repo. | 42 | - | - |
-| [`resolve-questions`](../agents/skills/resolve-questions/SKILL.md) | Use when QUESTIONS.md or SUGGESTIONS.md contains explicit answers or accepted decisions that should be applied to repository files and removed from the open backlog. | 45 | `resolve-answered-questions` | `question-resolution-maintainer` |
-| [`review-ai-assets`](../agents/skills/review-ai-assets/SKILL.md) | Use when a combined quality review of agents, skills, prompts, and their composition is needed across structural, semantic, behavioral, and maintainability domains. | 110 | `align-related-ai-assets`, `review-ai-assets` | `ai-asset-reviewer` |
-| [`review-ears`](../agents/skills/review-ears/SKILL.md) | Use when a specification or design document needs an EARS audit of behavioral requirements for syntax, testable obligations, and correct SHALL statements. | 73 | `review-ears` | `requirements-reviewer` |
-| [`review-prompts`](../agents/skills/review-prompts/SKILL.md) | Use when reusable prompts in `.agents/prompts` need analysis for contradictions, inconsistencies, and gaps. | 105 | `review-prompts` | - |
-| [`review-skill`](../agents/skills/review-skill/SKILL.md) | Use when a skill is new or changed and needs a review of naming, scope, workflow, safety, and token load before it is kept. | 106 | `review-skill` | `skill-reviewer` |
-| [`review-specification`](../agents/skills/review-specification/SKILL.md) | Use when a specification set of one or more PRDs and EDDs needs an iterative review for gaps, ambiguities, inconsistencies, contradictions, and coverage before the documents are frozen. | 117 | `review-specification` | - |
-| [`review-ste100`](../agents/skills/review-ste100/SKILL.md) | Use when a document needs an ASD-STE100 Issue 9 prose audit for approved words, clarity, sentence limits, and consistency. | 91 | `review-ste100` | `prose-reviewer` |
-| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 615 | - | `agents-maintainer` |
-| [`sync-docs`](../agents/skills/sync-docs/SKILL.md) | Use when updating or reviewing documentation in this repository so README, AGENTS, prompts, suggestions, and questions stay consistent with the actual files and workflows. | 42 | `documentation-review` | `docs-auditor` |
-| [`validate-ai-assets`](../agents/skills/validate-ai-assets/SKILL.md) | Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation. | 51 | `validate-ai-assets` | `ai-assets-maintainer` |
+| Skill | Trigger | Lines | Words | Characters | Prompts | Agents |
+| --- | --- | --- | --- | --- | --- | --- |
+| [`align-assets`](../agents/skills/align-assets/SKILL.md) | Use when agents, skills, prompts, rules, references, or docs may maintain the same information in more than one place, so each topic gets one canonical owner and the rest link to it. | 75 | 504 | 2840 | `align-related-ai-assets` | `ai-asset-alignment-maintainer` |
+| [`analyze-composition-conflicts`](../agents/skills/analyze-composition-conflicts/SKILL.md) | Use when an AI asset and its linked skill, prompt, agent, rule, or reference files may conflict, so cross-file precedence and alignment can be checked. | 36 | 232 | 1432 | - | - |
+| [`analyze-semantic-ambiguity`](../agents/skills/analyze-semantic-ambiguity/SKILL.md) | Use when terms or instructions in an AI asset allow multiple reasonable interpretations and concrete rewrites are needed. | 29 | 152 | 912 | - | - |
+| [`assess-cognitive-load`](../agents/skills/assess-cognitive-load/SKILL.md) | Use when AI asset instructions may be too complex, contain excessive nested conditions, or are likely to be misapplied. | 29 | 171 | 958 | - | - |
+| [`check-persona-consistency`](../agents/skills/check-persona-consistency/SKILL.md) | Use when an agent or prompt persona shows conflicting personality traits, role boundaries, or tone drift. | 30 | 174 | 978 | - | - |
+| [`check-semantic-coverage`](../agents/skills/check-semantic-coverage/SKILL.md) | Use when agents, skills, or prompts may be missing intent paths, error paths, or edge cases. | 30 | 179 | 1043 | - | - |
+| [`conduct-interview`](../agents/skills/conduct-interview/SKILL.md) | Use when a topic, requirement, or decision needs persistent targeted follow-up questions until shared understanding is reached. | 137 | 942 | 5453 | `create-edd`, `create-prd`, `relentless-interview` | `spec-author` |
+| [`create-adr`](../agents/skills/create-adr/SKILL.md) | Use when a durable architecture decision needs an ADR, or a decision is hard to reverse, surprising without context, and the result of a real trade-off. | 82 | 349 | 1898 | `create-adr` | `adr-author` |
+| [`create-edd`](../agents/skills/create-edd/SKILL.md) | Use when an engineering design document needs drafting or expansion with STE prose, EARS contracts, and a verifiable definition of done. | 67 | 342 | 1990 | `create-edd` | `spec-author` |
+| [`create-prd`](../agents/skills/create-prd/SKILL.md) | Use when a product requirements document needs drafting or expansion with STE prose and EARS behavioral requirements. | 66 | 324 | 1891 | `create-prd` | `spec-author` |
+| [`create-worktree`](../agents/skills/create-worktree/SKILL.md) | Use when a task needs a git worktree created or reused, its configured location resolved, and the primary checkout kept unchanged. | 132 | 726 | 4131 | `create-worktree` | `worktree-creator` |
+| [`design-agent`](../agents/skills/design-agent/SKILL.md) | Use when designing new reusable AI agents for this repository. | 77 | 502 | 3104 | `agent-design` | `ai-assets-maintainer` |
+| [`detect-contradictions`](../agents/skills/detect-contradictions/SKILL.md) | Use when agents, skills, prompts, or related AI assets may contain logical, behavioral, or format contradictions. | 32 | 178 | 1143 | - | - |
+| [`harden-scripts`](../agents/skills/harden-scripts/SKILL.md) | Use when reviewing or editing the repository shell scripts so they stay clear, safe, and idempotent. | 51 | 298 | 1623 | `script-hardening-review` | - |
+| [`implement-plan`](../agents/skills/implement-plan/SKILL.md) | Use when a plan in .agents/docs/plans must be executed from start to finish, including the worktree, the validation, and the optional issue and change request steps. | 69 | 470 | 2358 | - | - |
+| [`maintain-work-state`](../agents/skills/maintain-work-state/SKILL.md) | Use when a task needs working memory: session notes, durable context notes, or a plan, from start through close. | 55 | 292 | 1572 | `maintain-work-state` | `work-state-maintainer` |
+| [`manage-optional-bundles`](../agents/skills/manage-optional-bundles/SKILL.md) | Use when the user asks to install or remove an optional bundle (forge, issues, github, gitlab, jira, database) in this repository's .agents/ tree. | 125 | 849 | 4864 | `manage-optional-bundles` | - |
+| [`onboard-contributor`](../agents/skills/onboard-contributor/SKILL.md) | Use when explaining this repository to a new contributor, producing an accurate overview of what exists today, how it is organized, and where to start. | 67 | 378 | 2053 | `repo-onboarding` | - |
+| [`rename-files`](../agents/skills/rename-files/SKILL.md) | Use when renaming repository files or directories and updating related references across the repo. | 42 | 247 | 1297 | - | - |
+| [`resolve-questions`](../agents/skills/resolve-questions/SKILL.md) | Use when QUESTIONS.md or SUGGESTIONS.md contains explicit answers or accepted decisions that should be applied to repository files and removed from the open backlog. | 45 | 306 | 1860 | `resolve-answered-questions` | `question-resolution-maintainer` |
+| [`review-ai-assets`](../agents/skills/review-ai-assets/SKILL.md) | Use when a combined quality review of agents, skills, prompts, and their composition is needed across structural, semantic, behavioral, and maintainability domains. | 110 | 492 | 3509 | `align-related-ai-assets`, `review-ai-assets` | `ai-asset-reviewer` |
+| [`review-ears`](../agents/skills/review-ears/SKILL.md) | Use when a specification or design document needs an EARS audit of behavioral requirements for syntax, testable obligations, and correct SHALL statements. | 73 | 325 | 1940 | `review-ears` | `requirements-reviewer` |
+| [`review-prompts`](../agents/skills/review-prompts/SKILL.md) | Use when reusable prompts in `.agents/prompts` need analysis for contradictions, inconsistencies, and gaps. | 105 | 724 | 4482 | `review-prompts` | - |
+| [`review-skill`](../agents/skills/review-skill/SKILL.md) | Use when a skill is new or changed and needs a review of naming, scope, workflow, safety, and token load before it is kept. | 106 | 534 | 3007 | `review-skill` | `skill-reviewer` |
+| [`review-specification`](../agents/skills/review-specification/SKILL.md) | Use when a specification set of one or more PRDs and EDDs needs an iterative review for gaps, ambiguities, inconsistencies, contradictions, and coverage before the documents are frozen. | 117 | 965 | 4966 | `review-specification` | - |
+| [`review-ste100`](../agents/skills/review-ste100/SKILL.md) | Use when a document needs an ASD-STE100 Issue 9 prose audit for approved words, clarity, sentence limits, and consistency. | 91 | 517 | 3039 | `review-ste100` | `prose-reviewer` |
+| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 615 | 3981 | 21403 | - | `agents-maintainer` |
+| [`sync-docs`](../agents/skills/sync-docs/SKILL.md) | Use when updating or reviewing documentation in this repository so README, AGENTS, prompts, suggestions, and questions stay consistent with the actual files and workflows. | 42 | 240 | 1485 | `documentation-review` | `docs-auditor` |
+| [`validate-ai-assets`](../agents/skills/validate-ai-assets/SKILL.md) | Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation. | 51 | 250 | 1522 | `validate-ai-assets` | `ai-assets-maintainer` |
 
 ## Agents
 
-| Agent | Description | Skills | Prompts |
-| --- | --- | --- | --- |
-| [`adr-author`](../agents/agents/adr-author.agent.md) | Use when a durable architecture decision needs an ADR, or an existing ADR needs to be aligned with repository format. | `create-adr` | `create-adr` |
-| [`agents-maintainer`](../agents/agents/agents-maintainer.agent.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | `sync-agents` | - |
-| [`ai-asset-alignment-maintainer`](../agents/agents/ai-asset-alignment-maintainer.agent.md) | Use when reviewing agents, skills, prompts, rules, and references for overlap so related assets can be linked, deduplicated, and kept consistent. | `align-assets` | `align-related-ai-assets` |
-| [`ai-asset-reviewer`](../agents/agents/ai-asset-reviewer.agent.md) | Use to run structural, semantic, behavioral, and editorial quality reviews across agents, skills, prompts, rules, and references. | `review-ai-assets` | `review-ai-assets` |
-| [`ai-assets-maintainer`](../agents/agents/ai-assets-maintainer.agent.md) | Use when creating or updating prompts, agents, skills, or shared AI workflow conventions for this repository. | `design-agent`, `validate-ai-assets` | - |
-| [`docs-auditor`](../agents/agents/docs-auditor.agent.md) | Use for documentation drift, README and AGENTS consistency checks, prompt catalog maintenance, and updates that should stay aligned with the actual repository contents. | `sync-docs` | `documentation-review` |
-| [`prose-reviewer`](../agents/agents/prose-reviewer.agent.md) | Use when technical documentation needs an ASD-STE100 prose audit before it is accepted or published. | `review-ste100` | `review-ste100` |
-| [`question-resolution-maintainer`](../agents/agents/question-resolution-maintainer.agent.md) | Use when QUESTIONS.md or SUGGESTIONS.md has explicit answers or decisions recorded and those decisions should be applied to the repository, documentation, prompts, skills, or AI asset layout. | `resolve-questions` | `resolve-answered-questions` |
-| [`requirements-reviewer`](../agents/agents/requirements-reviewer.agent.md) | Use when behavioral requirements or acceptance criteria need an EARS audit before they are accepted or implemented. | `review-ears` | `review-ears` |
-| [`skill-reviewer`](../agents/agents/skill-reviewer.agent.md) | Use when a skill is new or changed and needs a quality review before it is kept. | `review-skill` | `review-skill` |
-| [`spec-author`](../agents/agents/spec-author.agent.md) | Use when a request needs a product requirements document or an engineering design document, or an existing specification needs a gap review. | `conduct-interview`, `create-edd`, `create-prd` | `create-edd`, `create-prd` |
-| [`work-state-maintainer`](../agents/agents/work-state-maintainer.agent.md) | Use when a task needs session notes, durable context, or a plan, and the working memory must stay in the correct layer. | `maintain-work-state` | `maintain-work-state` |
-| [`worktree-creator`](../agents/agents/worktree-creator.agent.md) | Use when a task needs a dedicated git worktree, or a worktree for a branch must be created or reused. | `create-worktree` | `create-worktree` |
+| Agent | Description | Lines | Words | Characters | Skills | Prompts |
+| --- | --- | --- | --- | --- | --- | --- |
+| [`adr-author`](../agents/agents/adr-author.agent.md) | Use when a durable architecture decision needs an ADR, or an existing ADR needs to be aligned with repository format. | 44 | 209 | 1120 | `create-adr` | `create-adr` |
+| [`agents-maintainer`](../agents/agents/agents-maintainer.agent.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 52 | 291 | 1533 | `sync-agents` | - |
+| [`ai-asset-alignment-maintainer`](../agents/agents/ai-asset-alignment-maintainer.agent.md) | Use when reviewing agents, skills, prompts, rules, and references for overlap so related assets can be linked, deduplicated, and kept consistent. | 43 | 248 | 1482 | `align-assets` | `align-related-ai-assets` |
+| [`ai-asset-reviewer`](../agents/agents/ai-asset-reviewer.agent.md) | Use to run structural, semantic, behavioral, and editorial quality reviews across agents, skills, prompts, rules, and references. | 41 | 169 | 1102 | `review-ai-assets` | `review-ai-assets` |
+| [`ai-assets-maintainer`](../agents/agents/ai-assets-maintainer.agent.md) | Use when creating or updating prompts, agents, skills, or shared AI workflow conventions for this repository. | 46 | 248 | 1547 | `design-agent`, `validate-ai-assets` | - |
+| [`docs-auditor`](../agents/agents/docs-auditor.agent.md) | Use for documentation drift, README and AGENTS consistency checks, prompt catalog maintenance, and updates that should stay aligned with the actual repository contents. | 38 | 183 | 1098 | `sync-docs` | `documentation-review` |
+| [`prose-reviewer`](../agents/agents/prose-reviewer.agent.md) | Use when technical documentation needs an ASD-STE100 prose audit before it is accepted or published. | 48 | 236 | 1379 | `review-ste100` | `review-ste100` |
+| [`question-resolution-maintainer`](../agents/agents/question-resolution-maintainer.agent.md) | Use when QUESTIONS.md or SUGGESTIONS.md has explicit answers or decisions recorded and those decisions should be applied to the repository, documentation, prompts, skills, or AI asset layout. | 40 | 207 | 1310 | `resolve-questions` | `resolve-answered-questions` |
+| [`requirements-reviewer`](../agents/agents/requirements-reviewer.agent.md) | Use when behavioral requirements or acceptance criteria need an EARS audit before they are accepted or implemented. | 43 | 198 | 1146 | `review-ears` | `review-ears` |
+| [`skill-reviewer`](../agents/agents/skill-reviewer.agent.md) | Use when a skill is new or changed and needs a quality review before it is kept. | 42 | 190 | 1038 | `review-skill` | `review-skill` |
+| [`spec-author`](../agents/agents/spec-author.agent.md) | Use when a request needs a product requirements document or an engineering design document, or an existing specification needs a gap review. | 50 | 256 | 1543 | `conduct-interview`, `create-edd`, `create-prd` | `create-edd`, `create-prd` |
+| [`work-state-maintainer`](../agents/agents/work-state-maintainer.agent.md) | Use when a task needs session notes, durable context, or a plan, and the working memory must stay in the correct layer. | 47 | 217 | 1228 | `maintain-work-state` | `maintain-work-state` |
+| [`worktree-creator`](../agents/agents/worktree-creator.agent.md) | Use when a task needs a dedicated git worktree, or a worktree for a branch must be created or reused. | 49 | 226 | 1184 | `create-worktree` | `create-worktree` |
 
 ## Prompts
 
-| Prompt | Title | Skills |
-| --- | --- | --- |
-| [`agent-design`](../agents/prompts/agent-design.prompt.md) | Agent Design Prompt | `design-agent` |
-| [`align-related-ai-assets`](../agents/prompts/align-related-ai-assets.prompt.md) | Align Related AI Assets Prompt | `align-assets`, `review-ai-assets` |
-| [`create-adr`](../agents/prompts/create-adr.prompt.md) | Create ADR Prompt | `create-adr` |
-| [`create-edd`](../agents/prompts/create-edd.prompt.md) | Create EDD Prompt | `conduct-interview`, `create-edd` |
-| [`create-prd`](../agents/prompts/create-prd.prompt.md) | Create PRD Prompt | `conduct-interview`, `create-prd` |
-| [`create-worktree`](../agents/prompts/create-worktree.prompt.md) | Create Worktree Prompt | `create-worktree` |
-| [`documentation-review`](../agents/prompts/documentation-review.prompt.md) | Documentation Review Prompt | `sync-docs` |
-| [`maintain-work-state`](../agents/prompts/maintain-work-state.prompt.md) | Maintain Work State Prompt | `maintain-work-state` |
-| [`manage-optional-bundles`](../agents/prompts/manage-optional-bundles.prompt.md) | Manage Optional Bundles Prompt | `manage-optional-bundles` |
-| [`relentless-interview`](../agents/prompts/relentless-interview.prompt.md) | Relentless Interview Prompt | `conduct-interview` |
-| [`repo-onboarding`](../agents/prompts/repo-onboarding.prompt.md) | Repository Onboarding Prompt | `onboard-contributor` |
-| [`resolve-answered-questions`](../agents/prompts/resolve-answered-questions.prompt.md) | Resolve Answered Questions Prompt | `resolve-questions` |
-| [`review-ai-assets`](../agents/prompts/review-ai-assets.prompt.md) | Review AI Assets Prompt | `review-ai-assets` |
-| [`review-ears`](../agents/prompts/review-ears.prompt.md) | Review EARS Prompt | `review-ears` |
-| [`review-prompts`](../agents/prompts/review-prompts.prompt.md) | Review Prompts | `review-prompts` |
-| [`review-skill`](../agents/prompts/review-skill.prompt.md) | Review Skill Prompt | `review-skill` |
-| [`review-specification`](../agents/prompts/review-specification.prompt.md) | Review Specification Prompt | `review-specification` |
-| [`review-ste100`](../agents/prompts/review-ste100.prompt.md) | Review STE100 Prompt | `review-ste100` |
-| [`script-hardening-review`](../agents/prompts/script-hardening-review.prompt.md) | Script Hardening Review Prompt | `harden-scripts` |
-| [`validate-ai-assets`](../agents/prompts/validate-ai-assets.prompt.md) | Validate AI Assets Prompt | `validate-ai-assets` |
+| Prompt | Title | Lines | Words | Characters | Skills |
+| --- | --- | --- | --- | --- | --- |
+| [`agent-design`](../agents/prompts/agent-design.prompt.md) | Agent Design Prompt | 23 | 106 | 572 | `design-agent` |
+| [`align-related-ai-assets`](../agents/prompts/align-related-ai-assets.prompt.md) | Align Related AI Assets Prompt | 25 | 152 | 912 | `align-assets`, `review-ai-assets` |
+| [`create-adr`](../agents/prompts/create-adr.prompt.md) | Create ADR Prompt | 23 | 84 | 466 | `create-adr` |
+| [`create-edd`](../agents/prompts/create-edd.prompt.md) | Create EDD Prompt | 26 | 90 | 641 | `conduct-interview`, `create-edd` |
+| [`create-prd`](../agents/prompts/create-prd.prompt.md) | Create PRD Prompt | 24 | 74 | 570 | `conduct-interview`, `create-prd` |
+| [`create-worktree`](../agents/prompts/create-worktree.prompt.md) | Create Worktree Prompt | 36 | 207 | 1093 | `create-worktree` |
+| [`documentation-review`](../agents/prompts/documentation-review.prompt.md) | Documentation Review Prompt | 21 | 93 | 607 | `sync-docs` |
+| [`maintain-work-state`](../agents/prompts/maintain-work-state.prompt.md) | Maintain Work State Prompt | 24 | 102 | 611 | `maintain-work-state` |
+| [`manage-optional-bundles`](../agents/prompts/manage-optional-bundles.prompt.md) | Manage Optional Bundles Prompt | 33 | 195 | 1135 | `manage-optional-bundles` |
+| [`relentless-interview`](../agents/prompts/relentless-interview.prompt.md) | Relentless Interview Prompt | 23 | 108 | 635 | `conduct-interview` |
+| [`repo-onboarding`](../agents/prompts/repo-onboarding.prompt.md) | Repository Onboarding Prompt | 25 | 104 | 587 | `onboard-contributor` |
+| [`resolve-answered-questions`](../agents/prompts/resolve-answered-questions.prompt.md) | Resolve Answered Questions Prompt | 22 | 156 | 885 | `resolve-questions` |
+| [`review-ai-assets`](../agents/prompts/review-ai-assets.prompt.md) | Review AI Assets Prompt | 31 | 138 | 853 | `review-ai-assets` |
+| [`review-ears`](../agents/prompts/review-ears.prompt.md) | Review EARS Prompt | 21 | 73 | 472 | `review-ears` |
+| [`review-prompts`](../agents/prompts/review-prompts.prompt.md) | Review Prompts | 21 | 102 | 734 | `review-prompts` |
+| [`review-skill`](../agents/prompts/review-skill.prompt.md) | Review Skill Prompt | 22 | 77 | 473 | `review-skill` |
+| [`review-specification`](../agents/prompts/review-specification.prompt.md) | Review Specification Prompt | 21 | 81 | 489 | `review-specification` |
+| [`review-ste100`](../agents/prompts/review-ste100.prompt.md) | Review STE100 Prompt | 24 | 103 | 657 | `review-ste100` |
+| [`script-hardening-review`](../agents/prompts/script-hardening-review.prompt.md) | Script Hardening Review Prompt | 22 | 75 | 462 | `harden-scripts` |
+| [`validate-ai-assets`](../agents/prompts/validate-ai-assets.prompt.md) | Validate AI Assets Prompt | 19 | 67 | 453 | `validate-ai-assets` |
 
 ## Skills routed by `review-ai-assets`
 
@@ -128,7 +130,7 @@ when both the catalog and the generator are present.
 
 ## Proposed budget (not enforced)
 
-Line count is a rough proxy for token load.
+Line, word, and character counts are rough proxies for token load.
 These triggers propose a review. They are not validator rules:
 
 - Review consolidation when the total above exceeds 4000 lines.
