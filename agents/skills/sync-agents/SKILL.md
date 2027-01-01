@@ -117,7 +117,7 @@ optional:
 linting:
   tree: <full 40-character tree sha of linting/ at commit>
   ci: github | none
-  pm: bun | none
+  pm: bun | npm | none
 ```
 
 `commit` names the last synced payload commit. `tree` names the payload tree at

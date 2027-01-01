@@ -36,6 +36,12 @@ supported:
 |                  | `.markdownlint-cli2.jsonc`, `.prettierignore`     |
 | hook is `husky`  | `.husky/pre-commit`, `lint-staged.config.ts`      |
 
+When `pm` is `npm`, install the npm variant files in place of their
+bun counterparts: `linting/npm/package.json`, `linting/npm/.husky/pre-commit`,
+`linting/npm/lint-staged.config.ts`, and
+`linting/npm/.github/workflows/agents-lint.yml`. The npm variant
+ships no lockfile.
+
 ## Resolve the linting base
 
 Resolve the linting base the same way as the optional base, when

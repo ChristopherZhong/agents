@@ -89,7 +89,7 @@ KNOWN_OPTIONAL_BUNDLES = {"database", "forge", "github", "gitlab", "issues", "ji
 # for that component. A shipped adapter adds one enum value here and
 # one in the sync skill at the same time.
 LINTING_CI_VALUES = {"github", "none"}
-LINTING_PM_VALUES = {"bun", "none"}
+LINTING_PM_VALUES = {"bun", "npm", "none"}
 LINTING_TEMPLATE_FILES = [
     "package.json",
     "bun.lock",
