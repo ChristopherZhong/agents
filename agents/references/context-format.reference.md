@@ -25,4 +25,4 @@ and section names with the topic.
   from nearby code.
 - Cite the source file, command, or decision when the fact is not obvious.
 - Keep secrets and personal data out of context notes.
-- For binding behavior, see `.agents/rules/work-state.rule.md`.
+- For binding behavior, follow the work-state rule.

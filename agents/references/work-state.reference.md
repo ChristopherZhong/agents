@@ -14,8 +14,8 @@ Use three layers. Keep each layer for one purpose.
 - Name the file `session-YYYYMMDD-HHMMSS.md`.
 - Record the goal, current state, decisions, open questions, and next step.
 - Update the note during the task. Compact or rewrite it when it becomes large.
-- Session notes are not committed. The ignore requirement is in
-  `.agents/rules/work-state.rule.md`.
+- Session notes are not committed. The ignore requirement is in the
+  work-state rule.
 - Session notes hold scratch state, not secrets, credentials, tokens, or
   personal data.
 
@@ -52,6 +52,6 @@ Use three layers. Keep each layer for one purpose.
 
 ## Boundaries
 
-The binding limits live in `.agents/rules/work-state.rule.md`. Use only the
-layers a task needs. Keep context factual and verified. Keep rules and
-references authoritative.
+The binding limits live in the work-state rule. Use only the layers a task
+needs. Keep context factual and verified. Keep rules and references
+authoritative.
