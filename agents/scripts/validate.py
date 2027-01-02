@@ -1635,6 +1635,12 @@ def check_reference_cycles(root: Path, payload_mode: bool):
             continue
         if relative.startswith(".agents/sessions/"):
             continue
+        # Consumer data is a leaf. It never routes work, so it cannot
+        # take part in a runtime reference cycle.
+        if relative.startswith(
+            (".agents/context/", ".agents/docs/", ".agents/sessions/")
+        ):
+            continue
         if payload_mode and (
             relative.startswith(".agents/") or relative == "AGENTS.md"
         ):
