@@ -1,7 +1,7 @@
 agents:
   upstream: https://github.com/ChristopherZhong/agents
-  commit: 3a5acf051d23fd18fe0a081e06827dc60c2bc92b
-  tree: e80d8724669136f88a1a1fd283df362d19d65a6a
+  commit: 3d5d86346123211a12241897ed3b6917f9c8b97e
+  tree: 04f61a98cc3b8a7e86370142e4af78ff17faf8ee
 linting:
   tree: c68ec449b75da62bf64bd2fa48a90b807d79d8a9
   ci: github
