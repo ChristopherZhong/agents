@@ -27,6 +27,15 @@ stable points. Each snapshot records the payload commit and tree to pin.
   self-containment, and recorded boilerplate are exempt. The `align-assets`
   skill now covers the same information in different words, across rules,
   references, and docs, and assigns one canonical owner per topic.
+- Runtime reference cycle warnings in the validator and the
+  `runtime-references` reference. The reference documents the runtime
+  chain by asset type (`*.prompt.md`, `*.agent.md`, `SKILL.md`,
+  `*.reference.md`, `*.rule.md`, `*.template.md`) and the discovery,
+  mandatory, authority, and data edge classes. The validator reports
+  each remaining reference cycle as a warning, accepts direct prompt
+  and skill discovery pairs, and records accepted groups with reasons.
+  The forge and github bundles no longer duplicate prose in installed
+  mode, so a verbatim bundle install passes `validate.py --strict`.
 - Shipped linting templates under `linting/` (ADR 0024). Sync installs
   pinned Prettier, markdownlint, lint-staged, and Husky configuration
   plus a GitHub Actions lint workflow at the consumer root, gated by

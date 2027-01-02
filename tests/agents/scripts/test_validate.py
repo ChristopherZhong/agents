@@ -1225,6 +1225,64 @@ class CheckDuplicateProseTests(FixtureTestCase):
         self.assertIn("duplicate prose", strict.stdout)
 
 
+class CheckReferenceCyclesTests(FixtureTestCase):
+    def test_happy_payload_has_no_findings(self):
+        self.build_happy_payload()
+        self.assertEqual(validate.check_reference_cycles(self.root, True), [])
+
+    def test_reference_to_skill_cycle_warns(self):
+        self.build_happy_payload()
+        self.write_payload(
+            "references/topic.reference.md",
+            "# Topic\n\nUse `.agents/skills/do-thing/SKILL.md`.\n",
+        )
+        self.write_payload(
+            "skills/do-thing/SKILL.md",
+            SKILL_BODY + "\nRead `.agents/references/topic.reference.md`.\n",
+        )
+        findings = validate.check_reference_cycles(self.root, True)
+        self.assertEqual(len(findings), 1, findings)
+        self.assertEqual(findings[0][1], "warning")
+        self.assertIn("reference cycle", findings[0][2])
+        self.assertIn(
+            ".agents/references/runtime-references.reference.md", findings[0][2]
+        )
+
+    def test_prompt_skill_pair_is_accepted(self):
+        self.build_happy_payload()
+        self.write_payload(
+            "prompts/do-thing.prompt.md",
+            "# Do thing prompt\n\nWorkflow: `.agents/skills/do-thing/SKILL.md`.\n",
+        )
+        self.write_payload(
+            "skills/do-thing/SKILL.md",
+            SKILL_BODY + "\nPrompt: `.agents/prompts/do-thing.prompt.md`.\n",
+        )
+        self.assertEqual(validate.check_reference_cycles(self.root, True), [])
+
+    def test_self_reference_warns(self):
+        self.build_happy_payload()
+        self.write_payload(
+            "references/topic.reference.md",
+            "# Topic\n\nSee `.agents/references/topic.reference.md`.\n",
+        )
+        findings = validate.check_reference_cycles(self.root, True)
+        self.assertEqual(len(findings), 1, findings)
+        self.assertEqual(findings[0][1], "warning")
+
+    def test_installed_mode_skips_consumer_data(self):
+        self.build_happy_installed()
+        self.write(
+            ".agents/references/topic.reference.md",
+            "# Topic\n\nRecord values in `.agents/context/topic.md`.\n",
+        )
+        self.write(
+            ".agents/context/topic.md",
+            "# Topic\n\nSee `.agents/references/topic.reference.md`.\n",
+        )
+        self.assertEqual(validate.check_reference_cycles(self.root, False), [])
+
+
 class OptionalBundleTests(FixtureTestCase):
     def test_asset_bases_include_bundles_only_in_payload_mode(self):
         self.build_happy_payload()
