@@ -76,6 +76,31 @@ jobs:
       - name: Lint all Markdown
         run: bun run markdownlint-cli2 "**/*.md"
 
+  # Format check covers the payload sources (agents/, optional/;
+  # plus linting/ templates and the root workflows). It does not
+  # scan .agents/: the installed copy is a byte-identical mirror of
+  # the recorded payload tree (validator self-sync check), and it
+  # lags the payload between a payload merge and its follow-up
+  # self-sync (ADR 0019), so source formatting is the gate here.
+  format:
+    name: Format check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install lint tooling
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Check formatting
+        run: >-
+          bun run prettier --check
+          "AGENTS.md" "package.json"
+          ".github/workflows/*.yml"
+          "agents/**/*.{md,json,jsonc,yaml,yml}"
+          "optional/**/*.{md,json,jsonc,yaml,yml}"
+          "linting/**/*.{md,json,jsonc,yaml,yml,ts}"
+
   # Gate job: the stable required check. Branch rules require the
   # exact context "Validate AI assets"; a matrix job can never
   # provide it because GitHub appends the matrix values to matrix
@@ -85,7 +110,7 @@ jobs:
   validate:
     name: Validate AI assets
     if: always()
-    needs: [validate-matrix, markdownlint]
+    needs: [validate-matrix, markdownlint, format]
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -125,3 +150,12 @@ jobs:
             exit 1
           fi
           echo "markdownlint succeeded"
+      - name: Check format result
+        env:
+          FORMAT_RESULT: ${{ needs.format.result }}
+        run: |
+          if [ "$FORMAT_RESULT" != "success" ]; then
+            echo "format result: $FORMAT_RESULT"
+            exit 1
+          fi
+          echo "format succeeded"

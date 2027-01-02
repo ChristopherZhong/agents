@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 29 skills, 13 agents, and 20 prompts. Those assets total 5311 lines, 32532 words, and 180532 characters across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 29 skills, 13 agents, and 20 prompts. Those assets total 5311 lines, 32532 words, and 180933 characters across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Character counts exclude whitespace.
 Word counts split the text on whitespace.

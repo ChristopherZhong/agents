@@ -7,17 +7,17 @@ directory.
 
 ## Asset types
 
-| Type | Path form | Role |
-| --- | --- | --- |
-| Entry document | `AGENTS.md` | Always loaded. Routes to rules. |
-| Rule | `*.rule.md` under `rules/` | Binding behavior. Authority source. |
-| Prompt | `*.prompt.md` under `prompts/` | Short invocation. Entry point. |
-| Agent | `*.agent.md` under `agents/` | Delegated executor. Entry point. |
-| Skill | `skills/<name>/SKILL.md` | Procedure. Entry point and executed step. |
-| Template | `*.template.md` under a skill | Output shape. Data leaf. |
-| Reference | `*.reference.md` under `references/` | Durable standard. Read on demand. |
-| Data | `context/`, `docs/`, `sessions/` | Consumer state. Never an entry point. |
-| Script | `scripts/` | Tool invoked by a skill, hook, or CI. |
+| Type           | Path form                            | Role                                      |
+| -------------- | ------------------------------------ | ----------------------------------------- |
+| Entry document | `AGENTS.md`                          | Always loaded. Routes to rules.           |
+| Rule           | `*.rule.md` under `rules/`           | Binding behavior. Authority source.       |
+| Prompt         | `*.prompt.md` under `prompts/`       | Short invocation. Entry point.            |
+| Agent          | `*.agent.md` under `agents/`         | Delegated executor. Entry point.          |
+| Skill          | `skills/<name>/SKILL.md`             | Procedure. Entry point and executed step. |
+| Template       | `*.template.md` under a skill        | Output shape. Data leaf.                  |
+| Reference      | `*.reference.md` under `references/` | Durable standard. Read on demand.         |
+| Data           | `context/`, `docs/`, `sessions/`     | Consumer state. Never an entry point.     |
+| Script         | `scripts/`                           | Tool invoked by a skill, hook, or CI.     |
 
 ## Entry points
 
@@ -50,25 +50,25 @@ reference then supplies commands, terminology, and authorization steps.
 
 ## Edge classes
 
-| Class | Meaning | Cycle rule |
-| --- | --- | --- |
+| Class     | Meaning                                                                                                                                                                                                              | Cycle rule                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Discovery | Helps a reader find the paired asset. Example: prompt to skill and skill to prompt. This is a product convention for discoverability, not a functional requirement. No asset needs a discovery back-link to execute. | A direct prompt and skill pair may cycle by convention. |
-| Mandatory | The executor must read or run the target. Example: a skill runs a prerequisite skill. | Must not cycle. |
-| Authority | The target owns the binding decision. Example: a reference defers to a rule. | Must not cycle. |
-| Data | The executor reads or writes state. Example: a skill reads context. | Must not cycle back. |
+| Mandatory | The executor must read or run the target. Example: a skill runs a prerequisite skill.                                                                                                                                | Must not cycle.                                         |
+| Authority | The target owns the binding decision. Example: a reference defers to a rule.                                                                                                                                         | Must not cycle.                                         |
+| Data      | The executor reads or writes state. Example: a skill reads context.                                                                                                                                                  | Must not cycle back.                                    |
 
 ## Observed type edges
 
 The payload uses these runtime edges today.
 
-| From | To |
-| --- | --- |
-| entry document | rules, prompts, references, skills, scripts |
-| agent | agent, prompt, skill, reference |
-| prompt | skill, reference |
-| skill | prompt, skill, reference, rule, script, data |
-| reference | skill, reference |
-| rule | skill, reference, rule |
+| From           | To                                           |
+| -------------- | -------------------------------------------- |
+| entry document | rules, prompts, references, skills, scripts  |
+| agent          | agent, prompt, skill, reference              |
+| prompt         | skill, reference                             |
+| skill          | prompt, skill, reference, rule, script, data |
+| reference      | skill, reference                             |
+| rule           | skill, reference, rule                       |
 
 ## Cycle rules
 
