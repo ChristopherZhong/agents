@@ -135,11 +135,11 @@ Validate the optional record before continuing; follow
 The `linting:` section is optional. It appears after a sync resolves
 the consumer tooling (next paragraph) against an upstream that ships
 `linting/`. `ci` and `pm` record the resolved components. Only
-`github` and `bun` are supported values in this version; `none`
-records a component the consumer does not get from sync. Validate the
-record the same way: an unknown `ci` or `pm` value is an error, an
-unknown key is an error, and an empty section must be removed or
-completed. When either component is adopted (not `none`),
+`github` for `ci` and `bun` or `npm` for `pm` are supported values in
+this version; `none` records a component the consumer does not get
+from sync. Validate the record the same way: an unknown `ci` or `pm`
+value is an error, an unknown key is an error, and an empty section
+must be removed or completed. When either component is adopted (not `none`),
 `linting.tree` must be a full 40-character lowercase hex string.
 
 Detect the consumer tooling before fetching. Resolution is
@@ -164,8 +164,8 @@ evidence-first; ask only when the evidence is missing or conflicts:
    none of these → `none`.
 
 Keep the three resolutions in your working notes. Supported means
-`ci` is `github`, `pm` is `bun`, and the hook is `husky`. Every other
-resolution is unsupported in this version and takes the Step 6
+`ci` is `github`, `pm` is `bun` or `npm`, and the hook is `husky`. Every
+other resolution is unsupported in this version and takes the Step 6
 off-ramp; it never blocks the rest of the sync. Re-run detection on
 every sync. When recorded values exist and detection now resolves
 differently, present the change as a decision instead of silently

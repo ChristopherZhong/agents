@@ -1400,12 +1400,19 @@ class LintingTests(FixtureTestCase):
     def test_unknown_ci_pm_and_key_are_errors(self):
         self.build_happy_installed()
         self.write_linting_config(
-            f"  tree: {FAKE_TREE}\n  ci: gitlab\n  pm: npm\n  bogus: x\n"
+            f"  tree: {FAKE_TREE}\n  ci: gitlab\n  pm: yarn\n  bogus: x\n"
         )
         found = messages(validate.check_config(self.root, False))
         self.assertIn("unknown linting.ci: gitlab", found)
-        self.assertIn("unknown linting.pm: npm", found)
+        self.assertIn("unknown linting.pm: yarn", found)
         self.assertIn("unknown linting key: bogus", found)
+
+    def test_npm_pm_is_accepted(self):
+        self.build_happy_installed()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: npm\n"
+        )
+        self.assertEqual(validate.check_config(self.root, False), [])
 
     def test_empty_linting_section_is_an_error(self):
         self.build_happy_installed()

@@ -8,7 +8,7 @@ records the state; those stay in the skill.
 
 The linting tree ships lint, format, hook, and CI templates that install
 at the consumer repository root (ADR 0024). Version one supports GitHub
-Actions, Bun, and Husky.
+Actions, Bun or npm, and Husky.
 
 ## Step 3 — Map the linting tree
 
