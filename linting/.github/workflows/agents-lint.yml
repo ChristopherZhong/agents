@@ -1,6 +1,6 @@
 name: Agents lint
 
-# Installed by the agents harness sync (see docs/adr/0022 in the
+# Installed by the agents harness sync (see docs/adr/0024 in the
 # upstream repository). Runs the shipped validator and the pinned
 # Markdown lint/format checks over AGENTS.md and the .agents/ tree.
 # Review this file before your first merge; it is yours to adjust.
