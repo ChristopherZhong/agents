@@ -52,7 +52,7 @@ reference then supplies commands, terminology, and authorization steps.
 
 | Class | Meaning | Cycle rule |
 | --- | --- | --- |
-| Discovery | Helps a reader find the paired asset. Example: prompt to skill and skill to prompt. | A direct prompt and skill pair may cycle. |
+| Discovery | Helps a reader find the paired asset. Example: prompt to skill and skill to prompt. This is a product convention for discoverability, not a functional requirement. No asset needs a discovery back-link to execute. | A direct prompt and skill pair may cycle by convention. |
 | Mandatory | The executor must read or run the target. Example: a skill runs a prerequisite skill. | Must not cycle. |
 | Authority | The target owns the binding decision. Example: a reference defers to a rule. | Must not cycle. |
 | Data | The executor reads or writes state. Example: a skill reads context. | Must not cycle back. |
@@ -75,8 +75,9 @@ The payload uses these runtime edges today.
 - Keep mandatory edges acyclic. A directed cycle in mandatory edges can
   loop delegation or block completion.
 - Keep authority edges acyclic. A cycle hides the owner of a decision.
-- Allow a direct prompt and skill pair to cycle for discovery. Execute
-  the link in one direction only.
+- Allow a direct prompt and skill pair to cycle for discovery by
+  convention only. Execute the link in one direction only. The back-link
+  from skill to prompt is not functionally required.
 - Do not add a back-link from a mandatory reference to the skill that
   must read it. Put routing in an entry asset instead: a prompt, an
   agent, or `AGENTS.md`.
@@ -86,9 +87,18 @@ The payload uses these runtime edges today.
 - Treat a mutual reference pair as accepted only when a human reviews
   the pair and records the reason in the validator.
 
+## Future direction
+
+A future change may replace discovery cycles with a strict DAG over all
+runtime references. That change keeps only forward edges, names paired
+assets in prose without a path back-link, and uses a generated catalog
+for reverse discoverability. Until that change lands, the accepted
+cycles below remain accepted by convention, not by functional need.
+
 ## Accepted cycles
 
-The validator accepts these cycles and records the reason for each.
+The validator accepts these cycles by convention and records the reason
+for each.
 
 - Prompt and skill pairs: entry and procedure link to each other for
   discovery.
