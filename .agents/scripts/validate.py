@@ -1476,6 +1476,212 @@ def check_duplicate_prose(root: Path, payload_mode: bool):
     return findings
 
 
+# --- reference cycles ------------------------------------------------------
+#
+# A runtime reference occurs when an asset names a second asset by its
+# installed `.agents/` path. Discovery edges (a prompt and its skill
+# linking to each other) may cycle. Mandatory load/run edges and
+# authority edges must not cycle: a cycle there can loop delegation or
+# hide the owner of a decision. This check reports each remaining
+# strongly connected group as a warning. Warning-first, like duplicate
+# prose: record an accepted group below with its reason, or break the
+# cycle by removing the back-link. See runtime-references.reference.md.
+
+REFERENCE_CYCLE_ACCEPTED = {
+    # Composition and contradiction skills name each other's scope.
+    frozenset(
+        {
+            ".agents/skills/analyze-composition-conflicts/SKILL.md",
+            ".agents/skills/detect-contradictions/SKILL.md",
+        }
+    ),
+    # Sync skill, its summary template, and the onboarding flow cite
+    # each other.
+    frozenset(
+        {
+            ".agents/references/onboarding-flow.reference.md",
+            ".agents/skills/sync-agents/SKILL.md",
+            ".agents/skills/sync-agents/summary.template.md",
+        }
+    ),
+    # Database bundle: agent, prompt, conventions, and plan skill cite
+    # each other for discovery.
+    frozenset(
+        {
+            ".agents/agents/schema-architect.agent.md",
+            ".agents/prompts/plan-schema-change.prompt.md",
+            ".agents/references/database-conventions.reference.md",
+            ".agents/skills/plan-schema-change/SKILL.md",
+        }
+    ),
+    # Issues bundle skills cross-reference each other for scope.
+    frozenset(
+        {
+            ".agents/skills/create-issue/SKILL.md",
+            ".agents/skills/enrich-issue/SKILL.md",
+            ".agents/skills/review-issue/SKILL.md",
+            ".agents/skills/triage-issue/SKILL.md",
+        }
+    ),
+    # Review assets suite: umbrella skill loads subskills; subskills
+    # and their prompts link back for discovery.
+    frozenset(
+        {
+            ".agents/prompts/align-related-ai-assets.prompt.md",
+            ".agents/prompts/review-ai-assets.prompt.md",
+            ".agents/prompts/review-prompts.prompt.md",
+            ".agents/prompts/review-skill.prompt.md",
+            ".agents/prompts/validate-ai-assets.prompt.md",
+            ".agents/skills/align-assets/SKILL.md",
+            ".agents/skills/review-ai-assets/SKILL.md",
+            ".agents/skills/review-prompts/SKILL.md",
+            ".agents/skills/review-skill/SKILL.md",
+            ".agents/skills/validate-ai-assets/SKILL.md",
+        }
+    ),
+    # EARS and STE100 suite: both references, both review skills, the
+    # interview skill, and the spec templates cite each other.
+    frozenset(
+        {
+            ".agents/prompts/relentless-interview.prompt.md",
+            ".agents/prompts/review-ears.prompt.md",
+            ".agents/prompts/review-ste100.prompt.md",
+            ".agents/references/asd-ste100.reference.md",
+            ".agents/references/ears.reference.md",
+            ".agents/skills/conduct-interview/SKILL.md",
+            ".agents/skills/create-edd/edd-template.md",
+            ".agents/skills/create-prd/prd-template.md",
+            ".agents/skills/review-ears/SKILL.md",
+            ".agents/skills/review-ste100/SKILL.md",
+        }
+    ),
+}
+
+
+def _installed_id(root: Path, path: Path, payload_mode: bool) -> str:
+    relative = path.relative_to(root).as_posix()
+    if not payload_mode:
+        return relative
+    if relative.startswith("agents/"):
+        return ".agents/" + relative[len("agents/") :]
+    if relative.startswith("optional/"):
+        parts = relative.split("/", 2)
+        if len(parts) == 3:
+            return ".agents/" + parts[2]
+    return relative
+
+
+def _strongly_connected(groups_edges: dict[str, list[str]]) -> list[list[str]]:
+    """Return groups with more than one node, plus self-loop groups."""
+    visited: set[str] = set()
+    order: list[str] = []
+    for start in groups_edges:
+        if start in visited:
+            continue
+        visited.add(start)
+        stack = [(start, iter(groups_edges[start]))]
+        while stack:
+            node, edges = stack[-1]
+            advanced = False
+            for nxt in edges:
+                if nxt not in visited:
+                    visited.add(nxt)
+                    stack.append((nxt, iter(groups_edges.get(nxt, []))))
+                    advanced = True
+                    break
+            if not advanced:
+                order.append(node)
+                stack.pop()
+    reverse: dict[str, set[str]] = {node: set() for node in groups_edges}
+    for node, targets in groups_edges.items():
+        for target in targets:
+            reverse.setdefault(target, set()).add(node)
+    seen: set[str] = set()
+    groups: list[list[str]] = []
+    for start in reversed(order):
+        if start in seen:
+            continue
+        component: list[str] = []
+        pending = [start]
+        seen.add(start)
+        while pending:
+            node = pending.pop()
+            component.append(node)
+            for nxt in reverse.get(node, ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    pending.append(nxt)
+        if len(component) > 1 or component[0] in groups_edges.get(
+            component[0], []
+        ):
+            groups.append(component)
+    return groups
+
+
+def check_reference_cycles(root: Path, payload_mode: bool):
+    """Report runtime reference cycles by installed `.agents/` path.
+
+    The scan covers the same Markdown files as duplicate prose. In
+    payload mode the installed `.agents/` mirror is skipped.
+    """
+    findings = []
+    nodes: dict[str, Path] = {}
+    texts: dict[str, str] = {}
+    for path in walk_dir(root):
+        if path.suffix != ".md":
+            continue
+        relative = path.relative_to(root).as_posix()
+        if relative in DUPLICATE_PROSE_SKIP_FILES:
+            continue
+        if relative.startswith(".agents/sessions/"):
+            continue
+        if payload_mode and (
+            relative.startswith(".agents/") or relative == "AGENTS.md"
+        ):
+            continue
+        node = _installed_id(root, path, payload_mode)
+        nodes.setdefault(node, path)
+        try:
+            texts[node] = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+
+    edges: dict[str, list[str]] = {}
+    for node, text in texts.items():
+        edges[node] = sorted(
+            {
+                target.rstrip(".")
+                for target in REFERENCE.findall(text)
+                if target.rstrip(".") in nodes
+            }
+        )
+
+    for component in _strongly_connected(edges):
+        group = frozenset(component)
+        if group in REFERENCE_CYCLE_ACCEPTED:
+            continue
+        # A prompt and its skill link to each other for discovery.
+        if len(component) == 2:
+            types = sorted(
+                node.split("/")[1] if node.startswith(".agents/") else ""
+                for node in component
+            )
+            if types == ["prompts", "skills"]:
+                continue
+        ordered = sorted(component)
+        findings.append(
+            (
+                nodes[ordered[0]],
+                "warning",
+                "reference cycle: "
+                + " -> ".join(ordered)
+                + "; mandatory and authority references must be acyclic; "
+                "see .agents/references/runtime-references.reference.md",
+            )
+        )
+    return findings
+
+
 # --- entry point -----------------------------------------------------------
 
 
@@ -1499,6 +1705,7 @@ def main() -> int:
         check_config,
         check_linting,
         check_duplicate_prose,
+        check_reference_cycles,
     ]
     if payload_mode:
         checks += [check_self_sync, check_genericity, check_payload]
