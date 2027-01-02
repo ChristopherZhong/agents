@@ -6,17 +6,6 @@ file before you create, update, or review a change request.
 This file does not name a provider, a host, a repository, or an organization.
 The provider reference and the repository project profile supply those values.
 
-## Forge bundle skills
-
-A forge bundle skill is part of an optional forge bundle. The bundle installs
-alone or with a provider bundle. Provider steps need provider commands from a
-provider reference or from the user in this session.
-
-The `forge-specialist` agent, or the user manually, runs a forge bundle skill.
-A coordinator can delegate the work to `forge-specialist`. A plan that names a
-forge bundle skill does not authorize the coordinator to run change-request
-writes inline.
-
 ## Provider profile
 
 Read the repository project profile from `.agents/context/` when it exists. Ask
@@ -115,3 +104,11 @@ Filter system notes and already-resolved threads out of the fetch payload.
 Use one stable heading prefix and the agent-review marker so a later run can
 find and replace its own note. Keep the traffic light, checklist, and
 recommendation sections.
+
+## Related standards
+
+- Use `.agents/skills/verify-forge-auth/SKILL.md` before provider I/O.
+- Use `.agents/skills/create-change-request/SKILL.md` to create a change
+  request.
+- Use `.agents/skills/update-change-request/SKILL.md` to refresh a body.
+- Use `.agents/skills/review-change-request/SKILL.md` to review a diff.

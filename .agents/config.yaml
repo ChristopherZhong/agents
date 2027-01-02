@@ -1,13 +1,13 @@
 agents:
   upstream: https://github.com/ChristopherZhong/agents
-  commit: 71fd0bc29c054021924773896ed5e72fad535dae
-  tree: 0fc1114e323240fbb09c97bf5093316b57b4cbbc
+  commit: d525ee7de0f13e62dc7702a1ed483910ae8686c7
+  tree: 5b9b08b3ce91d4d9ee3eda936561b69571a493f4
 linting:
-  tree: c68ec449b75da62bf64bd2fa48a90b807d79d8a9
+  tree: 3a2e98278c9e900b217a8dbede22ec9afab72348
   ci: github
   pm: bun
 optional:
   bundles:
     - forge
     - github
-  tree: b46e1364a1017c5593582249f525f56af1f51604
+  tree: 392474ab62081178d1da4e92b27de700a9c70f5e
