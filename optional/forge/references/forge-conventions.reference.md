@@ -95,8 +95,8 @@ Post:
   - The body starts with the `# Change Request Review` heading.
   - The body contains the `<!-- review-change-request:agent-review -->`
     marker.
-  Match the heading at the start of the body. Do not match a heading that
-  another note quotes.
+    Match the heading at the start of the body. Do not match a heading that
+    another note quotes.
 - List the matching notes with their ID, author, and first line before you
   delete anything. Delete only a note from that list.
 - Stop and ask the user when more than one note matches, or when the
