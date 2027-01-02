@@ -83,8 +83,8 @@ KNOWN_OPTIONAL_BUNDLES = {"database", "forge", "github", "gitlab", "issues", "ji
 # No forge/provider pairing set: forge needs no provider bundle to record.
 
 # The linting/ tree ships lint, format, hook, and CI templates that
-# sync installs at the consumer repository root (ADR 0022). Version
-# one supports GitHub Actions, Bun, and Husky only; a consumer on
+# sync installs at the consumer repository root (ADR 0024). Version
+# one supports GitHub Actions, Bun or npm, and Husky; a consumer on
 # another platform, package manager, or hook system records "none"
 # for that component. A shipped adapter adds one enum value here and
 # one in the sync skill at the same time.
@@ -100,9 +100,9 @@ LINTING_TEMPLATE_FILES = [
     ".husky/pre-commit",
     ".github/workflows/agents-lint.yml",
 ]
-# Dev dependencies every Bun linting install must carry. The parity
-# check compares the template against this repository's root pins;
-# the installed check requires only that the tools are present.
+# Dev dependencies every Bun or npm linting install must carry. The
+# parity check compares the template against this repository's root
+# pins; the installed check requires only that the tools are present.
 LINTING_REQUIRED_DEV_DEPS = ("markdownlint-cli2", "prettier")
 
 
@@ -1000,11 +1000,16 @@ def _check_linting_installed(root: Path):
                 (workflow, "error", "linting.ci is github but the workflow is missing")
             )
 
-    if linting.get("pm") == "bun":
+    pm = linting.get("pm")
+    if pm in ("bun", "npm"):
         package_path = root / "package.json"
         if not package_path.is_file():
             findings.append(
-                (Path("package.json"), "error", "linting.pm is bun but package.json is missing")
+                (
+                    Path("package.json"),
+                    "error",
+                    f"linting.pm is {pm} but package.json is missing",
+                )
             )
         else:
             package = _load_json_file(package_path)

@@ -1468,6 +1468,51 @@ class LintingTests(FixtureTestCase):
         self.assertEqual(severities(found), ["warning"])
         self.assertIn("linting file missing: .husky/pre-commit", messages(found))
 
+    def test_installed_npm_missing_package_is_an_error(self):
+        self.build_happy_installed()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: npm\n"
+        )
+        found = validate.check_linting(self.root, False)
+        self.assertIn(
+            "linting.pm is npm but package.json is missing", messages(found)
+        )
+
+    def test_installed_npm_missing_dev_dependency_is_an_error(self):
+        self.build_happy_installed()
+        self.write_installed_linting_files()
+        self.write(
+            "package.json",
+            '{"scripts": {"prepare": "husky"}, "devDependencies": '
+            '{"prettier": "3.10.2"}}\n',
+        )
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: npm\n"
+        )
+        found = messages(validate.check_linting(self.root, False))
+        self.assertIn(
+            "package.json is missing the markdownlint-cli2 devDependency", found
+        )
+
+    def test_installed_npm_missing_hook_warns(self):
+        self.build_happy_installed()
+        self.write_installed_linting_files()
+        (self.root / ".husky" / "pre-commit").unlink()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: npm\n"
+        )
+        found = validate.check_linting(self.root, False)
+        self.assertEqual(severities(found), ["warning"])
+        self.assertIn("linting file missing: .husky/pre-commit", messages(found))
+
+    def test_installed_npm_linting_has_no_findings(self):
+        self.build_happy_installed()
+        self.write_installed_linting_files()
+        self.write_linting_config(
+            f"  tree: {FAKE_TREE}\n  ci: github\n  pm: npm\n"
+        )
+        self.assertEqual(validate.check_linting(self.root, False), [])
+
     def test_parity_happy_payload_has_no_findings(self):
         self.build_linting_payload()
         self.assertEqual(validate.check_linting(self.root, True), [])
