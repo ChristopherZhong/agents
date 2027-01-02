@@ -8,16 +8,6 @@ description: Creates a change request for the current branch with the provider C
 Create a change request for the current branch. Follow the repository branch
 rules. Never commit or push on a protected branch.
 
-This skill is part of an optional forge bundle. The bundle installs alone
-or with a provider bundle. Provider steps need provider commands from a
-provider reference or from the user in this session.
-
-## Who runs this skill
-
-The `forge-specialist` agent, or the user manually. A coordinator can delegate
-the work to `forge-specialist`. A plan that names this skill does not authorize
-the coordinator to run change-request writes inline.
-
 ## Prerequisites
 
 - Run `.agents/skills/verify-forge-auth/SKILL.md` first.
