@@ -8,7 +8,7 @@ records the state; those stay in the skill.
 
 The linting tree ships lint, format, hook, and CI templates that install
 at the consumer repository root (ADR 0024). Version one supports GitHub
-Actions, Bun, and Husky.
+Actions, Bun or npm, and Husky.
 
 ## Step 3 — Map the linting tree
 
@@ -35,6 +35,12 @@ supported:
 | `pm` is `bun`    | `package.json`, `bun.lock`, `prettier.config.ts`, |
 |                  | `.markdownlint-cli2.jsonc`, `.prettierignore`     |
 | hook is `husky`  | `.husky/pre-commit`, `lint-staged.config.ts`      |
+
+When `pm` is `npm`, install the npm variant files in place of their
+bun counterparts: `linting/npm/package.json`, `linting/npm/.husky/pre-commit`,
+`linting/npm/lint-staged.config.ts`, and
+`linting/npm/.github/workflows/agents-lint.yml`. The npm variant
+ships no lockfile.
 
 ## Resolve the linting base
 

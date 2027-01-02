@@ -6,7 +6,7 @@ This catalog lists the core payload assets under `agents/`.
 It maps each skill to its trigger, prompts, and agents.
 Use it to find the owning asset before you add a new one.
 
-The catalog lists 29 skills, 13 agents, and 20 prompts. Those assets total 5311 lines, 32532 words, and 180933 characters across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
+The catalog lists 29 skills, 13 agents, and 20 prompts. Those assets total 5317 lines, 32570 words, and 181216 characters across `agents/skills/*/SKILL.md`, `agents/rules/`, `agents/agents/`, `agents/prompts/`, and `agents/references/`.
 
 Character counts exclude whitespace.
 Word counts split the text on whitespace.
@@ -44,7 +44,7 @@ Installed `.agents/` paths map back to payload paths under `agents/`.
 | [`review-skill`](../agents/skills/review-skill/SKILL.md) | Use when a skill is new or changed and needs a review of naming, scope, workflow, safety, and token load before it is kept. | 106 | 534 | 3007 | `review-skill` | `skill-reviewer` |
 | [`review-specification`](../agents/skills/review-specification/SKILL.md) | Use when a specification set of one or more PRDs and EDDs needs an iterative review for gaps, ambiguities, inconsistencies, contradictions, and coverage before the documents are frozen. | 117 | 965 | 4966 | `review-specification` | - |
 | [`review-ste100`](../agents/skills/review-ste100/SKILL.md) | Use when a document needs an ASD-STE100 Issue 9 prose audit for approved words, clarity, sentence limits, and consistency. | 91 | 517 | 3039 | `review-ste100` | `prose-reviewer` |
-| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 615 | 3981 | 21403 | - | `agents-maintainer` |
+| [`sync-agents`](../agents/skills/sync-agents/SKILL.md) | Use when creating or updating this repository's agent assets from the upstream agents harness, including the first run into a repository that has none. | 615 | 3991 | 21435 | - | `agents-maintainer` |
 | [`sync-docs`](../agents/skills/sync-docs/SKILL.md) | Use when updating or reviewing documentation in this repository so README, AGENTS, prompts, suggestions, and questions stay consistent with the actual files and workflows. | 42 | 240 | 1485 | `documentation-review` | `docs-auditor` |
 | [`validate-ai-assets`](../agents/skills/validate-ai-assets/SKILL.md) | Use when the repository's agent, prompt, skill, and rule asset layout conventions need validation. | 51 | 250 | 1522 | `validate-ai-assets` | `ai-assets-maintainer` |
 
