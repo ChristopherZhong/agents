@@ -159,6 +159,11 @@ stable points. Each snapshot records the payload commit and tree to pin.
 
 ### Fixed
 
+- The `forge` and `github` optional bundles no longer repeat verbatim
+  paragraphs that made `validate.py --strict` warn in installed mode. The
+  duplicated sentences in `github.reference.md`, `forge-conventions.reference.md`
+  and the change-request skills were reworded so each bundle still reads alone
+  but a verbatim `forge` plus `github` install has no duplicate-prose warnings.
 - The self-sync issue template confirms the recorded commit by ancestry and
   payload tree equality. The follow-up stays valid when `main` advances after
   issue creation.

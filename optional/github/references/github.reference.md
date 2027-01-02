@@ -9,8 +9,8 @@ repository supplies those values.
 
 ## Project values
 
-Read the repository project profile from `.agents/context/` when it exists. Ask
-the user when a value is missing. Do not guess.
+Load the repository project profile from `.agents/context/` if it is present.
+If a value is missing, ask the user instead of guessing.
 
 | Value                 | Used for                                |
 | --------------------- | --------------------------------------- |
@@ -80,7 +80,7 @@ gh api user
 Use `gh` for pull-request work when it is available. Use GitHub MCP when the
 workflow is MCP-oriented or `gh` is unavailable.
 
-Do not invent MCP tool names. Inspect the enabled tool list first.
+Never make up MCP tool names; check the enabled tool list before calling one.
 
 ### Create
 

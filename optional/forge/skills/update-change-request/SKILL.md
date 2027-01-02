@@ -8,15 +8,15 @@ description: Refreshes an existing change request body with the provider CLI aft
 Refresh a change request after new commits are pushed. Keep the body aligned
 with the branch. Keep the test plan and the issue context accurate.
 
-This skill is part of an optional forge bundle. The bundle installs alone
-or with a provider bundle. Provider steps need provider commands from a
-provider reference or from the user in this session.
+This skill belongs to the optional forge bundle, which installs on its own
+or alongside a provider bundle. For provider steps, take the provider
+commands from a provider reference or from the user in this session.
 
 ## Who runs this skill
 
-The `forge-specialist` agent, or the user manually. A coordinator can delegate
-the work to `forge-specialist`. A plan that names this skill does not authorize
-the coordinator to run change-request writes inline.
+Either the `forge-specialist` agent or the user runs this skill by hand.
+A coordinator may hand the work to `forge-specialist`; naming this skill in
+a plan does not let the coordinator run change-request writes inline.
 
 ## Prerequisites
 
